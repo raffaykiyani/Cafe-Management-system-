@@ -1,0 +1,22 @@
+<resources>
+    <!-- Primary Colors -->
+    <color name="primary">#263B32</color>
+    <color name="onPrimary">#FFFFFF</color>
+
+    <!-- Secondary Colors -->
+    <color name="secondary">#D5A45B</color>
+    <color name="onSecondary">#263B32</color>
+
+    <!-- Background Colors -->
+    <color name="app_background">#F7F5F0</color>
+    <color name="card_background">#FFFFFF</color>
+
+    <!-- Text Colors -->
+    <color name="text_primary">#263B32</color>
+    <color name="text_secondary">#777777</color>
+
+    <!-- Basic Colors -->
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+</resources>
