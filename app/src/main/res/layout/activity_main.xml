@@ -1,5 +1,4 @@
-
-
+<?xml version="1.0" encoding="utf-8"?>
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
@@ -7,23 +6,23 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/app_background"
+    android:background="#F7F1E8"
     tools:context=".MainActivity">
 
-    <!-- Scrollable Dashboard Content -->
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:fillViewport="true">
+        android:fillViewport="true"
+        android:clipToPadding="false">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingBottom="20dp">
+            android:paddingBottom="24dp">
 
-            <!-- Header -->
+            <!-- HEADER -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -38,45 +37,47 @@
                     android:orientation="horizontal">
 
                     <TextView
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
+                        android:layout_width="50dp"
+                        android:layout_height="50dp"
                         android:background="@color/secondary"
                         android:gravity="center"
                         android:text="☕"
-                        android:textSize="25sp"/>
+                        android:textSize="27sp"/>
 
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:orientation="vertical"
-                        android:paddingStart="12dp">
+                        android:paddingStart="13dp">
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="CAFE HOUSE"
-                            android:textColor="@color/white"
-                            android:textSize="17sp"
-                            android:textStyle="bold"/>
+                            android:textColor="#FFFFFF"
+                            android:textSize="18sp"
+                            android:textStyle="bold"
+                            android:letterSpacing="0.04"/>
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="MANAGEMENT SYSTEM"
-                            android:textColor="@color/secondary"
+                            android:textColor="#D6B58B"
                             android:textSize="10sp"
                             android:letterSpacing="0.12"/>
 
                     </LinearLayout>
 
                     <TextView
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:background="#513529"
                         android:gravity="center"
                         android:text="♧"
-                        android:textColor="@color/white"
-                        android:textSize="25sp"/>
+                        android:textColor="#FFFFFF"
+                        android:textSize="24sp"/>
 
                 </LinearLayout>
 
@@ -85,76 +86,163 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="30dp"
                     android:text="WELCOME BACK"
-                    android:textColor="@color/secondary"
-                    android:textSize="12sp"
-                    android:textStyle="bold"/>
+                    android:textColor="#D6B58B"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.12"/>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
+                    android:layout_marginTop="7dp"
                     android:text="Good Evening!"
-                    android:textColor="@color/white"
-                    android:textSize="28sp"
+                    android:textColor="#FFFFFF"
+                    android:textSize="29sp"
                     android:textStyle="bold"/>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:text="Here's what's happening at your cafe."
-                    android:textColor="#E0E8E2"
+                    android:layout_marginTop="5dp"
+                    android:text="Your cafe is ready for another great day."
+                    android:textColor="#E5D9CE"
                     android:textSize="13sp"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="19dp"
+                    android:background="#513529"
+                    android:paddingStart="13dp"
+                    android:paddingEnd="13dp"
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp"
+                    android:text="☕  CAFE OVERVIEW"
+                    android:textColor="#E8C99F"
+                    android:textSize="10sp"
+                    android:textStyle="bold"/>
 
             </LinearLayout>
 
-            <!-- Dashboard Body -->
+            <!-- DASHBOARD CONTENT -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="18dp">
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp">
 
-                <!-- Overview Heading -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Today's Overview"
-                    android:textColor="@color/text_primary"
-                    android:textSize="21sp"
-                    android:textStyle="bold"/>
-
-                <!-- Statistics Row 1 -->
+                <!-- REVENUE FEATURE CARD -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:layout_marginTop="15dp">
+                    android:layout_marginTop="20dp"
+                    android:background="@drawable/bg_menu_card"
+                    android:orientation="vertical"
+                    android:padding="18dp">
 
-                    <!-- Orders -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="TODAY'S REVENUE"
+                            android:textColor="#8A7768"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            android:letterSpacing="0.08"/>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="#F1E5D5"
+                            android:padding="7dp"
+                            android:text="TODAY"
+                            android:textColor="#8B6040"
+                            android:textSize="9sp"
+                            android:textStyle="bold"/>
+
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/txtRevenue"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="Rs. 12,500"
+                        android:textColor="@color/primary"
+                        android:textSize="30sp"
+                        android:textStyle="bold"/>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginTop="15dp"
+                        android:layout_marginBottom="12dp"
+                        android:background="#EAE0D3"/>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Your daily business performance"
+                        android:textColor="#8A7768"
+                        android:textSize="11sp"/>
+
+                </LinearLayout>
+
+                <!-- OVERVIEW -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="25dp"
+                    android:text="Today's Overview"
+                    android:textColor="@color/primary"
+                    android:textSize="20sp"
+                    android:textStyle="bold"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="A quick look at your cafe operations"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp"/>
+
+                <!-- STATISTICS ROW 1 -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="15dp"
+                    android:orientation="horizontal">
+
+                    <!-- ORDERS -->
                     <LinearLayout
                         android:layout_width="0dp"
-                        android:layout_height="125dp"
+                        android:layout_height="112dp"
                         android:layout_weight="1"
-                        android:layout_marginEnd="7dp"
-                        android:background="@color/card_background"
-                        android:elevation="3dp"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/bg_menu_card"
                         android:orientation="vertical"
-                        android:padding="14dp">
+                        android:padding="13dp">
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="🛍"
-                            android:textSize="23sp"/>
+                            android:textSize="22sp"/>
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="7dp"
                             android:text="Orders"
-                            android:textColor="@color/text_secondary"
-                            android:textSize="13sp"/>
+                            android:textColor="#8A7768"
+                            android:textSize="12sp"/>
 
                         <TextView
                             android:id="@+id/txtOrders"
@@ -162,80 +250,34 @@
                             android:layout_height="wrap_content"
                             android:text="24"
                             android:textColor="@color/primary"
-                            android:textSize="23sp"
+                            android:textSize="22sp"
                             android:textStyle="bold"/>
 
                     </LinearLayout>
 
-                    <!-- Revenue -->
+                    <!-- TABLES -->
                     <LinearLayout
                         android:layout_width="0dp"
-                        android:layout_height="125dp"
+                        android:layout_height="112dp"
                         android:layout_weight="1"
-                        android:layout_marginStart="7dp"
-                        android:background="@color/card_background"
-                        android:elevation="3dp"
+                        android:layout_marginStart="6dp"
+                        android:background="@drawable/bg_menu_card"
                         android:orientation="vertical"
-                        android:padding="14dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="💰"
-                            android:textSize="23sp"/>
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="7dp"
-                            android:text="Revenue"
-                            android:textColor="@color/text_secondary"
-                            android:textSize="13sp"/>
-
-                        <TextView
-                            android:id="@+id/txtRevenue"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Rs. 12,500"
-                            android:textColor="@color/primary"
-                            android:textSize="19sp"
-                            android:textStyle="bold"/>
-
-                    </LinearLayout>
-
-                </LinearLayout>
-
-                <!-- Statistics Row 2 -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
-                    android:orientation="horizontal">
-
-                    <!-- Tables -->
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="125dp"
-                        android:layout_weight="1"
-                        android:layout_marginEnd="7dp"
-                        android:background="@color/card_background"
-                        android:elevation="3dp"
-                        android:orientation="vertical"
-                        android:padding="14dp">
+                        android:padding="13dp">
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="🪑"
-                            android:textSize="23sp"/>
+                            android:textSize="22sp"/>
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="7dp"
                             android:text="Tables"
-                            android:textColor="@color/text_secondary"
-                            android:textSize="13sp"/>
+                            android:textColor="#8A7768"
+                            android:textSize="12sp"/>
 
                         <TextView
                             android:id="@+id/txtTables"
@@ -243,35 +285,43 @@
                             android:layout_height="wrap_content"
                             android:text="08 / 12"
                             android:textColor="@color/primary"
-                            android:textSize="21sp"
+                            android:textSize="20sp"
                             android:textStyle="bold"/>
 
                     </LinearLayout>
 
-                    <!-- Low Stock -->
+                </LinearLayout>
+
+                <!-- STATISTICS ROW 2 -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="11dp"
+                    android:orientation="horizontal">
+
+                    <!-- LOW STOCK -->
                     <LinearLayout
                         android:layout_width="0dp"
-                        android:layout_height="125dp"
+                        android:layout_height="112dp"
                         android:layout_weight="1"
-                        android:layout_marginStart="7dp"
-                        android:background="@color/card_background"
-                        android:elevation="3dp"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/bg_menu_card"
                         android:orientation="vertical"
-                        android:padding="14dp">
+                        android:padding="13dp">
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="📦"
-                            android:textSize="23sp"/>
+                            android:textSize="22sp"/>
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="7dp"
                             android:text="Low Stock"
-                            android:textColor="@color/text_secondary"
-                            android:textSize="13sp"/>
+                            android:textColor="#8A7768"
+                            android:textSize="12sp"/>
 
                         <TextView
                             android:id="@+id/txtLowStock"
@@ -279,41 +329,85 @@
                             android:layout_height="wrap_content"
                             android:text="03 items"
                             android:textColor="#B65C48"
-                            android:textSize="21sp"
+                            android:textSize="19sp"
+                            android:textStyle="bold"/>
+
+                    </LinearLayout>
+
+                    <!-- AVAILABLE STATUS -->
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="112dp"
+                        android:layout_weight="1"
+                        android:layout_marginStart="6dp"
+                        android:background="@drawable/bg_menu_card"
+                        android:orientation="vertical"
+                        android:padding="13dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="✓"
+                            android:textColor="#68765A"
+                            android:textSize="23sp"
+                            android:textStyle="bold"/>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="7dp"
+                            android:text="Cafe Status"
+                            android:textColor="#8A7768"
+                            android:textSize="12sp"/>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Open"
+                            android:textColor="#68765A"
+                            android:textSize="20sp"
                             android:textStyle="bold"/>
 
                     </LinearLayout>
 
                 </LinearLayout>
 
-                <!-- Quick Actions -->
+                <!-- QUICK ACTIONS -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="27dp"
                     android:text="Quick Actions"
-                    android:textColor="@color/text_primary"
-                    android:textSize="21sp"
+                    android:textColor="@color/primary"
+                    android:textSize="20sp"
                     android:textStyle="bold"/>
 
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Manage your cafe with one tap"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp"/>
+
+                <!-- ACTION ROW 1 -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
+                    android:layout_marginTop="15dp"
                     android:orientation="horizontal">
 
                     <TextView
                         android:id="@+id/btnNewOrder"
                         android:layout_width="0dp"
-                        android:layout_height="90dp"
+                        android:layout_height="100dp"
                         android:layout_weight="1"
-                        android:layout_marginEnd="7dp"
-                        android:background="@color/card_background"
-                        android:elevation="3dp"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/bg_menu_card"
                         android:gravity="center"
-                        android:text="➕\nNew Order"
+                        android:text="＋\nNew Order"
                         android:textColor="@color/primary"
-                        android:textSize="15sp"
+                        android:textSize="16sp"
                         android:textStyle="bold"
                         android:clickable="true"
                         android:focusable="true"/>
@@ -321,11 +415,10 @@
                     <TextView
                         android:id="@+id/btnMenu"
                         android:layout_width="0dp"
-                        android:layout_height="90dp"
+                        android:layout_height="100dp"
                         android:layout_weight="1"
-                        android:layout_marginStart="7dp"
-                        android:background="@color/card_background"
-                        android:elevation="3dp"
+                        android:layout_marginStart="6dp"
+                        android:background="@drawable/bg_menu_card"
                         android:gravity="center"
                         android:text="☕\nManage Menu"
                         android:textColor="@color/primary"
@@ -336,22 +429,22 @@
 
                 </LinearLayout>
 
+                <!-- ACTION ROW 2 -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="11dp"
                     android:orientation="horizontal">
 
                     <TextView
                         android:id="@+id/btnTables"
                         android:layout_width="0dp"
-                        android:layout_height="90dp"
+                        android:layout_height="100dp"
                         android:layout_weight="1"
-                        android:layout_marginEnd="7dp"
-                        android:background="@color/card_background"
-                        android:elevation="3dp"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/bg_menu_card"
                         android:gravity="center"
-                        android:text="🪑\nTables"
+                        android:text="🪑\nManage Tables"
                         android:textColor="@color/primary"
                         android:textSize="15sp"
                         android:textStyle="bold"
@@ -361,11 +454,10 @@
                     <TextView
                         android:id="@+id/btnInventory"
                         android:layout_width="0dp"
-                        android:layout_height="90dp"
+                        android:layout_height="100dp"
                         android:layout_weight="1"
-                        android:layout_marginStart="7dp"
-                        android:background="@color/card_background"
-                        android:elevation="3dp"
+                        android:layout_marginStart="6dp"
+                        android:background="@drawable/bg_menu_card"
                         android:gravity="center"
                         android:text="📦\nInventory"
                         android:textColor="@color/primary"
@@ -376,22 +468,39 @@
 
                 </LinearLayout>
 
-                <!-- Recent Orders -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="27dp"
-                    android:text="Recent Orders"
-                    android:textColor="@color/text_primary"
-                    android:textSize="21sp"
-                    android:textStyle="bold"/>
-
+                <!-- RECENT ORDERS -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:background="@color/card_background"
-                    android:elevation="3dp"
+                    android:layout_marginTop="27dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Recent Orders"
+                        android:textColor="@color/primary"
+                        android:textSize="20sp"
+                        android:textStyle="bold"/>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="LATEST"
+                        android:textColor="#A66B43"
+                        android:textSize="10sp"
+                        android:textStyle="bold"/>
+
+                </LinearLayout>
+
+                <!-- RECENT ORDER CARD -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="13dp"
+                    android:background="@drawable/bg_menu_card"
                     android:orientation="vertical"
                     android:padding="16dp">
 
@@ -407,15 +516,17 @@
                             android:layout_weight="1"
                             android:text="Order #1024"
                             android:textColor="@color/primary"
-                            android:textStyle="bold"
-                            android:textSize="14sp"/>
+                            android:textSize="14sp"
+                            android:textStyle="bold"/>
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:background="#E9EFE4"
+                            android:padding="7dp"
                             android:text="Completed"
-                            android:textColor="#397B52"
-                            android:textSize="12sp"
+                            android:textColor="#68765A"
+                            android:textSize="10sp"
                             android:textStyle="bold"/>
 
                     </LinearLayout>
@@ -425,7 +536,7 @@
                         android:layout_height="1dp"
                         android:layout_marginTop="13dp"
                         android:layout_marginBottom="13dp"
-                        android:background="#EEEEEE"/>
+                        android:background="#EAE0D3"/>
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -439,15 +550,17 @@
                             android:layout_weight="1"
                             android:text="Order #1023"
                             android:textColor="@color/primary"
-                            android:textStyle="bold"
-                            android:textSize="14sp"/>
+                            android:textSize="14sp"
+                            android:textStyle="bold"/>
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:background="#F5EBD9"
+                            android:padding="7dp"
                             android:text="Pending"
-                            android:textColor="#B8863B"
-                            android:textSize="12sp"
+                            android:textColor="#A66B43"
+                            android:textSize="10sp"
                             android:textStyle="bold"/>
 
                     </LinearLayout>
@@ -460,12 +573,12 @@
 
     </ScrollView>
 
-    <!-- Bottom Navigation -->
+    <!-- BOTTOM NAVIGATION -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="65dp"
-        android:background="@color/card_background"
-        android:elevation="8dp"
+        android:layout_height="68dp"
+        android:background="#FFFCF7"
+        android:elevation="10dp"
         android:gravity="center"
         android:orientation="horizontal">
 
@@ -487,7 +600,7 @@
             android:layout_weight="1"
             android:gravity="center"
             android:text="▣\nOrders"
-            android:textColor="@color/text_secondary"
+            android:textColor="#A18C7B"
             android:textSize="13sp"/>
 
         <TextView
@@ -497,7 +610,7 @@
             android:layout_weight="1"
             android:gravity="center"
             android:text="▥\nReports"
-            android:textColor="@color/text_secondary"
+            android:textColor="#A18C7B"
             android:textSize="13sp"/>
 
         <TextView
@@ -507,7 +620,7 @@
             android:layout_weight="1"
             android:gravity="center"
             android:text="♙\nProfile"
-            android:textColor="@color/text_secondary"
+            android:textColor="#A18C7B"
             android:textSize="13sp"/>
 
     </LinearLayout>

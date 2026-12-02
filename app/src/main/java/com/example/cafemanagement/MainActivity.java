@@ -24,9 +24,10 @@ public class MainActivity extends AppCompatActivity {
             startActivity(intent);
         });
 // Quick Action: Manage Menu
-        findViewById(R.id.btnMenu).setOnClickListener(v ->
-                Toast.makeText(this, "Manage Menu Selected", Toast.LENGTH_SHORT).show()
-        );
+        findViewById(R.id.btnMenu).setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, ManageMenuActivity.class);
+            startActivity(intent);
+        });
 
 // Quick Action: Tables
         findViewById(R.id.btnTables).setOnClickListener(v ->

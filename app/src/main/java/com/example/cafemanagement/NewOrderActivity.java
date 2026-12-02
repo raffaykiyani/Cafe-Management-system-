@@ -5,7 +5,8 @@ import android.os.Bundle;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
-
+import android.widget.ArrayAdapter;
+import android.widget.Spinner;
 import androidx.appcompat.app.AppCompatActivity;
 
 import java.util.LinkedHashMap;
@@ -26,6 +27,36 @@ public class NewOrderActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_new_order);
+        // Table selection
+        Spinner spinnerTable = findViewById(R.id.spinnerTable);
+
+        String[] tables = {
+                "Select a Table",
+                "Table 01",
+                "Table 02",
+                "Table 03",
+                "Table 04",
+                "Table 05",
+                "Table 06",
+                "Table 07",
+                "Table 08",
+                "Table 09",
+                "Table 10",
+                "Table 11",
+                "Table 12"
+        };
+
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                this,
+                android.R.layout.simple_spinner_item,
+                tables
+        );
+
+        adapter.setDropDownViewResource(
+                android.R.layout.simple_spinner_dropdown_item
+        );
+
+        spinnerTable.setAdapter(adapter);
 
         // Connect XML components
         txtCartItems = findViewById(R.id.txtCartItems);
@@ -55,19 +86,45 @@ public class NewOrderActivity extends AppCompatActivity {
                 finish());
 
         // Place order (temporary test action)
+
         findViewById(R.id.btnPlaceOrder).setOnClickListener(v -> {
 
+            String selectedTable = spinnerTable.getSelectedItem().toString();
+
+            // Check table selection
+            if (selectedTable.equals("Select a Table")) {
+
+                Toast.makeText(this,
+                        "Please select a table",
+                        Toast.LENGTH_SHORT).show();
+
+                return;
+            }
+
+            // Check cart
             if (cart.isEmpty()) {
+
                 Toast.makeText(this,
                         "Please add items first",
                         Toast.LENGTH_SHORT).show();
-            } else {
-                Toast.makeText(this,
-                        "Order prepared successfully!",
-                        Toast.LENGTH_SHORT).show();
+
+                return;
             }
 
+            // Calculate final amount
+            int total = 0;
+
+            for (String item : cart.keySet()) {
+                total += cart.get(item) * prices.get(item);
+            }
+
+            Toast.makeText(this,
+                    "Order prepared!\nTable: " + selectedTable +
+                            "\nTotal: Rs. " + total,
+                    Toast.LENGTH_LONG).show();
+
         });
+
 
     }
 
