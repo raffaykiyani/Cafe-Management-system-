@@ -3,24 +3,27 @@
     android:id="@+id/inventoryMain"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F4F7F6"
+    android:background="@drawable/bg_coffee_beans_pattern"
     android:fillViewport="true"
-    android:clipToPadding="false">
+    android:clipToPadding="false"
+    android:scrollbars="none">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:paddingBottom="28dp">
 
-        <!-- PREMIUM HEADER -->
+        <!-- PREMIUM COFFEE HEADER -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="168dp"
+            android:background="@drawable/bg_inventory_header"
             android:orientation="vertical"
-            android:background="#087466"
-            android:padding="22dp"
-            android:elevation="5dp">
+            android:paddingStart="22dp"
+            android:paddingTop="14dp"
+            android:paddingEnd="22dp"
+            android:paddingBottom="16dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -32,331 +35,373 @@
                     android:id="@+id/btnBackInventory"
                     android:layout_width="42dp"
                     android:layout_height="42dp"
-                    android:background="#268C7F"
+                    android:background="@drawable/bg_inventory_secondary_button"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:gravity="center"
                     android:text="‹"
-                    android:textColor="#FFFFFF"
-                    android:textSize="32sp"
-                    android:clickable="true"
-                    android:focusable="true" />
+                    android:textColor="#35180D"
+                    android:textSize="32sp" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="#35FFF1DF"
+                    android:paddingStart="12dp"
+                    android:paddingTop="7dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="7dp"
+                    android:letterSpacing="0.09"
+                    android:text="INVENTORY MANAGEMENT"
+                    android:textColor="#F3D7B8"
+                    android:textSize="9sp"
+                    android:textStyle="bold" />
+
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:fontFamily="cursive"
+                android:text="Cafe House"
+                android:textColor="#FFF4E5"
+                android:textSize="29sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:text="Inventory Management"
+                android:textColor="#E8C9A9"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="Monitor stock, track supplies and manage your café."
+                android:textColor="#E8D9CB"
+                android:textSize="11sp" />
+
+        </LinearLayout>
+
+        <!-- MAIN CONTENT -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="18dp"
+            android:paddingTop="21dp"
+            android:paddingEnd="18dp">
+
+            <!-- OVERVIEW HEADING -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:paddingStart="14dp">
+                    android:orientation="vertical">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="CAFE HOUSE"
-                        android:textColor="#BDE9D8"
-                        android:textSize="11sp"
-                        android:textStyle="bold"
-                        android:letterSpacing="0.18" />
+                        android:text="Overview"
+                        android:textColor="#35180D"
+                        android:textSize="21sp"
+                        android:textStyle="bold" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Inventory"
-                        android:textColor="#FFFFFF"
-                        android:textSize="27sp"
+                        android:layout_marginTop="3dp"
+                        android:text="Your current inventory summary"
+                        android:textColor="#806B5B"
+                        android:textSize="11sp" />
+
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_inventory_secondary_button"
+                    android:paddingStart="12dp"
+                    android:paddingTop="7dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="7dp"
+                    android:text="LIVE STOCK"
+                    android:textColor="#6B422E"
+                    android:textSize="9sp"
+                    android:textStyle="bold" />
+
+            </LinearLayout>
+
+            <!-- TOTAL INVENTORY CARD -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_inventory_form_card"
+                android:elevation="3dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="17dp">
+
+                <TextView
+                    android:layout_width="49dp"
+                    android:layout_height="49dp"
+                    android:background="@drawable/bg_inventory_secondary_button"
+                    android:gravity="center"
+                    android:text="📦"
+                    android:textSize="22sp" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Total Inventory Items"
+                        android:textColor="#806B5B"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/txtTotalItems"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="0"
+                        android:textColor="#35180D"
+                        android:textSize="28sp"
                         android:textStyle="bold" />
 
                 </LinearLayout>
 
                 <TextView
-                    android:layout_width="42dp"
-                    android:layout_height="42dp"
-                    android:background="#268C7F"
-                    android:gravity="center"
-                    android:text="📦"
-                    android:textSize="21sp" />
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="ITEMS"
+                    android:textColor="#806B5B"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
 
             </LinearLayout>
 
-            <TextView
-                android:layout_width="wrap_content"
+            <!-- LOW STOCK AND STOCK VALUE -->
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
-                android:text="Keep your café running smoothly."
-                android:textColor="#E0F1EC"
-                android:textSize="14sp" />
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal"
+                android:weightSum="2">
 
-            <TextView
-                android:layout_width="wrap_content"
+                <!-- LOW STOCK -->
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="124dp"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_inventory_form_card"
+                    android:elevation="3dp"
+                    android:gravity="center_vertical"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="⚠  LOW STOCK"
+                        android:textColor="#A66A28"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/txtLowStock"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="9dp"
+                        android:text="0"
+                        android:textColor="#35180D"
+                        android:textSize="28sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Needs attention"
+                        android:textColor="#806B5B"
+                        android:textSize="10sp" />
+
+                </LinearLayout>
+
+                <!-- STOCK VALUE -->
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="124dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="6dp"
+                    android:background="@drawable/bg_inventory_form_card"
+                    android:elevation="3dp"
+                    android:gravity="center_vertical"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="💰  STOCK VALUE"
+                        android:textColor="#6B422E"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/txtInventoryValue"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="9dp"
+                        android:autoSizeTextType="uniform"
+                        android:autoSizeMinTextSize="15sp"
+                        android:autoSizeMaxTextSize="21sp"
+                        android:autoSizeStepGranularity="1sp"
+                        android:singleLine="true"
+                        android:text="Rs. 0"
+                        android:textColor="#35180D"
+                        android:textSize="21sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Total stock worth"
+                        android:textColor="#806B5B"
+                        android:textSize="10sp" />
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+            <!-- STOCK MANAGEMENT HEADING -->
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:text="Monitor stock, track supplies and manage inventory."
-                android:textColor="#BDE9D8"
-                android:textSize="11sp" />
+                android:layout_marginTop="27dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-        </LinearLayout>
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
 
-        <!-- SECTION TITLE -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="27dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Stock Management"
+                        android:textColor="#35180D"
+                        android:textSize="19sp"
+                        android:textStyle="bold" />
 
-            <TextView
-                android:layout_width="0dp"
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:text="Manage your café ingredients and supplies"
+                        android:textColor="#806B5B"
+                        android:textSize="11sp" />
+
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_inventory_secondary_button"
+                    android:paddingStart="11dp"
+                    android:paddingTop="7dp"
+                    android:paddingEnd="11dp"
+                    android:paddingBottom="7dp"
+                    android:text="SUPPLIES"
+                    android:textColor="#6B422E"
+                    android:textSize="9sp"
+                    android:textStyle="bold" />
+
+            </LinearLayout>
+
+            <!-- SEARCH INVENTORY -->
+            <EditText
+                android:id="@+id/edtInventorySearch"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="15dp"
+                android:background="@drawable/bg_inventory_input"
+                android:drawableStart="@android:drawable/ic_menu_search"
+                android:drawablePadding="11dp"
+                android:hint="Search ingredients or supplies..."
+                android:inputType="text"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:singleLine="true"
+                android:textColor="#35180D"
+                android:textColorHint="#A28D7D"
+                android:textSize="12sp" />
+
+            <!-- INVENTORY ITEMS -->
+            <LinearLayout
+                android:id="@+id/layoutInventoryItems"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Overview"
-                android:textColor="#203D34"
-                android:textSize="20sp"
-                android:textStyle="bold" />
+                android:layout_marginTop="15dp"
+                android:orientation="vertical" />
 
+            <!-- EMPTY STATE -->
             <TextView
-                android:layout_width="wrap_content"
+                android:id="@+id/txtInventoryEmpty"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="LIVE STOCK"
-                android:textColor="#078879"
-                android:textSize="10sp"
-                android:textStyle="bold" />
-
-        </LinearLayout>
-
-        <!-- TOTAL ITEMS CARD -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="15dp"
-            android:background="@drawable/bg_menu_card"
-            android:elevation="2dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="18dp">
-
-            <TextView
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:background="#DCEDE7"
                 android:gravity="center"
-                android:text="📦"
-                android:textSize="23sp" />
+                android:padding="30dp"
+                android:text="No inventory items found."
+                android:textColor="#806B5B"
+                android:textSize="13sp"
+                android:visibility="gone" />
 
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical"
-                android:paddingStart="14dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Total Inventory Items"
-                    android:textColor="#7B8D85"
-                    android:textSize="12sp" />
-
-                <TextView
-                    android:id="@+id/txtTotalItems"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="0"
-                    android:textColor="#203D34"
-                    android:textSize="27sp"
-                    android:textStyle="bold" />
-
-            </LinearLayout>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="ITEMS"
-                android:textColor="#078879"
-                android:textSize="10sp"
+            <!-- ADD INVENTORY BUTTON -->
+            <Button
+                android:id="@+id/btnAddInventoryItem"
+                android:layout_width="match_parent"
+                android:layout_height="53dp"
+                android:layout_marginTop="19dp"
+                android:layout_marginBottom="12dp"
+                android:background="@drawable/bg_inventory_primary_button"
+                android:backgroundTint="@null"
+                android:elevation="3dp"
+                android:minHeight="0dp"
+                android:stateListAnimator="@null"
+                android:text="+   Add Inventory Item"
+                android:textAllCaps="false"
+                android:textColor="#FFF8EF"
+                android:textSize="14sp"
                 android:textStyle="bold" />
 
         </LinearLayout>
-
-        <!-- LOW STOCK AND VALUE CARDS -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:orientation="horizontal"
-            android:weightSum="2">
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="116dp"
-                android:layout_weight="1"
-                android:layout_marginEnd="6dp"
-                android:background="@drawable/bg_menu_card"
-                android:elevation="2dp"
-                android:gravity="center_vertical"
-                android:orientation="vertical"
-                android:padding="15dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="⚠️  LOW STOCK"
-                    android:textColor="#C47B27"
-                    android:textSize="10sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/txtLowStock"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="0"
-                    android:textColor="#203D34"
-                    android:textSize="27sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Needs attention"
-                    android:textColor="#84958E"
-                    android:textSize="11sp" />
-
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="116dp"
-                android:layout_weight="1"
-                android:layout_marginStart="6dp"
-                android:background="@drawable/bg_menu_card"
-                android:elevation="2dp"
-                android:gravity="center_vertical"
-                android:orientation="vertical"
-                android:padding="15dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="💰  STOCK VALUE"
-                    android:textColor="#078879"
-                    android:textSize="10sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/txtInventoryValue"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="Rs. 0"
-                    android:textColor="#203D34"
-                    android:textSize="21sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Total stock worth"
-                    android:textColor="#84958E"
-                    android:textSize="11sp" />
-
-            </LinearLayout>
-
-        </LinearLayout>
-
-        <!-- INVENTORY SECTION -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="29dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Stock Management"
-                    android:textColor="#203D34"
-                    android:textSize="19sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="Manage your café supplies"
-                    android:textColor="#84958E"
-                    android:textSize="12sp" />
-
-            </LinearLayout>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="#DCEDE7"
-                android:paddingHorizontal="11dp"
-                android:paddingVertical="7dp"
-                android:text="INVENTORY"
-                android:textColor="#087466"
-                android:textSize="10sp"
-                android:textStyle="bold" />
-
-        </LinearLayout>
-
-        <!-- SEARCH BAR -->
-        <EditText
-            android:id="@+id/edtInventorySearch"
-            android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:layout_marginTop="16dp"
-            android:background="@drawable/bg_menu_search"
-            android:drawableStart="@android:drawable/ic_menu_search"
-            android:drawablePadding="12dp"
-            android:hint="Search ingredients or supplies..."
-            android:paddingHorizontal="16dp"
-            android:textColor="#203D34"
-            android:textColorHint="#84958E"
-            android:textSize="13sp"
-            android:singleLine="true" />
-
-        <!-- DYNAMIC INVENTORY ITEMS -->
-        <LinearLayout
-            android:id="@+id/layoutInventoryItems"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="15dp"
-            android:orientation="vertical" />
-
-        <!-- EMPTY STATE -->
-        <TextView
-            android:id="@+id/txtInventoryEmpty"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:padding="28dp"
-            android:text="No inventory items found."
-            android:textColor="#84958E"
-            android:textSize="14sp"
-            android:visibility="gone" />
-
-        <!-- ADD INVENTORY BUTTON -->
-        <Button
-            android:id="@+id/btnAddInventoryItem"
-            android:layout_width="match_parent"
-            android:layout_height="58dp"
-            android:layout_marginTop="22dp"
-            android:layout_marginBottom="25dp"
-            android:backgroundTint="#078879"
-            android:elevation="3dp"
-            android:text="+   Add Inventory Item"
-            android:textAllCaps="false"
-            android:textColor="#FFFFFF"
-            android:textSize="15sp"
-            android:textStyle="bold" />
 
     </LinearLayout>
 

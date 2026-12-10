@@ -7,6 +7,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 import android.widget.ArrayAdapter;
 import android.widget.Spinner;
+
 import androidx.appcompat.app.AppCompatActivity;
 
 import java.util.LinkedHashMap;
@@ -14,10 +15,7 @@ import java.util.Map;
 
 public class NewOrderActivity extends AppCompatActivity {
 
-    // Store menu item prices
     private final Map<String, Integer> prices = new LinkedHashMap<>();
-
-    // Store quantities of selected items
     private final Map<String, Integer> cart = new LinkedHashMap<>();
 
     private TextView txtCartItems;
@@ -27,7 +25,7 @@ public class NewOrderActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_new_order);
-        // Table selection
+
         Spinner spinnerTable = findViewById(R.id.spinnerTable);
 
         String[] tables = {
@@ -58,7 +56,6 @@ public class NewOrderActivity extends AppCompatActivity {
 
         spinnerTable.setAdapter(adapter);
 
-        // Connect XML components
         txtCartItems = findViewById(R.id.txtCartItems);
         txtTotal = findViewById(R.id.txtTotal);
 
@@ -66,12 +63,10 @@ public class NewOrderActivity extends AppCompatActivity {
         Button btnColdCoffee = findViewById(R.id.btnAddColdCoffee);
         Button btnSandwich = findViewById(R.id.btnAddSandwich);
 
-        // Menu prices (temporary sample data)
         prices.put("Cappuccino", 450);
         prices.put("Cold Coffee", 550);
         prices.put("Club Sandwich", 650);
 
-        // Add item click listeners
         btnCappuccino.setOnClickListener(v ->
                 addItem("Cappuccino"));
 
@@ -81,54 +76,58 @@ public class NewOrderActivity extends AppCompatActivity {
         btnSandwich.setOnClickListener(v ->
                 addItem("Club Sandwich"));
 
-        // Back button
         findViewById(R.id.btnBack).setOnClickListener(v ->
                 finish());
-
-        // Place order (temporary test action)
 
         findViewById(R.id.btnPlaceOrder).setOnClickListener(v -> {
 
             String selectedTable = spinnerTable.getSelectedItem().toString();
 
-            // Check table selection
             if (selectedTable.equals("Select a Table")) {
-
                 Toast.makeText(this,
                         "Please select a table",
                         Toast.LENGTH_SHORT).show();
-
                 return;
             }
 
-            // Check cart
             if (cart.isEmpty()) {
-
                 Toast.makeText(this,
                         "Please add items first",
                         Toast.LENGTH_SHORT).show();
-
                 return;
             }
 
-            // Calculate final amount
             int total = 0;
 
             for (String item : cart.keySet()) {
                 total += cart.get(item) * prices.get(item);
             }
 
+            // Save order in shared OrderData
+            OrderData.orders.add(
+                    new OrderData.CafeOrder(
+                            selectedTable,
+                            cart,
+                            total,
+                            prices
+                    )
+            );
+
             Toast.makeText(this,
-                    "Order prepared!\nTable: " + selectedTable +
-                            "\nTotal: Rs. " + total,
+                    "Order saved successfully!\n"
+                            + "Table: " + selectedTable
+                            + "\nTotal: Rs. " + total,
                     Toast.LENGTH_LONG).show();
 
+            // Clear cart after successful order
+            cart.clear();
+            updateCart();
+
+            // Return to dashboard
+            finish();
         });
-
-
     }
 
-    // Add item to cart
     private void addItem(String itemName) {
 
         int currentQuantity = cart.containsKey(itemName)
@@ -137,10 +136,8 @@ public class NewOrderActivity extends AppCompatActivity {
         cart.put(itemName, currentQuantity + 1);
 
         updateCart();
-
     }
 
-    // Update order summary and total
     private void updateCart() {
 
         StringBuilder summary = new StringBuilder();
@@ -162,13 +159,9 @@ public class NewOrderActivity extends AppCompatActivity {
                     .append(" = Rs. ")
                     .append(subtotal)
                     .append("\n\n");
-
         }
 
         txtCartItems.setText(summary.toString());
-
         txtTotal.setText("Rs. " + total);
-
     }
-
 }

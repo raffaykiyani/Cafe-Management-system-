@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One repeating tile for the footer: faint bean outline + small swirl -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="44dp"
+    android:height="44dp"
+    android:viewportWidth="44"
+    android:viewportHeight="44">
+
+    <!-- bean outline (tilted) -->
+    <group
+        android:pivotX="12"
+        android:pivotY="14"
+        android:rotation="-30">
+        <path
+            android:strokeColor="#55C9A27E"
+            android:strokeWidth="1.2"
+            android:pathData="M12,6 C15.6,6 18,9.4 18,14 C18,18.6 15.6,22 12,22 C8.4,22 6,18.6 6,14 C6,9.4 8.4,6 12,6 Z"/>
+        <path
+            android:strokeColor="#55C9A27E"
+            android:strokeWidth="1.1"
+            android:strokeLineCap="round"
+            android:pathData="M12,7.4 C10.4,10.6 13.6,15.4 12,20.6"/>
+    </group>
+
+    <!-- small swirl -->
+    <path
+        android:strokeColor="#44C9A27E"
+        android:strokeWidth="1.1"
+        android:strokeLineCap="round"
+        android:pathData="M28,30 C28,26 34,26 34,30 C34,34 28,35 28,38 C28,41 33,41 35,39"/>
+
+    <!-- tiny dots -->
+    <path
+        android:fillColor="#44C9A27E"
+        android:pathData="M38,10 m-1.2,0 a1.2,1.2 0 1,0 2.4,0 a1.2,1.2 0 1,0 -2.4,0"/>
+    <path
+        android:fillColor="#44C9A27E"
+        android:pathData="M8,36 m-1,0 a1,1 0 1,0 2,0 a1,1 0 1,0 -2,0"/>
+</vector>

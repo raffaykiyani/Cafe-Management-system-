@@ -115,7 +115,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
-                            android:text="Rs. 12,500"
+                            android:text="Rs. 0"
                             android:textColor="#FFFFFF"
                             android:textSize="17sp"
                             android:textStyle="bold"/>
@@ -144,7 +144,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
-                            android:text="24 Orders"
+                            android:text="0 Orders"
                             android:textColor="#FFFFFF"
                             android:textSize="17sp"
                             android:textStyle="bold"/>
@@ -253,6 +253,38 @@
 
                     </LinearLayout>
 
+                    <!-- MANAGE RESERVATIONS -->
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/btnReservations"
+                            android:layout_width="54dp"
+                            android:layout_height="54dp"
+                            android:background="@drawable/bg_dashboard_circle"
+                            android:gravity="center"
+                            android:text="▤"
+                            android:textColor="#087D6D"
+                            android:textSize="25sp"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:contentDescription="Manage Reservations"/>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="9dp"
+                            android:gravity="center"
+                            android:text="Bookings"
+                            android:textColor="#FFFFFF"
+                            android:textSize="10sp"/>
+
+                    </LinearLayout>
+
                     <!-- INVENTORY -->
                     <LinearLayout
                         android:layout_width="0dp"
@@ -280,7 +312,7 @@
                             android:gravity="center"
                             android:text="Inventory"
                             android:textColor="#FFFFFF"
-                            android:textSize="12sp"/>
+                            android:textSize="10sp"/>
 
                     </LinearLayout>
 
@@ -299,7 +331,7 @@
                 android:paddingTop="30dp"
                 android:paddingBottom="28dp">
 
-                <!-- FINANCIAL REPORTS -->
+                <!-- CAFÉ PERFORMANCE -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -375,7 +407,7 @@
 
                 </LinearLayout>
 
-                <!-- TRANSACTIONS -->
+                <!-- TRANSACTIONS HEADING -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -402,109 +434,25 @@
 
                 </LinearLayout>
 
-                <!-- ORDER 1 -->
+                <!-- DYNAMIC TRANSACTIONS CONTAINER -->
                 <LinearLayout
+                    android:id="@+id/layoutRecentTransactions"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:padding="13dp"
-                    android:background="#F8FAF9">
+                    android:orientation="vertical"
+                    android:layout_marginTop="16dp">
 
+                    <!-- EMPTY STATE -->
                     <TextView
-                        android:layout_width="42dp"
-                        android:layout_height="42dp"
+                        android:id="@+id/txtNoTransactions"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:padding="20dp"
                         android:gravity="center"
-                        android:background="@drawable/bg_dashboard_profile"
-                        android:text="☕"
-                        android:textSize="21sp"/>
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:paddingStart="12dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Order #1024"
-                            android:textColor="#26332E"
-                            android:textSize="14sp"
-                            android:textStyle="bold"/>
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:text="Completed"
-                            android:textColor="#078879"
-                            android:textSize="11sp"/>
-
-                    </LinearLayout>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Rs. 850"
-                        android:textColor="#26332E"
+                        android:text="No transactions yet"
+                        android:textColor="#84958E"
                         android:textSize="13sp"
-                        android:textStyle="bold"/>
-
-                </LinearLayout>
-
-                <!-- ORDER 2 -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:padding="13dp"
-                    android:background="#F8FAF9">
-
-                    <TextView
-                        android:layout_width="42dp"
-                        android:layout_height="42dp"
-                        android:gravity="center"
-                        android:background="#FBE8DD"
-                        android:text="🥪"
-                        android:textSize="21sp"/>
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:paddingStart="12dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Order #1023"
-                            android:textColor="#26332E"
-                            android:textSize="14sp"
-                            android:textStyle="bold"/>
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:text="Pending"
-                            android:textColor="#D66F55"
-                            android:textSize="11sp"/>
-
-                    </LinearLayout>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Rs. 1,250"
-                        android:textColor="#26332E"
-                        android:textSize="13sp"
-                        android:textStyle="bold"/>
+                        android:visibility="gone"/>
 
                 </LinearLayout>
 
