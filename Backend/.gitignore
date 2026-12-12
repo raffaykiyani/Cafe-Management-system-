@@ -1,20 +1,5 @@
-# Python
-__pycache__/
-*.py[cod]
-*.log
-
-# Virtual environment
-venv/
 .env
-
-# Firebase credentials
-serviceAccountKey.json
-*.json.key
-
-# Project files
-.idea/
-.vscode/
-
-# Temporary files
-uploads/*
-logs/*
+secrets/
+venv/
+__pycache__/
+*.pyc

@@ -1,15 +1,45 @@
-*.iml
+# =========================
+# ANDROID / ANDROID STUDIO
+# =========================
 .gradle
 /local.properties
+/build
+/captures
+.externalNativeBuild
+.cxx
+
 /.idea/caches
 /.idea/libraries
 /.idea/modules.xml
 /.idea/workspace.xml
 /.idea/navEditor.xml
 /.idea/assetWizardSettings.xml
+
 .DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
-local.properties
+
+# =========================
+# PYTHON
+# =========================
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.coverage
+
+# =========================
+# ENVIRONMENT & SECRETS
+# =========================
+.env
+.env.*
+secrets/
+*serviceAccount*.json
+firebase-adminsdk*.json
+
+# =========================
+# BACKEND GENERATED FILES
+# =========================
+Backend/venv/
+Backend/logs/
+Backend/uploads/
+Backend/.idea/
+*.iml
