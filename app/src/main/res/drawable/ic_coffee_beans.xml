@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Single coffee bean. Rotated/resized per use in the layout. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <!-- bean body -->
+    <path
+        android:fillColor="#8A5A3A"
+        android:pathData="M12,2 C17,2 20.5,6.5 20.5,12 C20.5,17.5 17,22 12,22 C7,22 3.5,17.5 3.5,12 C3.5,6.5 7,2 12,2 Z"/>
+
+    <!-- center crease / highlight -->
+    <path
+        android:strokeColor="#E0B88A"
+        android:strokeWidth="1.6"
+        android:strokeLineCap="round"
+        android:pathData="M12,3.8 C9.2,8.2 14.8,15.6 12,20.2"/>
+</vector>

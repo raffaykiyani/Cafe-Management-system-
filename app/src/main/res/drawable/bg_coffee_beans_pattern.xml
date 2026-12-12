@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp"
+    android:height="640dp"
+    android:viewportWidth="360"
+    android:viewportHeight="640">
+
+    <!-- Coffee bean 1 -->
+    <group
+        android:rotation="-35"
+        android:pivotX="65"
+        android:pivotY="100">
+        <path
+            android:fillColor="#986C48"
+            android:fillAlpha="0.25"
+            android:strokeColor="#5C3A21"
+            android:strokeAlpha="0.30"
+            android:strokeWidth="1.5"
+            android:pathData="M65,65 C88,68 91,104 69,128 C48,148 29,126 37,99 C42,80 53,65 65,65 Z"/>
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#5C3A21"
+            android:strokeAlpha="0.35"
+            android:strokeWidth="1.5"
+            android:pathData="M48,76 C66,91 68,111 51,135"/>
+    </group>
+
+    <!-- Coffee bean 2 -->
+    <group
+        android:rotation="28"
+        android:pivotX="285"
+        android:pivotY="190">
+        <path
+            android:fillColor="#986C48"
+            android:fillAlpha="0.25"
+            android:strokeColor="#5C3A21"
+            android:strokeAlpha="0.30"
+            android:strokeWidth="1.5"
+            android:pathData="M285,155 C308,158 311,194 289,218 C268,238 249,216 257,189 C262,170 273,155 285,155 Z"/>
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#5C3A21"
+            android:strokeAlpha="0.35"
+            android:strokeWidth="1.5"
+            android:pathData="M268,166 C286,181 288,201 271,225"/>
+    </group>
+
+    <!-- Coffee bean 3 -->
+    <group
+        android:rotation="45"
+        android:pivotX="105"
+        android:pivotY="330">
+        <path
+            android:fillColor="#986C48"
+            android:fillAlpha="0.25"
+            android:strokeColor="#5C3A21"
+            android:strokeAlpha="0.30"
+            android:strokeWidth="1.5"
+            android:pathData="M105,295 C128,298 131,334 109,358 C88,378 69,356 77,329 C82,310 93,295 105,295 Z"/>
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#5C3A21"
+            android:strokeAlpha="0.35"
+            android:strokeWidth="1.5"
+            android:pathData="M88,306 C106,321 108,341 91,365"/>
+    </group>
+
+    <!-- Coffee bean 4 -->
+    <group
+        android:rotation="-25"
+        android:pivotX="285"
+        android:pivotY="455">
+        <path
+            android:fillColor="#986C48"
+            android:fillAlpha="0.25"
+            android:strokeColor="#5C3A21"
+            android:strokeAlpha="0.30"
+            android:strokeWidth="1.5"
+            android:pathData="M285,420 C308,423 311,459 289,483 C268,503 249,481 257,454 C262,435 273,420 285,420 Z"/>
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#5C3A21"
+            android:strokeAlpha="0.35"
+            android:strokeWidth="1.5"
+            android:pathData="M268,431 C286,446 288,466 271,490"/>
+    </group>
+
+    <!-- Coffee bean 5 -->
+    <group
+        android:rotation="35"
+        android:pivotX="75"
+        android:pivotY="555">
+        <path
+            android:fillColor="#986C48"
+            android:fillAlpha="0.25"
+            android:strokeColor="#5C3A21"
+            android:strokeAlpha="0.30"
+            android:strokeWidth="1.5"
+            android:pathData="M75,520 C98,523 101,559 79,583 C58,603 39,581 47,554 C52,535 63,520 75,520 Z"/>
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#5C3A21"
+            android:strokeAlpha="0.35"
+            android:strokeWidth="1.5"
+            android:pathData="M58,531 C76,546 78,566 61,590"/>
+    </group>
+
+</vector>

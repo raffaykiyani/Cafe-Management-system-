@@ -1,0 +1,47 @@
+
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="180dp"
+    android:height="150dp"
+    android:viewportWidth="180"
+    android:viewportHeight="150">
+
+    <!-- Coffee bean 1 -->
+    <path
+        android:fillColor="#E8C9A9"
+        android:fillAlpha="0.15"
+        android:pathData="M105,10 C125,0 150,15 145,38 C140,60 115,70 98,55 C82,40 87,20 105,10 Z" />
+
+    <path
+        android:strokeColor="#E8C9A9"
+        android:strokeAlpha="0.22"
+        android:strokeWidth="2"
+        android:fillColor="#00000000"
+        android:pathData="M101,17 C120,27 119,43 105,53" />
+
+    <!-- Coffee bean 2 -->
+    <path
+        android:fillColor="#E8C9A9"
+        android:fillAlpha="0.12"
+        android:pathData="M35,70 C55,55 78,68 76,91 C73,113 50,128 34,113 C19,99 20,82 35,70 Z" />
+
+    <path
+        android:strokeColor="#E8C9A9"
+        android:strokeAlpha="0.20"
+        android:strokeWidth="2"
+        android:fillColor="#00000000"
+        android:pathData="M33,77 C51,84 53,101 39,114" />
+
+    <!-- Coffee bean 3 -->
+    <path
+        android:fillColor="#E8C9A9"
+        android:fillAlpha="0.13"
+        android:pathData="M130,93 C147,80 170,91 168,112 C166,134 143,147 127,133 C113,120 115,104 130,93 Z" />
+
+    <path
+        android:strokeColor="#E8C9A9"
+        android:strokeAlpha="0.20"
+        android:strokeWidth="2"
+        android:fillColor="#00000000"
+        android:pathData="M128,100 C145,107 146,122 132,135" />
+
+</vector>

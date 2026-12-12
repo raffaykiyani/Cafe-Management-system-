@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp"
+    android:height="46dp"
+    android:viewportWidth="360"
+    android:viewportHeight="46">
+
+    <!-- Coffee mound -->
+    <path
+        android:fillColor="#E5C29F"
+        android:pathData="
+            M0,46
+            C35,42 48,29 78,31
+            C112,33 119,17 151,20
+            C180,22 193,34 225,27
+            C260,19 276,29 300,32
+            C324,35 343,26 360,24
+            L360,46 Z"/>
+
+    <!-- Dark coffee beans -->
+    <path
+        android:fillColor="#482213"
+        android:pathData="M52,29 C46,23 51,17 58,19 C65,21 65,29 59,32 C56,33 54,32 52,29 Z"/>
+
+    <path
+        android:strokeColor="#D6A77A"
+        android:strokeWidth="1"
+        android:fillColor="#482213"
+        android:pathData="M52,21 Q61,25 57,31"/>
+
+    <path
+        android:fillColor="#35180D"
+        android:pathData="M105,32 C99,26 104,20 111,22 C118,24 118,32 112,35 C109,36 107,35 105,32 Z"/>
+
+    <path
+        android:strokeColor="#D6A77A"
+        android:strokeWidth="1"
+        android:fillColor="#35180D"
+        android:pathData="M105,24 Q114,28 110,34"/>
+
+    <path
+        android:fillColor="#70412B"
+        android:pathData="M160,21 C154,15 159,9 166,11 C173,13 173,21 167,24 C164,25 162,24 160,21 Z"/>
+
+    <path
+        android:strokeColor="#D6A77A"
+        android:strokeWidth="1"
+        android:fillColor="#70412B"
+        android:pathData="M160,13 Q169,17 165,23"/>
+
+    <path
+        android:fillColor="#35180D"
+        android:pathData="M222,29 C216,23 221,17 228,19 C235,21 235,29 229,32 C226,33 224,32 222,29 Z"/>
+
+    <path
+        android:strokeColor="#D6A77A"
+        android:strokeWidth="1"
+        android:fillColor="#35180D"
+        android:pathData="M222,21 Q231,25 227,31"/>
+
+    <path
+        android:fillColor="#482213"
+        android:pathData="M288,30 C282,24 287,18 294,20 C301,22 301,30 295,33 C292,34 290,33 288,30 Z"/>
+
+    <path
+        android:strokeColor="#D6A77A"
+        android:strokeWidth="1"
+        android:fillColor="#482213"
+        android:pathData="M288,22 Q297,26 293,32"/>
+
+    <!-- Small scattered beans -->
+    <path
+        android:fillColor="#70412B"
+        android:pathData="M81,17 C77,13 80,9 85,10 C90,12 90,17 86,19 C84,20 82,19 81,17 Z"/>
+
+    <path
+        android:fillColor="#482213"
+        android:pathData="M190,32 C186,28 189,24 194,25 C199,27 199,32 195,34 C193,35 191,34 190,32 Z"/>
+
+    <path
+        android:fillColor="#35180D"
+        android:pathData="M322,20 C318,16 321,12 326,13 C331,15 331,20 327,22 C325,23 323,22 322,20 Z"/>
+
+</vector>
