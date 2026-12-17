@@ -18,7 +18,10 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.example.cafemanagement.api.ApiClient;
+
 import java.text.ParseException;
+import java.util.List;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
@@ -36,10 +39,10 @@ public class ManageReservationsActivity extends AppCompatActivity {
 
     private String currentFilter = "All";
 
-    private final int teal = Color.rgb(7, 136, 121);
-    private final int darkTeal = Color.rgb(8, 116, 102);
-    private final int darkText = Color.rgb(32, 61, 52);
-    private final int secondaryText = Color.rgb(132, 149, 142);
+    private final int teal = Color.parseColor("#35180D");
+    private final int darkTeal = Color.parseColor("#638B48");
+    private final int darkText = Color.parseColor("#35180D");
+    private final int secondaryText = Color.parseColor("#806B5B");
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -106,6 +109,19 @@ public class ManageReservationsActivity extends AppCompatActivity {
 
         if (layoutReservations != null) {
             renderReservations();
+            ApiClient.syncTables(null);
+            ApiClient.syncReservations(new ApiClient.Callback<List<TableData.Reservation>>() {
+                @Override
+                public void onSuccess(List<TableData.Reservation> result) {
+                    if (!isFinishing() && !isDestroyed()) {
+                        renderReservations();
+                    }
+                }
+
+                @Override
+                public void onError(String message) {
+                }
+            });
         }
     }
 
@@ -165,7 +181,9 @@ public class ManageReservationsActivity extends AppCompatActivity {
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(dp(17), dp(16), dp(17), dp(16));
 
-        card.setBackground(createBackground(Color.WHITE, 18, Color.TRANSPARENT));
+        card.setBackground(createBackground(
+                Color.parseColor("#FFFAF4"), 17, Color.parseColor("#E8C9A8")
+        ));
 
         card.setElevation(dp(3));
 
@@ -209,7 +227,7 @@ public class ManageReservationsActivity extends AppCompatActivity {
         status.setPadding(dp(10), dp(7), dp(10), dp(7));
 
         status.setBackground(createBackground(
-                isCancelled ? Color.rgb(252, 233, 231) : Color.rgb(220, 237, 231),
+                isCancelled ? Color.parseColor("#FCEBE7") : Color.parseColor("#EAF2E4"),
                 20,
                 Color.TRANSPARENT
         ));
@@ -241,8 +259,9 @@ public class ManageReservationsActivity extends AppCompatActivity {
 
         Button manageButton = new Button(this);
         manageButton.setText("Manage Reservation");
-        manageButton.setTextColor(Color.WHITE);
+        manageButton.setTextColor(Color.parseColor("#FFF1DE"));
         manageButton.setTextSize(12);
+        manageButton.setTypeface(null, Typeface.BOLD);
         manageButton.setAllCaps(false);
         manageButton.setBackground(createBackground(teal, 12, Color.TRANSPARENT));
 
@@ -420,6 +439,8 @@ public class ManageReservationsActivity extends AppCompatActivity {
                 reservation.startTime = start;
                 reservation.endTime = end;
 
+                ApiClient.updateReservation(reservation, null);
+
                 dialog.dismiss();
                 renderReservations();
 
@@ -473,6 +494,10 @@ public class ManageReservationsActivity extends AppCompatActivity {
                 .setPositiveButton("Cancel Reservation", (dialog, which) -> {
 
                     reservation.status = "Cancelled";
+
+                    if (reservation.id != null && !reservation.id.isEmpty()) {
+                        ApiClient.cancelReservation(reservation.id, null);
+                    }
 
                     updateTableAvailability(reservation.tableName);
 

@@ -1,0 +1,312 @@
+package com.example.cafemanagement;
+
+import android.content.Intent;
+import android.graphics.Color;
+import android.os.Bundle;
+import android.text.method.HideReturnsTransformationMethod;
+import android.text.method.PasswordTransformationMethod;
+import android.util.Patterns;
+import android.view.View;
+import android.widget.ArrayAdapter;
+import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.Spinner;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.example.cafemanagement.api.ApiClient;
+import com.example.cafemanagement.api.SessionManager;
+
+import org.json.JSONObject;
+
+public class LoginActivity extends AppCompatActivity {
+
+    private static final String DEMO_EMAIL = "staff@cafehouse.local";
+    private static final String DEMO_PASSWORD = "Cafe@1234";
+
+    private TextView tabSignIn;
+    private TextView tabSignUp;
+    private TextView txtAuthHeading;
+    private TextView txtAuthSubheading;
+
+    private LinearLayout layoutAuthError;
+    private TextView txtAuthError;
+    private LinearLayout layoutRegisterFields;
+
+    private EditText edtAuthName;
+    private Spinner spinnerAuthRole;
+    private EditText edtAuthEmail;
+    private EditText edtAuthPassword;
+    private ImageView btnTogglePassword;
+    private CheckBox chkRememberMe;
+
+    private Button btnAuthSubmit;
+    private ProgressBar progressAuth;
+    private TextView btnFillDemo;
+
+    private boolean isSignUpMode = false;
+    private boolean isPasswordVisible = false;
+    private boolean isLoading = false;
+
+    private SessionManager sessionManager;
+
+    private final String[] staffRoles = {
+            "Café Staff",
+            "Barista",
+            "Cashier",
+            "Shift Manager"
+    };
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        ApiClient.init(this);
+        sessionManager = SessionManager.getInstance(this);
+
+        // Fast-path: if an active unexpired JWT session exists, enter dashboard directly
+        if (sessionManager.hasSession() && !sessionManager.isAccessTokenExpired()) {
+            navigateToDashboard();
+            return;
+        }
+
+        setContentView(R.layout.activity_login);
+
+        getWindow().setStatusBarColor(Color.parseColor("#35180D"));
+        getWindow().getDecorView().setSystemUiVisibility(0);
+
+        initializeViews();
+        setupRoleSpinner();
+        setupListeners();
+
+        // If access token expired but refresh token exists, try silent refresh
+        if (sessionManager.hasRefreshToken()) {
+            attemptSilentRefresh();
+        }
+    }
+
+    private void initializeViews() {
+        tabSignIn = findViewById(R.id.tabSignIn);
+        tabSignUp = findViewById(R.id.tabSignUp);
+        txtAuthHeading = findViewById(R.id.txtAuthHeading);
+        txtAuthSubheading = findViewById(R.id.txtAuthSubheading);
+
+        layoutAuthError = findViewById(R.id.layoutAuthError);
+        txtAuthError = findViewById(R.id.txtAuthError);
+        layoutRegisterFields = findViewById(R.id.layoutRegisterFields);
+
+        edtAuthName = findViewById(R.id.edtAuthName);
+        spinnerAuthRole = findViewById(R.id.spinnerAuthRole);
+        edtAuthEmail = findViewById(R.id.edtAuthEmail);
+        edtAuthPassword = findViewById(R.id.edtAuthPassword);
+        btnTogglePassword = findViewById(R.id.btnTogglePassword);
+        chkRememberMe = findViewById(R.id.chkRememberMe);
+
+        btnAuthSubmit = findViewById(R.id.btnAuthSubmit);
+        progressAuth = findViewById(R.id.progressAuth);
+        btnFillDemo = findViewById(R.id.btnFillDemo);
+    }
+
+    private void setupRoleSpinner() {
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                this,
+                android.R.layout.simple_spinner_item,
+                staffRoles
+        );
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinnerAuthRole.setAdapter(adapter);
+    }
+
+    private void setupListeners() {
+        tabSignIn.setOnClickListener(v -> switchMode(false));
+        tabSignUp.setOnClickListener(v -> switchMode(true));
+
+        btnTogglePassword.setOnClickListener(v -> togglePasswordVisibility());
+
+        btnFillDemo.setOnClickListener(v -> {
+            switchMode(false);
+            hideError();
+            edtAuthEmail.setText(DEMO_EMAIL);
+            edtAuthPassword.setText(DEMO_PASSWORD);
+            edtAuthPassword.setSelection(DEMO_PASSWORD.length());
+        });
+
+        btnAuthSubmit.setOnClickListener(v -> submitAuth());
+    }
+
+    private void switchMode(boolean signUp) {
+        if (isLoading) return;
+        isSignUpMode = signUp;
+        hideError();
+
+        if (isSignUpMode) {
+            tabSignUp.setBackgroundResource(R.drawable.bg_order_dark_button);
+            tabSignUp.setTextColor(Color.parseColor("#FFF1DE"));
+            tabSignIn.setBackground(null);
+            tabSignIn.setTextColor(Color.parseColor("#70412B"));
+
+            layoutRegisterFields.setVisibility(View.VISIBLE);
+            txtAuthHeading.setText("Create Staff Account");
+            txtAuthSubheading.setText("Register your café staff profile with a secured JWT session.");
+            btnAuthSubmit.setText("Create Account");
+        } else {
+            tabSignIn.setBackgroundResource(R.drawable.bg_order_dark_button);
+            tabSignIn.setTextColor(Color.parseColor("#FFF1DE"));
+            tabSignUp.setBackground(null);
+            tabSignUp.setTextColor(Color.parseColor("#70412B"));
+
+            layoutRegisterFields.setVisibility(View.GONE);
+            txtAuthHeading.setText("Welcome Back");
+            txtAuthSubheading.setText("Sign in to manage orders, tables, menu & daily reports.");
+            btnAuthSubmit.setText("Sign In to Dashboard");
+        }
+    }
+
+    private void togglePasswordVisibility() {
+        int cursor = edtAuthPassword.getSelectionEnd();
+        isPasswordVisible = !isPasswordVisible;
+
+        if (isPasswordVisible) {
+            edtAuthPassword.setTransformationMethod(
+                    HideReturnsTransformationMethod.getInstance()
+            );
+            btnTogglePassword.setImageResource(R.drawable.ic_eye_open);
+        } else {
+            edtAuthPassword.setTransformationMethod(
+                    PasswordTransformationMethod.getInstance()
+            );
+            btnTogglePassword.setImageResource(R.drawable.ic_eye_off);
+        }
+
+        if (cursor >= 0 && cursor <= edtAuthPassword.getText().length()) {
+            edtAuthPassword.setSelection(cursor);
+        }
+    }
+
+    private void attemptSilentRefresh() {
+        setLoading(true);
+        ApiClient.refreshSession(
+                sessionManager.getRefreshToken(),
+                new ApiClient.Callback<JSONObject>() {
+                    @Override
+                    public void onSuccess(JSONObject result) {
+                        if (isFinishing() || isDestroyed()) return;
+                        sessionManager.updateTokensFromRefresh(result);
+                        navigateToDashboard();
+                    }
+
+                    @Override
+                    public void onError(String message) {
+                        if (isFinishing() || isDestroyed()) return;
+                        setLoading(false);
+                        sessionManager.clearSession();
+                        showError("Your previous session expired. Please sign in again.");
+                    }
+                }
+        );
+    }
+
+    private void submitAuth() {
+        if (isLoading) return;
+        hideError();
+
+        String email = edtAuthEmail.getText().toString().trim();
+        String password = edtAuthPassword.getText().toString();
+        boolean remember = chkRememberMe.isChecked();
+
+        if (isSignUpMode) {
+            String name = edtAuthName.getText().toString().trim();
+            if (name.length() < 2) {
+                showError("Please enter your full name (at least 2 characters).");
+                edtAuthName.requestFocus();
+                return;
+            }
+        }
+
+        if (email.isEmpty() || !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            showError("Please enter a valid email address.");
+            edtAuthEmail.requestFocus();
+            return;
+        }
+
+        if (password.isEmpty()) {
+            showError("Please enter your password.");
+            edtAuthPassword.requestFocus();
+            return;
+        }
+
+        if (isSignUpMode && password.length() < 6) {
+            showError("Password must be at least 6 characters long.");
+            edtAuthPassword.requestFocus();
+            return;
+        }
+
+        setLoading(true);
+
+        ApiClient.Callback<JSONObject> authCallback = new ApiClient.Callback<JSONObject>() {
+            @Override
+            public void onSuccess(JSONObject result) {
+                if (isFinishing() || isDestroyed()) return;
+                sessionManager.saveSessionFromResponse(result, remember);
+                setLoading(false);
+
+                String displayName = sessionManager.getName().isEmpty()
+                        ? "Staff Member" : sessionManager.getName();
+                Toast.makeText(
+                        LoginActivity.this,
+                        "Welcome, " + displayName + "!",
+                        Toast.LENGTH_SHORT
+                ).show();
+                navigateToDashboard();
+            }
+
+            @Override
+            public void onError(String message) {
+                if (isFinishing() || isDestroyed()) return;
+                setLoading(false);
+                showError(message != null && !message.isEmpty()
+                        ? message
+                        : "Authentication failed. Check your backend connection.");
+            }
+        };
+
+        if (isSignUpMode) {
+            String name = edtAuthName.getText().toString().trim();
+            String role = spinnerAuthRole.getSelectedItem().toString();
+            ApiClient.register(name, email, password, role, authCallback);
+        } else {
+            ApiClient.login(email, password, authCallback);
+        }
+    }
+
+    private void setLoading(boolean loading) {
+        isLoading = loading;
+        btnAuthSubmit.setEnabled(!loading);
+        btnAuthSubmit.setText(loading
+                ? ""
+                : (isSignUpMode ? "Create Account" : "Sign In to Dashboard"));
+        progressAuth.setVisibility(loading ? View.VISIBLE : View.GONE);
+    }
+
+    private void showError(String message) {
+        txtAuthError.setText(message);
+        layoutAuthError.setVisibility(View.VISIBLE);
+    }
+
+    private void hideError() {
+        layoutAuthError.setVisibility(View.GONE);
+    }
+
+    private void navigateToDashboard() {
+        Intent intent = new Intent(LoginActivity.this, MainActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
+    }
+}

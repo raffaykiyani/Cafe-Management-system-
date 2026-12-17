@@ -12,6 +12,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
@@ -20,7 +21,10 @@ import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.example.cafemanagement.api.ApiClient;
+
 import java.text.ParseException;
+import java.util.List;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -71,6 +75,19 @@ public class ManageTablesActivity extends AppCompatActivity {
 
         if (layoutTablesContainer != null) {
             renderTables();
+            ApiClient.syncTables(new ApiClient.Callback<List<TableData.CafeTable>>() {
+                @Override
+                public void onSuccess(List<TableData.CafeTable> result) {
+                    if (!isFinishing() && !isDestroyed()) {
+                        renderTables();
+                    }
+                }
+
+                @Override
+                public void onError(String message) {
+                }
+            });
+            ApiClient.syncReservations(null);
         }
     }
 
@@ -155,14 +172,16 @@ public class ManageTablesActivity extends AppCompatActivity {
 
             if (currentFilter.equals(names[i])) {
 
-                filters[i].setBackground(makeBackground("#DCEDE7", 12));
-                filters[i].setTextColor(Color.parseColor("#087466"));
+                filters[i].setBackground(makeBackground("#35180D", 20));
+                filters[i].setTextColor(Color.parseColor("#FFF1DE"));
                 filters[i].setTypeface(null, Typeface.BOLD);
 
             } else {
 
-                filters[i].setBackground(makeBackground("#FFFFFF", 12));
-                filters[i].setTextColor(Color.parseColor("#84958E"));
+                GradientDrawable bg = makeBackground("#FFF8EF", 20);
+                bg.setStroke(dp(1), Color.parseColor("#E8C9A8"));
+                filters[i].setBackground(bg);
+                filters[i].setTextColor(Color.parseColor("#70412B"));
                 filters[i].setTypeface(null, Typeface.NORMAL);
             }
         }
@@ -208,10 +227,12 @@ public class ManageTablesActivity extends AppCompatActivity {
 
         card.setOrientation(LinearLayout.HORIZONTAL);
         card.setGravity(Gravity.CENTER_VERTICAL);
-        card.setPadding(17, 17, 15, 17);
+        card.setPadding(dp(13), dp(13), dp(13), dp(13));
 
-        card.setBackground(makeBackground("#FFFFFF", 16));
-        card.setElevation(3f);
+        GradientDrawable cardBg = makeBackground("#FFFAF4", 17);
+        cardBg.setStroke(dp(1), Color.parseColor("#E8C9A8"));
+        card.setBackground(cardBg);
+        card.setElevation(dp(2));
 
         LinearLayout.LayoutParams cardParams =
                 new LinearLayout.LayoutParams(
@@ -222,18 +243,17 @@ public class ManageTablesActivity extends AppCompatActivity {
         cardParams.bottomMargin = dp(12);
         card.setLayoutParams(cardParams);
 
-        TextView icon = new TextView(this);
+        ImageView icon = new ImageView(this);
 
-        icon.setText("▦");
-        icon.setTextSize(27);
-        icon.setGravity(Gravity.CENTER);
-        icon.setTextColor(Color.parseColor("#087466"));
-        icon.setBackground(makeBackground("#DCEDE7", 13));
+        icon.setImageResource(R.drawable.ic_manage_tables);
+        icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        icon.setPadding(dp(11), dp(11), dp(11), dp(11));
+        icon.setBackground(makeBackground("#F3E5D3", 13));
 
         LinearLayout.LayoutParams iconParams =
-                new LinearLayout.LayoutParams(dp(53), dp(53));
+                new LinearLayout.LayoutParams(dp(48), dp(48));
 
-        iconParams.rightMargin = dp(13);
+        iconParams.rightMargin = dp(12);
         card.addView(icon, iconParams);
 
         LinearLayout details = new LinearLayout(this);
@@ -251,8 +271,8 @@ public class ManageTablesActivity extends AppCompatActivity {
         TextView name = new TextView(this);
 
         name.setText(table.name);
-        name.setTextSize(16);
-        name.setTextColor(Color.parseColor("#203D34"));
+        name.setTextSize(15);
+        name.setTextColor(Color.parseColor("#35180D"));
         name.setTypeface(null, Typeface.BOLD);
 
         details.addView(name);
@@ -261,7 +281,7 @@ public class ManageTablesActivity extends AppCompatActivity {
 
         seats.setText(table.seats + " Seats  •  " + table.location);
         seats.setTextSize(12);
-        seats.setTextColor(Color.parseColor("#84958E"));
+        seats.setTextColor(Color.parseColor("#806B5B"));
 
         LinearLayout.LayoutParams seatsParams =
                 new LinearLayout.LayoutParams(
@@ -269,7 +289,7 @@ public class ManageTablesActivity extends AppCompatActivity {
                         LinearLayout.LayoutParams.WRAP_CONTENT
                 );
 
-        seatsParams.topMargin = dp(5);
+        seatsParams.topMargin = dp(4);
         details.addView(seats, seatsParams);
 
         TextView status = new TextView(this);
@@ -278,25 +298,25 @@ public class ManageTablesActivity extends AppCompatActivity {
         status.setTextSize(11);
         status.setTypeface(null, Typeface.BOLD);
         status.setGravity(Gravity.CENTER);
-        status.setPadding(dp(10), dp(8), dp(10), dp(8));
+        status.setPadding(dp(10), dp(6), dp(10), dp(6));
 
         int statusColor;
         int statusBackground;
 
         if (table.status.equals("Available")) {
 
-            statusColor = Color.parseColor("#087466");
-            statusBackground = Color.parseColor("#DCEDE7");
+            statusColor = Color.parseColor("#638B48");
+            statusBackground = Color.parseColor("#EAF2E4");
 
         } else if (table.status.equals("Occupied")) {
 
-            statusColor = Color.parseColor("#B66B1D");
-            statusBackground = Color.parseColor("#FFF0DA");
+            statusColor = Color.parseColor("#C47A28");
+            statusBackground = Color.parseColor("#FFF1DC");
 
         } else {
 
-            statusColor = Color.parseColor("#6753A5");
-            statusBackground = Color.parseColor("#EEE9FA");
+            statusColor = Color.parseColor("#70412B");
+            statusBackground = Color.parseColor("#F3E5D3");
         }
 
         status.setTextColor(statusColor);
@@ -524,7 +544,7 @@ public class ManageTablesActivity extends AppCompatActivity {
                             return;
                         }
 
-                        TableData.reservations.add(
+                        TableData.Reservation newReservation =
                                 new TableData.Reservation(
                                         table.name,
                                         customer,
@@ -532,10 +552,25 @@ public class ManageTablesActivity extends AppCompatActivity {
                                         date,
                                         start,
                                         end
-                                )
-                        );
+                                );
+                        TableData.reservations.add(newReservation);
 
                         table.status = "Reserved";
+
+                        ApiClient.createReservation(
+                                newReservation,
+                                new ApiClient.Callback<TableData.Reservation>() {
+                                    @Override
+                                    public void onSuccess(TableData.Reservation saved) {
+                                        newReservation.id = saved.id;
+                                        newReservation.tableId = saved.tableId;
+                                    }
+
+                                    @Override
+                                    public void onError(String message) {
+                                    }
+                                }
+                        );
 
                         dialog.dismiss();
                         renderTables();
@@ -631,6 +666,10 @@ public class ManageTablesActivity extends AppCompatActivity {
                             .setPositiveButton("Yes, Cancel", (d, w) -> {
 
                                 reservation.status = "Cancelled";
+
+                                if (reservation.id != null && !reservation.id.isEmpty()) {
+                                    ApiClient.cancelReservation(reservation.id, null);
+                                }
 
                                 updateTableReservationStatus(table);
 
@@ -832,7 +871,7 @@ public class ManageTablesActivity extends AppCompatActivity {
 
         TextView statusLabel = new TextView(this);
         statusLabel.setText("Table Status");
-        statusLabel.setTextColor(Color.parseColor("#203D34"));
+        statusLabel.setTextColor(Color.parseColor("#35180D"));
         statusLabel.setPadding(0, dp(15), 0, dp(5));
         form.addView(statusLabel);
 
@@ -917,9 +956,6 @@ public class ManageTablesActivity extends AppCompatActivity {
                             }
                         }
 
-                        existingTable.name = name;
-                        existingTable.seats = seatCount;
-
                         String requestedStatus =
                                 spinnerStatus.getSelectedItem().toString();
 
@@ -943,7 +979,21 @@ public class ManageTablesActivity extends AppCompatActivity {
                             return;
                         }
 
+                        String oldName = existingTable.name;
+                        existingTable.name = name;
+                        existingTable.seats = seatCount;
                         existingTable.status = requestedStatus;
+
+                        if (oldName != null && !oldName.equalsIgnoreCase(name)) {
+                            for (TableData.Reservation reservation : TableData.reservations) {
+                                if (reservation.tableName != null
+                                        && reservation.tableName.equalsIgnoreCase(oldName)) {
+                                    reservation.tableName = name;
+                                }
+                            }
+                        }
+
+                        ApiClient.updateTable(existingTable, null);
 
                         renderTables();
                         dialog.dismiss();
@@ -999,6 +1049,10 @@ public class ManageTablesActivity extends AppCompatActivity {
 
                     table.status = newStatus;
 
+                    if (table.id != null && !table.id.isEmpty()) {
+                        ApiClient.updateTableStatus(table.id, newStatus, null);
+                    }
+
                     renderTables();
 
                     showToast("Table status updated");
@@ -1039,6 +1093,10 @@ public class ManageTablesActivity extends AppCompatActivity {
                 .setPositiveButton("Delete", (dialog, which) -> {
 
                     tables.remove(table);
+
+                    if (table.id != null && !table.id.isEmpty()) {
+                        ApiClient.deleteTable(table.id, null);
+                    }
 
                     TableData.reservations.removeIf(
                             reservation ->

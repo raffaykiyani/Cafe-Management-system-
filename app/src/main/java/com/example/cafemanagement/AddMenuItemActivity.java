@@ -77,6 +77,8 @@ public class AddMenuItemActivity extends AppCompatActivity {
                     if (uri != null) {
                         selectedImageUri = uri;
 
+                        imgProductPreview.setPadding(0, 0, 0, 0);
+                        imgProductPreview.setScaleType(ImageView.ScaleType.CENTER_CROP);
                         imgProductPreview.setImageURI(uri);
                         txtImageStatus.setText("Product image selected");
                     }
@@ -148,16 +150,6 @@ public class AddMenuItemActivity extends AppCompatActivity {
             return;
         }
 
-        // Validate image
-        if (selectedImageUri == null) {
-            Toast.makeText(
-                    this,
-                    "Please select a product image",
-                    Toast.LENGTH_SHORT
-            ).show();
-            return;
-        }
-
         // Prepare product information
         Intent resultIntent = new Intent();
 
@@ -165,7 +157,8 @@ public class AddMenuItemActivity extends AppCompatActivity {
         resultIntent.putExtra("product_description", description);
         resultIntent.putExtra("product_price", price);
         resultIntent.putExtra("product_category", category);
-        resultIntent.putExtra("product_image", selectedImageUri.toString());
+        resultIntent.putExtra("product_image",
+                selectedImageUri != null ? selectedImageUri.toString() : "");
 
         // Return product to Manage Menu screen
         setResult(RESULT_OK, resultIntent);

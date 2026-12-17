@@ -29,6 +29,9 @@ public class OrderData {
 
     public static class CafeOrder {
 
+        public String id;
+        public int orderNumber;
+
         public String tableName;
 
         // Item names and quantities

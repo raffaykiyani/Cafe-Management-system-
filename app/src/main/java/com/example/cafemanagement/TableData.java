@@ -14,6 +14,7 @@ public class TableData {
     // Table model
     public static class CafeTable {
 
+        public String id;
         public String name;
         public int seats;
         public String status;
@@ -30,6 +31,8 @@ public class TableData {
     // Reservation model
     public static class Reservation {
 
+        public String id;
+        public String tableId;
         public String tableName;
         public String customerName;
         public int guests;

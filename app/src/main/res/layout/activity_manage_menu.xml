@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F4F7F6"
-    android:fillViewport="true">
+    android:background="@drawable/bg_coffee_beans_pattern"
+    android:fillViewport="true"
+    android:scrollbars="none">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -12,135 +14,162 @@
         android:orientation="vertical"
         android:paddingBottom="28dp">
 
-        <!-- HEADER -->
-        <LinearLayout
+        <!-- SIGNATURE CAFE HOUSE HEADER -->
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:background="#078879"
-            android:padding="20dp">
+            android:layout_height="84dp"
+            android:layout_marginStart="14dp"
+            android:layout_marginEnd="14dp"
+            android:layout_marginTop="12dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:elevation="3dp"
+            android:background="@drawable/bg_order_header">
+
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_gravity="start|top"
+                android:layout_marginStart="52dp"
+                android:layout_marginTop="6dp"
+                android:rotation="-25"
+                android:src="@drawable/ic_coffee_beans"
+                android:alpha="0.85"
+                android:importantForAccessibility="no"/>
+
+            <ImageView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:layout_gravity="end|top"
+                android:layout_marginEnd="62dp"
+                android:layout_marginTop="10dp"
+                android:rotation="35"
+                android:src="@drawable/ic_coffee_beans"
+                android:alpha="0.85"
+                android:importantForAccessibility="no"/>
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_gravity="end|bottom"
+                android:layout_marginEnd="46dp"
+                android:layout_marginBottom="8dp"
+                android:rotation="-50"
+                android:src="@drawable/ic_coffee_beans"
+                android:alpha="0.85"
+                android:importantForAccessibility="no"/>
 
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <TextView
+                <ImageView
                     android:id="@+id/btnBack"
-                    android:layout_width="42dp"
-                    android:layout_height="42dp"
-                    android:gravity="center"
-                    android:text="‹"
-                    android:textColor="#FFFFFF"
-                    android:textSize="36sp"/>
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:padding="6dp"
+                    android:src="@drawable/ic_back_arrow"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:contentDescription="Back"/>
 
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:paddingStart="10dp">
+                    android:gravity="center"
+                    android:orientation="vertical">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="CAFE HOUSE"
-                        android:textColor="#FFFFFF"
-                        android:textSize="18sp"
-                        android:textStyle="bold"
-                        android:letterSpacing="0.05"/>
+                        android:text="Cafe House"
+                        android:fontFamily="cursive"
+                        android:textColor="#F5D5B3"
+                        android:textSize="28sp"
+                        android:textStyle="bold"/>
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="COFFEE • FOOD • COMFORT"
-                        android:textColor="#D0E9E2"
+                        android:layout_marginTop="1dp"
+                        android:text="MANAGE MENU"
+                        android:letterSpacing="0.12"
+                        android:textColor="#E8C9AA"
                         android:textSize="10sp"
-                        android:letterSpacing="0.08"/>
+                        android:textStyle="bold"/>
 
                 </LinearLayout>
 
-                <TextView
-                    android:layout_width="42dp"
-                    android:layout_height="42dp"
-                    android:gravity="center"
-                    android:background="#087466"
-                    android:text="☕"
-                    android:textSize="22sp"
-                    android:textColor="#FFFFFF"/>
+                <ImageView
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:padding="6dp"
+                    android:src="@drawable/ic_menu_book"
+                    app:tint="#F5D5B3"
+                    android:contentDescription="Menu"/>
 
             </LinearLayout>
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="25dp"
-                android:text="YOUR CAFE COLLECTION"
-                android:textColor="#C7E7DF"
-                android:textSize="10sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.13"/>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:text="Manage Menu"
-                android:textColor="#FFFFFF"
-                android:textSize="29sp"
-                android:textStyle="bold"/>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:text="Manage products, prices and availability."
-                android:textColor="#D0E9E2"
-                android:textSize="13sp"/>
-
-        </LinearLayout>
+        </FrameLayout>
 
         <!-- MAIN CONTENT -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingStart="18dp"
-            android:paddingEnd="18dp">
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp">
 
             <!-- SEARCH -->
             <EditText
                 android:id="@+id/edtSearchMenu"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="20dp"
-                android:background="@drawable/bg_menu_search"
-                android:drawableStart="@android:drawable/ic_menu_search"
-                android:drawablePadding="10dp"
+                android:layout_height="50dp"
+                android:layout_marginTop="15dp"
+                android:background="@drawable/bg_orders_search_field"
+                android:drawableStart="@drawable/ic_search"
+                android:drawablePadding="9dp"
                 android:hint="Search menu items..."
-                android:paddingStart="15dp"
-                android:paddingEnd="15dp"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
                 android:singleLine="true"
-                android:textColor="#263C35"
-                android:textColorHint="#84958E"
-                android:textSize="14sp"/>
+                android:textColor="#35180D"
+                android:textColorHint="#987B65"
+                android:textSize="13sp"/>
 
             <!-- CATEGORY HEADING -->
-            <TextView
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="25dp"
-                android:text="Categories"
-                android:textColor="#203D34"
-                android:textSize="19sp"
-                android:textStyle="bold"/>
+                android:layout_marginTop="18dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/ic_menu_book"
+                    android:contentDescription="Categories"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="Categories"
+                    android:textColor="#35180D"
+                    android:textSize="17sp"
+                    android:textStyle="bold"/>
+
+            </LinearLayout>
 
             <!-- CATEGORY FILTERS -->
             <HorizontalScrollView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="10dp"
                 android:scrollbars="none">
 
                 <LinearLayout
@@ -151,55 +180,76 @@
                     <Button
                         android:id="@+id/btnCategoryAll"
                         android:layout_width="wrap_content"
-                        android:layout_height="43dp"
-                        android:backgroundTint="#078879"
+                        android:layout_height="38dp"
+                        android:backgroundTint="#35180D"
                         android:minWidth="0dp"
-                        android:text="✨ All Items"
-                        android:textColor="#FFFFFF"
-                        android:textSize="12sp"/>
+                        android:minHeight="0dp"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="16dp"
+                        android:text="All Items"
+                        android:textAllCaps="false"
+                        android:textColor="#FFF1DE"
+                        android:textSize="12sp"
+                        android:textStyle="bold"/>
 
                     <Button
                         android:id="@+id/btnCategoryCoffee"
                         android:layout_width="wrap_content"
-                        android:layout_height="43dp"
+                        android:layout_height="38dp"
                         android:layout_marginStart="7dp"
-                        android:backgroundTint="#DCEDE7"
+                        android:backgroundTint="#F3E5D3"
                         android:minWidth="0dp"
-                        android:text="☕ Coffee"
-                        android:textColor="#155D50"
+                        android:minHeight="0dp"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="16dp"
+                        android:text="Coffee"
+                        android:textAllCaps="false"
+                        android:textColor="#70412B"
                         android:textSize="12sp"/>
 
                     <Button
                         android:id="@+id/btnCategoryTea"
                         android:layout_width="wrap_content"
-                        android:layout_height="43dp"
+                        android:layout_height="38dp"
                         android:layout_marginStart="7dp"
-                        android:backgroundTint="#DCEDE7"
+                        android:backgroundTint="#F3E5D3"
                         android:minWidth="0dp"
-                        android:text="🍵 Tea"
-                        android:textColor="#155D50"
+                        android:minHeight="0dp"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="16dp"
+                        android:text="Tea"
+                        android:textAllCaps="false"
+                        android:textColor="#70412B"
                         android:textSize="12sp"/>
 
                     <Button
                         android:id="@+id/btnCategorySnacks"
                         android:layout_width="wrap_content"
-                        android:layout_height="43dp"
+                        android:layout_height="38dp"
                         android:layout_marginStart="7dp"
-                        android:backgroundTint="#DCEDE7"
+                        android:backgroundTint="#F3E5D3"
                         android:minWidth="0dp"
-                        android:text="🥪 Snacks"
-                        android:textColor="#155D50"
+                        android:minHeight="0dp"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="16dp"
+                        android:text="Snacks"
+                        android:textAllCaps="false"
+                        android:textColor="#70412B"
                         android:textSize="12sp"/>
 
                     <Button
                         android:id="@+id/btnCategoryMeals"
                         android:layout_width="wrap_content"
-                        android:layout_height="43dp"
+                        android:layout_height="38dp"
                         android:layout_marginStart="7dp"
-                        android:backgroundTint="#DCEDE7"
+                        android:backgroundTint="#F3E5D3"
                         android:minWidth="0dp"
-                        android:text="🍽️ Meals"
-                        android:textColor="#155D50"
+                        android:minHeight="0dp"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="16dp"
+                        android:text="Meals"
+                        android:textAllCaps="false"
+                        android:textColor="#70412B"
                         android:textSize="12sp"/>
 
                 </LinearLayout>
@@ -209,26 +259,34 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="26dp"
+                android:layout_marginTop="20dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/ic_coffee_cup"
+                    android:contentDescription="Menu items"/>
 
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Popular Favourites"
-                    android:textColor="#203D34"
-                    android:textSize="19sp"
+                    android:layout_marginStart="8dp"
+                    android:text="Cafe Menu Collection"
+                    android:textColor="#35180D"
+                    android:textSize="18sp"
                     android:textStyle="bold"/>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="03 ITEMS"
-                    android:textColor="#078879"
-                    android:textSize="11sp"
-                    android:textStyle="bold"/>
+                    android:text="LIVE MENU"
+                    android:textColor="#A66B35"
+                    android:textSize="10sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.08"/>
 
             </LinearLayout>
 
@@ -237,24 +295,26 @@
                 android:id="@+id/cardCappuccino"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="15dp"
+                android:layout_marginTop="13dp"
                 android:background="@drawable/bg_menu_card"
+                android:elevation="2dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:padding="10dp">
 
                 <ImageView
                     android:layout_width="72dp"
-                    android:layout_height="94dp"
+                    android:layout_height="90dp"
                     android:src="@drawable/item_cappuccino"
                     android:scaleType="centerCrop"
+                    android:background="@drawable/bg_icon_badge"
                     android:contentDescription="Cappuccino"/>
 
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:layout_marginStart="10dp"
+                    android:layout_marginStart="11dp"
                     android:layout_marginEnd="8dp"
                     android:orientation="vertical">
 
@@ -263,7 +323,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Cappuccino"
-                        android:textColor="#203D34"
+                        android:textColor="#35180D"
                         android:textSize="15sp"
                         android:textStyle="bold"/>
 
@@ -271,40 +331,42 @@
                         android:id="@+id/txtCappuccinoDescription"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginTop="3dp"
                         android:text="Freshly brewed coffee"
-                        android:textColor="#7B8D85"
+                        android:textColor="#806B5B"
                         android:textSize="11sp"/>
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="7dp"
+                        android:layout_marginTop="6dp"
                         android:text="● Available"
-                        android:textColor="#16845E"
+                        android:textColor="#638B48"
+                        android:textStyle="bold"
                         android:textSize="10sp"/>
 
                     <TextView
                         android:id="@+id/txtCappuccinoPrice"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="5dp"
+                        android:layout_marginTop="4dp"
                         android:text="Rs. 450"
-                        android:textColor="#078879"
-                        android:textSize="16sp"
+                        android:textColor="#A66B35"
+                        android:textSize="15sp"
                         android:textStyle="bold"/>
 
                 </LinearLayout>
 
                 <Button
                     android:id="@+id/btnEditCappuccino"
-                    android:layout_width="52dp"
-                    android:layout_height="38dp"
+                    android:layout_width="56dp"
+                    android:layout_height="36dp"
                     android:minWidth="0dp"
                     android:padding="0dp"
-                    android:backgroundTint="#DCEDE7"
+                    android:backgroundTint="#F3E5D3"
                     android:text="Edit"
-                    android:textColor="#155D50"
+                    android:textColor="#35180D"
+                    android:textStyle="bold"
                     android:textSize="11sp"
                     android:singleLine="true"/>
 
@@ -315,24 +377,26 @@
                 android:id="@+id/cardColdCoffee"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="11dp"
                 android:background="@drawable/bg_menu_card"
+                android:elevation="2dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:padding="10dp">
 
                 <ImageView
                     android:layout_width="72dp"
-                    android:layout_height="94dp"
+                    android:layout_height="90dp"
                     android:src="@drawable/item_cold_coffee"
                     android:scaleType="centerCrop"
+                    android:background="@drawable/bg_icon_badge"
                     android:contentDescription="Cold Coffee"/>
 
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:layout_marginStart="10dp"
+                    android:layout_marginStart="11dp"
                     android:layout_marginEnd="8dp"
                     android:orientation="vertical">
 
@@ -341,7 +405,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Cold Coffee"
-                        android:textColor="#203D34"
+                        android:textColor="#35180D"
                         android:textSize="15sp"
                         android:textStyle="bold"/>
 
@@ -349,40 +413,42 @@
                         android:id="@+id/txtColdCoffeeDescription"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginTop="3dp"
                         android:text="Chilled coffee delight"
-                        android:textColor="#7B8D85"
+                        android:textColor="#806B5B"
                         android:textSize="11sp"/>
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="7dp"
+                        android:layout_marginTop="6dp"
                         android:text="● Available"
-                        android:textColor="#16845E"
+                        android:textColor="#638B48"
+                        android:textStyle="bold"
                         android:textSize="10sp"/>
 
                     <TextView
                         android:id="@+id/txtColdCoffeePrice"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="5dp"
+                        android:layout_marginTop="4dp"
                         android:text="Rs. 550"
-                        android:textColor="#078879"
-                        android:textSize="16sp"
+                        android:textColor="#A66B35"
+                        android:textSize="15sp"
                         android:textStyle="bold"/>
 
                 </LinearLayout>
 
                 <Button
                     android:id="@+id/btnEditColdCoffee"
-                    android:layout_width="52dp"
-                    android:layout_height="38dp"
+                    android:layout_width="56dp"
+                    android:layout_height="36dp"
                     android:minWidth="0dp"
                     android:padding="0dp"
-                    android:backgroundTint="#DCEDE7"
+                    android:backgroundTint="#F3E5D3"
                     android:text="Edit"
-                    android:textColor="#155D50"
+                    android:textColor="#35180D"
+                    android:textStyle="bold"
                     android:textSize="11sp"
                     android:singleLine="true"/>
 
@@ -393,24 +459,26 @@
                 android:id="@+id/cardSandwich"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="11dp"
                 android:background="@drawable/bg_menu_card"
+                android:elevation="2dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:padding="10dp">
 
                 <ImageView
                     android:layout_width="72dp"
-                    android:layout_height="94dp"
+                    android:layout_height="90dp"
                     android:src="@drawable/item_club_sandwich"
                     android:scaleType="centerCrop"
+                    android:background="@drawable/bg_icon_badge"
                     android:contentDescription="Club Sandwich"/>
 
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:layout_marginStart="10dp"
+                    android:layout_marginStart="11dp"
                     android:layout_marginEnd="8dp"
                     android:orientation="vertical">
 
@@ -419,7 +487,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Club Sandwich"
-                        android:textColor="#203D34"
+                        android:textColor="#35180D"
                         android:textSize="15sp"
                         android:textStyle="bold"/>
 
@@ -427,40 +495,42 @@
                         android:id="@+id/txtSandwichDescription"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginTop="3dp"
                         android:text="Fresh and delicious"
-                        android:textColor="#7B8D85"
+                        android:textColor="#806B5B"
                         android:textSize="11sp"/>
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="7dp"
+                        android:layout_marginTop="6dp"
                         android:text="● Available"
-                        android:textColor="#16845E"
+                        android:textColor="#638B48"
+                        android:textStyle="bold"
                         android:textSize="10sp"/>
 
                     <TextView
                         android:id="@+id/txtSandwichPrice"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="5dp"
+                        android:layout_marginTop="4dp"
                         android:text="Rs. 650"
-                        android:textColor="#078879"
-                        android:textSize="16sp"
+                        android:textColor="#A66B35"
+                        android:textSize="15sp"
                         android:textStyle="bold"/>
 
                 </LinearLayout>
 
                 <Button
                     android:id="@+id/btnEditSandwich"
-                    android:layout_width="52dp"
-                    android:layout_height="38dp"
+                    android:layout_width="56dp"
+                    android:layout_height="36dp"
                     android:minWidth="0dp"
                     android:padding="0dp"
-                    android:backgroundTint="#DCEDE7"
+                    android:backgroundTint="#F3E5D3"
                     android:text="Edit"
-                    android:textColor="#155D50"
+                    android:textColor="#35180D"
+                    android:textStyle="bold"
                     android:textSize="11sp"
                     android:singleLine="true"/>
 
@@ -471,23 +541,25 @@
                 android:id="@+id/txtNoItems"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="18dp"
                 android:gravity="center"
                 android:padding="20dp"
                 android:text="No menu items found."
-                android:textColor="#7B8D85"
-                android:textSize="15sp"
+                android:textColor="#987B65"
+                android:textSize="14sp"
                 android:visibility="gone"/>
 
             <!-- ADD MENU ITEM -->
             <Button
                 android:id="@+id/btnAddMenuItem"
                 android:layout_width="match_parent"
-                android:layout_height="55dp"
-                android:layout_marginTop="23dp"
-                android:backgroundTint="#078879"
+                android:layout_height="52dp"
+                android:layout_marginTop="20dp"
+                android:background="@drawable/bg_order_dark_button"
+                android:backgroundTint="@null"
                 android:text="+  Add New Menu Item"
-                android:textColor="#FFFFFF"
+                android:textAllCaps="false"
+                android:textColor="#FFF1DE"
                 android:textSize="14sp"
                 android:textStyle="bold"/>
 
@@ -496,9 +568,9 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
-                android:layout_marginTop="18dp"
-                android:text="CAFE HOUSE  •  MADE WITH LOVE"
-                android:textColor="#84958E"
+                android:layout_marginTop="16dp"
+                android:text="CAFE HOUSE  •  CRAFTED WITH CARE"
+                android:textColor="#987B65"
                 android:textSize="9sp"
                 android:letterSpacing="0.10"/>
 

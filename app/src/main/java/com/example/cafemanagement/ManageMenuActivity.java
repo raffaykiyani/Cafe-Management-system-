@@ -24,6 +24,11 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AlertDialog;
 
+import com.example.cafemanagement.api.ApiClient;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
 import java.util.ArrayList;
 import java.util.Locale;
 
@@ -63,6 +68,7 @@ public class ManageMenuActivity extends AppCompatActivity {
 
     private static class NewMenuItem {
 
+        String id;
         LinearLayout card;
         TextView name;
         TextView description;
@@ -129,10 +135,12 @@ public class ManageMenuActivity extends AppCompatActivity {
 
                         if (name != null
                                 && description != null
-                                && category != null
-                                && image != null) {
+                                && category != null) {
 
-                            addNewMenuCard(
+                            String safeImage = image == null ? "" : image;
+                            Uri parsedUri = safeImage.isEmpty() ? null : Uri.parse(safeImage);
+
+                            NewMenuItem addedItem = addNewMenuCard(
                                     name,
                                     description,
                                     String.format(
@@ -141,7 +149,25 @@ public class ManageMenuActivity extends AppCompatActivity {
                                             price
                                     ),
                                     category.toLowerCase(Locale.ROOT),
-                                    Uri.parse(image)
+                                    parsedUri
+                            );
+
+                            ApiClient.createMenuItem(
+                                    name,
+                                    description,
+                                    price,
+                                    category.toLowerCase(Locale.ROOT),
+                                    safeImage,
+                                    new ApiClient.Callback<JSONObject>() {
+                                        @Override
+                                        public void onSuccess(JSONObject created) {
+                                            addedItem.id = created.optString("id", null);
+                                        }
+
+                                        @Override
+                                        public void onError(String message) {
+                                        }
+                                    }
                             );
 
                             Toast.makeText(
@@ -173,6 +199,7 @@ public class ManageMenuActivity extends AppCompatActivity {
         btnEditCappuccino.setOnClickListener(v ->
                 showEditDialog(
                         "Edit Cappuccino",
+                        "menu-cappuccino",
                         txtCappuccinoName,
                         txtCappuccinoDescription,
                         txtCappuccinoPrice
@@ -182,6 +209,7 @@ public class ManageMenuActivity extends AppCompatActivity {
         btnEditColdCoffee.setOnClickListener(v ->
                 showEditDialog(
                         "Edit Cold Coffee",
+                        "menu-cold-coffee",
                         txtColdCoffeeName,
                         txtColdCoffeeDescription,
                         txtColdCoffeePrice
@@ -191,6 +219,7 @@ public class ManageMenuActivity extends AppCompatActivity {
         btnEditSandwich.setOnClickListener(v ->
                 showEditDialog(
                         "Edit Club Sandwich",
+                        "menu-club-sandwich",
                         txtSandwichName,
                         txtSandwichDescription,
                         txtSandwichPrice
@@ -206,6 +235,7 @@ public class ManageMenuActivity extends AppCompatActivity {
                 () -> {
                     cappuccinoDeleted = true;
                     cardCappuccino.setVisibility(View.GONE);
+                    ApiClient.deleteMenuItem("menu-cappuccino", null);
                     filterMenuItems();
                 }
         );
@@ -217,6 +247,7 @@ public class ManageMenuActivity extends AppCompatActivity {
                 () -> {
                     coldCoffeeDeleted = true;
                     cardColdCoffee.setVisibility(View.GONE);
+                    ApiClient.deleteMenuItem("menu-cold-coffee", null);
                     filterMenuItems();
                 }
         );
@@ -228,6 +259,7 @@ public class ManageMenuActivity extends AppCompatActivity {
                 () -> {
                     sandwichDeleted = true;
                     cardSandwich.setVisibility(View.GONE);
+                    ApiClient.deleteMenuItem("menu-club-sandwich", null);
                     filterMenuItems();
                 }
         );
@@ -300,6 +332,104 @@ public class ManageMenuActivity extends AppCompatActivity {
         });
 
         filterMenuItems();
+        syncMenuFromBackend();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        syncMenuFromBackend();
+    }
+
+    private void syncMenuFromBackend() {
+        ApiClient.fetchMenu(new ApiClient.Callback<JSONArray>() {
+            @Override
+            public void onSuccess(JSONArray items) {
+                if (isFinishing() || isDestroyed()) return;
+                if (items.length() == 0) {
+                    ApiClient.initializeMenu(null);
+                    return;
+                }
+
+                boolean foundCappuccino = false;
+                boolean foundColdCoffee = false;
+                boolean foundSandwich = false;
+                ArrayList<String> backendDynamicIds = new ArrayList<>();
+
+                for (int i = 0; i < items.length(); i++) {
+                    JSONObject obj = items.optJSONObject(i);
+                    if (obj == null) continue;
+                    String id = obj.optString("id", "");
+                    String name = obj.optString("name", "");
+                    String desc = obj.optString("description", "");
+                    double price = obj.optDouble("price", 0);
+                    String category = obj.optString("category", "coffee").toLowerCase(Locale.ROOT);
+                    String imageUrl = obj.optString("imageUrl", "");
+                    String formattedPrice = String.format(Locale.US, "%.2f", price);
+
+                    if ("menu-cappuccino".equals(id)) {
+                        foundCappuccino = true;
+                        txtCappuccinoName.setText(name);
+                        txtCappuccinoDescription.setText(desc);
+                        txtCappuccinoPrice.setText("Rs. " + formattedPrice);
+                    } else if ("menu-cold-coffee".equals(id)) {
+                        foundColdCoffee = true;
+                        txtColdCoffeeName.setText(name);
+                        txtColdCoffeeDescription.setText(desc);
+                        txtColdCoffeePrice.setText("Rs. " + formattedPrice);
+                    } else if ("menu-club-sandwich".equals(id)) {
+                        foundSandwich = true;
+                        txtSandwichName.setText(name);
+                        txtSandwichDescription.setText(desc);
+                        txtSandwichPrice.setText("Rs. " + formattedPrice);
+                    } else {
+                        backendDynamicIds.add(id);
+                        NewMenuItem existingMatch = null;
+                        for (NewMenuItem existing : newMenuItems) {
+                            if (id.equals(existing.id)) {
+                                existingMatch = existing;
+                                break;
+                            }
+                        }
+                        if (existingMatch != null) {
+                            existingMatch.name.setText(name);
+                            existingMatch.description.setText(desc);
+                            existingMatch.price.setText("Rs. " + formattedPrice);
+                            existingMatch.category = category;
+                        } else {
+                            Uri uri = (imageUrl != null && !imageUrl.isEmpty()
+                                    && !imageUrl.startsWith("drawable://"))
+                                    ? Uri.parse(imageUrl) : null;
+                            NewMenuItem card = addNewMenuCard(name, desc, formattedPrice, category, uri);
+                            card.id = id;
+                        }
+                    }
+                }
+
+                cappuccinoDeleted = !foundCappuccino;
+                coldCoffeeDeleted = !foundColdCoffee;
+                sandwichDeleted = !foundSandwich;
+
+                for (int i = newMenuItems.size() - 1; i >= 0; i--) {
+                    NewMenuItem existing = newMenuItems.get(i);
+                    if (existing.id != null && !existing.id.isEmpty()
+                            && !backendDynamicIds.contains(existing.id)) {
+                        ViewGroup parent = (ViewGroup) existing.card.getParent();
+                        if (parent != null) {
+                            parent.removeView(existing.card);
+                        }
+                        newMenuItems.remove(i);
+                    }
+                }
+
+                filterMenuItems();
+            }
+
+            @Override
+            public void onError(String message) {
+                // Keep built-in static menu items visible when offline
+            }
+        });
     }
 
     // Add Delete button beside an existing Edit button
@@ -451,7 +581,7 @@ public class ManageMenuActivity extends AppCompatActivity {
 
     // Add new product card with actual gallery image
 
-    private void addNewMenuCard(
+    private NewMenuItem addNewMenuCard(
             String name,
             String description,
             String price,
@@ -490,7 +620,18 @@ public class ManageMenuActivity extends AppCompatActivity {
 
         image.setLayoutParams(imageParams);
         image.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        image.setImageURI(imageUri);
+        if (imageUri != null) {
+            try {
+                image.setImageURI(imageUri);
+                if (image.getDrawable() == null) {
+                    image.setImageResource(R.drawable.item_cappuccino);
+                }
+            } catch (Exception ignored) {
+                image.setImageResource(R.drawable.item_cappuccino);
+            }
+        } else {
+            image.setImageResource(R.drawable.item_cappuccino);
+        }
 
         item.imageUri = imageUri;
 
@@ -523,7 +664,7 @@ public class ManageMenuActivity extends AppCompatActivity {
         item.price.setPadding(0, dp(7), 0, 0);
 
         item.price.setTextColor(
-                Color.parseColor("#078879")
+                Color.parseColor("#A66B35")
         );
 
         details.addView(item.name);
@@ -555,12 +696,12 @@ public class ManageMenuActivity extends AppCompatActivity {
         editButton.setTextSize(10);
 
         editButton.setTextColor(
-                Color.parseColor("#155D50")
+                Color.parseColor("#35180D")
         );
 
         editButton.setBackgroundTintList(
                 ColorStateList.valueOf(
-                        Color.parseColor("#DCEDE7")
+                        Color.parseColor("#F3E5D3")
                 )
         );
 
@@ -578,6 +719,7 @@ public class ManageMenuActivity extends AppCompatActivity {
         editButton.setOnClickListener(v ->
                 showEditDialog(
                         "Edit " + item.name.getText().toString(),
+                        item.id,
                         item.name,
                         item.description,
                         item.price
@@ -610,6 +752,10 @@ public class ManageMenuActivity extends AppCompatActivity {
 
                             if (parent != null) {
                                 parent.removeView(item.card);
+                            }
+
+                            if (item.id != null && !item.id.isEmpty()) {
+                                ApiClient.deleteMenuItem(item.id, null);
                             }
 
                             newMenuItems.remove(item);
@@ -647,6 +793,7 @@ public class ManageMenuActivity extends AppCompatActivity {
         newMenuItems.add(item);
 
         filterMenuItems();
+        return item;
     }
 
     // Create product text views
@@ -662,7 +809,7 @@ public class ManageMenuActivity extends AppCompatActivity {
         textView.setTextSize(size);
 
         textView.setTextColor(
-                Color.parseColor("#203D34")
+                Color.parseColor("#35180D")
         );
 
         if (bold) {
@@ -689,6 +836,7 @@ public class ManageMenuActivity extends AppCompatActivity {
 
     private void showEditDialog(
             String title,
+            String itemId,
             TextView nameView,
             TextView descriptionView,
             TextView priceView) {
@@ -787,6 +935,10 @@ public class ManageMenuActivity extends AppCompatActivity {
                         nameView.setText(name);
                         descriptionView.setText(description);
                         priceView.setText("Rs. " + price);
+
+                        if (itemId != null && !itemId.isEmpty()) {
+                            ApiClient.updateMenuItem(itemId, name, description, priceValue, null);
+                        }
 
                         dialog.dismiss();
 
@@ -905,15 +1057,15 @@ public class ManageMenuActivity extends AppCompatActivity {
     private void updateCategoryStyles() {
 
         int selectedBackground =
-                Color.parseColor("#078879");
+                Color.parseColor("#35180D");
 
         int unselectedBackground =
-                Color.parseColor("#DCEDE7");
+                Color.parseColor("#F3E5D3");
 
-        int selectedText = Color.WHITE;
+        int selectedText = Color.parseColor("#FFF1DE");
 
         int unselectedText =
-                Color.parseColor("#155D50");
+                Color.parseColor("#70412B");
 
         setCategoryStyle(
                 R.id.btnCategoryAll,

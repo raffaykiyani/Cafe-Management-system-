@@ -25,6 +25,9 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.example.cafemanagement.api.ApiClient;
+
+import java.util.List;
 import java.util.Locale;
 
 public class ManageInventoryActivity extends AppCompatActivity {
@@ -64,7 +67,9 @@ public class ManageInventoryActivity extends AppCompatActivity {
                         Intent data = result.getData();
 
                         String name = data.getStringExtra("inventory_name");
+                        String description = data.getStringExtra("inventory_description");
                         String unit = data.getStringExtra("inventory_unit");
+                        String imageUrl = data.getStringExtra("inventory_image");
 
                         double quantity = data.getDoubleExtra(
                                 "inventory_quantity", 0);
@@ -75,14 +80,29 @@ public class ManageInventoryActivity extends AppCompatActivity {
                         double minStock = data.getDoubleExtra(
                                 "inventory_min_stock", 0);
 
-                        InventoryData.items.add(
-                                new InventoryData.InventoryItem(
-                                        name,
-                                        quantity,
-                                        unit,
-                                        price,
-                                        minStock
-                                )
+                        InventoryData.InventoryItem newItem = new InventoryData.InventoryItem(
+                                name,
+                                quantity,
+                                unit,
+                                price,
+                                minStock
+                        );
+                        newItem.description = description != null ? description : "";
+                        newItem.imageUrl = imageUrl != null ? imageUrl : "";
+                        InventoryData.items.add(newItem);
+
+                        ApiClient.createInventoryItem(
+                                name, description, quantity, unit, price, minStock, imageUrl,
+                                new ApiClient.Callback<InventoryData.InventoryItem>() {
+                                    @Override
+                                    public void onSuccess(InventoryData.InventoryItem saved) {
+                                        newItem.id = saved.id;
+                                    }
+
+                                    @Override
+                                    public void onError(String message) {
+                                    }
+                                }
                         );
 
                         refreshInventory();
@@ -101,6 +121,18 @@ public class ManageInventoryActivity extends AppCompatActivity {
 
         if (layoutInventoryItems != null) {
             refreshInventory();
+            ApiClient.syncInventory(new ApiClient.Callback<List<InventoryData.InventoryItem>>() {
+                @Override
+                public void onSuccess(List<InventoryData.InventoryItem> result) {
+                    if (!isFinishing() && !isDestroyed()) {
+                        refreshInventory();
+                    }
+                }
+
+                @Override
+                public void onError(String message) {
+                }
+            });
         }
     }
 
@@ -339,6 +371,8 @@ public class ManageInventoryActivity extends AppCompatActivity {
                                 existingItem.price = price;
                                 existingItem.minimumStock = minimum;
 
+                                ApiClient.updateInventoryItem(existingItem, null);
+
                                 Toast.makeText(
                                         this,
                                         "Inventory item updated.",
@@ -347,14 +381,28 @@ public class ManageInventoryActivity extends AppCompatActivity {
 
                             } else {
 
-                                InventoryData.items.add(
+                                InventoryData.InventoryItem created =
                                         new InventoryData.InventoryItem(
                                                 name,
                                                 quantity,
                                                 unit,
                                                 price,
                                                 minimum
-                                        )
+                                        );
+                                InventoryData.items.add(created);
+
+                                ApiClient.createInventoryItem(
+                                        name, "", quantity, unit, price, minimum, "",
+                                        new ApiClient.Callback<InventoryData.InventoryItem>() {
+                                            @Override
+                                            public void onSuccess(InventoryData.InventoryItem saved) {
+                                                created.id = saved.id;
+                                            }
+
+                                            @Override
+                                            public void onError(String message) {
+                                            }
+                                        }
                                 );
 
                                 Toast.makeText(
@@ -786,6 +834,9 @@ public class ManageInventoryActivity extends AppCompatActivity {
                                 (d, which) -> {
 
                                     InventoryData.items.remove(item);
+                                    if (item.id != null && !item.id.isEmpty()) {
+                                        ApiClient.deleteInventoryItem(item.id, null);
+                                    }
 
                                     refreshInventory();
 

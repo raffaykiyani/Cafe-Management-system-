@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/ordersRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -12,7 +13,8 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:fillViewport="true"
-        android:clipToPadding="false">
+        android:clipToPadding="false"
+        android:scrollbars="none">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -20,7 +22,7 @@
             android:orientation="vertical"
             android:paddingBottom="18dp">
 
-            <!-- PREMIUM COFFEE HEADER (compact: 116dp -> 84dp) -->
+            <!-- SIGNATURE CAFE HOUSE HEADER -->
             <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="84dp"
@@ -29,9 +31,9 @@
                 android:layout_marginTop="12dp"
                 android:paddingStart="10dp"
                 android:paddingEnd="10dp"
+                android:elevation="3dp"
                 android:background="@drawable/bg_order_header">
 
-                <!-- COFFEE BEANS (3 beans: 1 large left, 2 smaller right) -->
                 <ImageView
                     android:layout_width="40dp"
                     android:layout_height="40dp"
@@ -65,23 +67,21 @@
                     android:alpha="0.85"
                     android:importantForAccessibility="no"/>
 
-                <!-- HEADER CONTENT -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
-                    <TextView
+                    <ImageView
                         android:id="@+id/btnBackOrders"
                         android:layout_width="38dp"
                         android:layout_height="38dp"
-                        android:gravity="center"
-                        android:text="‹"
-                        android:textColor="#FFF1DE"
-                        android:textSize="36sp"
+                        android:padding="6dp"
+                        android:src="@drawable/ic_back_arrow"
                         android:clickable="true"
-                        android:focusable="true"/>
+                        android:focusable="true"
+                        android:contentDescription="Back"/>
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -106,16 +106,16 @@
                             android:text="MANAGE ORDERS"
                             android:letterSpacing="0.12"
                             android:textColor="#E8C9AA"
-                            android:textSize="10sp"/>
+                            android:textSize="10sp"
+                            android:textStyle="bold"/>
 
                     </LinearLayout>
 
-                    <!-- RINGING BELL (ringtone / notification icon) -->
                     <ImageView
                         android:id="@+id/btnOrderNotifications"
                         android:layout_width="38dp"
                         android:layout_height="38dp"
-                        android:padding="4dp"
+                        android:padding="5dp"
                         android:src="@drawable/ic_bell_ring"
                         android:scaleType="fitCenter"
                         android:clickable="true"
@@ -136,7 +136,6 @@
                 android:orientation="horizontal"
                 android:gravity="center">
 
-                <!-- TOTAL -->
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
@@ -145,6 +144,7 @@
                     android:gravity="center"
                     android:orientation="vertical"
                     android:padding="3dp"
+                    android:elevation="2dp"
                     android:background="@drawable/bg_order_summary_card">
 
                     <ImageView
@@ -171,7 +171,6 @@
 
                 </LinearLayout>
 
-                <!-- PENDING -->
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
@@ -180,6 +179,7 @@
                     android:gravity="center"
                     android:orientation="vertical"
                     android:padding="3dp"
+                    android:elevation="2dp"
                     android:background="@drawable/bg_order_summary_card">
 
                     <ImageView
@@ -206,7 +206,6 @@
 
                 </LinearLayout>
 
-                <!-- PREPARING -->
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
@@ -215,6 +214,7 @@
                     android:gravity="center"
                     android:orientation="vertical"
                     android:padding="3dp"
+                    android:elevation="2dp"
                     android:background="@drawable/bg_order_summary_card">
 
                     <ImageView
@@ -241,7 +241,6 @@
 
                 </LinearLayout>
 
-                <!-- READY -->
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
@@ -250,6 +249,7 @@
                     android:gravity="center"
                     android:orientation="vertical"
                     android:padding="3dp"
+                    android:elevation="2dp"
                     android:background="@drawable/bg_order_summary_card">
 
                     <ImageView
@@ -276,7 +276,6 @@
 
                 </LinearLayout>
 
-                <!-- COMPLETED -->
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
@@ -284,6 +283,7 @@
                     android:gravity="center"
                     android:orientation="vertical"
                     android:padding="3dp"
+                    android:elevation="2dp"
                     android:background="@drawable/bg_order_summary_card">
 
                     <ImageView
@@ -312,13 +312,12 @@
 
             </LinearLayout>
 
-            <!-- SEARCH BAR AND FILTER -->
             <!-- PREMIUM SEARCH BAR AND FILTER -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="50dp"
-                android:layout_marginStart="18dp"
-                android:layout_marginEnd="18dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
                 android:layout_marginTop="15dp"
                 android:orientation="horizontal"
                 android:gravity="center_vertical">
@@ -332,9 +331,8 @@
                     android:hint="Search orders, items..."
                     android:paddingStart="14dp"
                     android:paddingEnd="10dp"
-                    android:drawableStart="@android:drawable/ic_menu_search"
+                    android:drawableStart="@drawable/ic_search"
                     android:drawablePadding="9dp"
-                    android:drawableTint="#987B65"
                     android:textColor="#35180D"
                     android:textColorHint="#987B65"
                     android:textSize="13sp"
@@ -342,19 +340,33 @@
                     android:inputType="text"
                     android:elevation="1dp"/>
 
-                <TextView
+                <LinearLayout
                     android:id="@+id/btnOrderFilter"
-                    android:layout_width="76dp"
+                    android:layout_width="84dp"
                     android:layout_height="match_parent"
                     android:layout_marginStart="9dp"
                     android:gravity="center"
-                    android:text="☷  Filter"
-                    android:textSize="12sp"
-                    android:textStyle="bold"
-                    android:textColor="#35180D"
+                    android:orientation="horizontal"
                     android:background="@drawable/bg_orders_filter_button"
                     android:clickable="true"
-                    android:focusable="true"/>
+                    android:focusable="true">
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:src="@drawable/ic_filter"
+                        android:contentDescription="Filter"/>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="5dp"
+                        android:text="Filter"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:textColor="#35180D"/>
+
+                </LinearLayout>
 
             </LinearLayout>
 
@@ -362,17 +374,24 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="20dp"
-                android:layout_marginEnd="18dp"
+                android:layout_marginStart="18dp"
+                android:layout_marginEnd="16dp"
                 android:layout_marginTop="20dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:src="@drawable/ic_coffee_cup"
+                    android:contentDescription="Orders icon"/>
 
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="☕  Orders List"
+                    android:layout_marginStart="8dp"
+                    android:text="Orders List"
                     android:textColor="#35180D"
                     android:textSize="19sp"
                     android:textStyle="bold"/>
@@ -383,6 +402,7 @@
                     android:layout_height="wrap_content"
                     android:text="Today  ▾"
                     android:textColor="#70412B"
+                    android:textStyle="bold"
                     android:textSize="12sp"
                     android:paddingStart="12dp"
                     android:paddingEnd="12dp"
@@ -406,8 +426,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
-                    android:paddingStart="18dp"
-                    android:paddingEnd="18dp">
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp">
 
                     <TextView
                         android:id="@+id/filterAllOrders"
@@ -505,20 +525,36 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="18dp"
-                android:layout_marginEnd="18dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
                 android:layout_marginTop="12dp"
                 android:padding="16dp"
                 android:orientation="vertical"
+                android:elevation="2dp"
                 android:background="@drawable/bg_order_summary_card">
 
-                <TextView
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="▥  Order Statistics"
-                    android:textColor="#35180D"
-                    android:textSize="17sp"
-                    android:textStyle="bold"/>
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:src="@drawable/ic_analytics_chart"
+                        android:contentDescription="Statistics"/>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:text="Order Statistics"
+                        android:textColor="#35180D"
+                        android:textSize="17sp"
+                        android:textStyle="bold"/>
+
+                </LinearLayout>
 
                 <View
                     android:layout_width="match_parent"
@@ -625,7 +661,7 @@
 
     </ScrollView>
 
-    <!-- PREMIUM BOTTOM NAVIGATION -->
+    <!-- UNIFIED PREMIUM BOTTOM NAVIGATION (ORDERS ACTIVE) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="66dp"
@@ -636,49 +672,119 @@
         android:background="#FFF4E5"
         android:elevation="10dp">
 
-        <TextView
+        <LinearLayout
             android:id="@+id/navOrdersHome"
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="50dp"
             android:layout_weight="1"
+            android:layout_margin="3dp"
             android:gravity="center"
-            android:text="⌂\nHome"
-            android:textColor="#94745D"
-            android:textSize="11sp"/>
+            android:orientation="vertical"
+            android:clickable="true"
+            android:focusable="true">
 
-        <TextView
+            <ImageView
+                android:layout_width="21dp"
+                android:layout_height="21dp"
+                android:src="@drawable/ic_nav_home"
+                app:tint="#94745D"
+                android:contentDescription="Home"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Home"
+                android:textColor="#94745D"
+                android:textSize="10sp"/>
+
+        </LinearLayout>
+
+        <LinearLayout
             android:id="@+id/navOrdersCurrent"
             android:layout_width="0dp"
             android:layout_height="50dp"
             android:layout_weight="1"
-            android:layout_marginTop="8dp"
-            android:layout_marginBottom="8dp"
+            android:layout_margin="3dp"
+            android:background="@drawable/bg_order_dark_button"
             android:gravity="center"
-            android:text="▤\nOrders"
-            android:textColor="#FFF1DE"
-            android:textStyle="bold"
-            android:textSize="11sp"
-            android:background="@drawable/bg_order_dark_button"/>
+            android:orientation="vertical"
+            android:clickable="true"
+            android:focusable="true">
 
-        <TextView
+            <ImageView
+                android:layout_width="21dp"
+                android:layout_height="21dp"
+                android:src="@drawable/ic_nav_orders"
+                app:tint="#FFF1DE"
+                android:contentDescription="Orders"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Orders"
+                android:textColor="#FFF1DE"
+                android:textStyle="bold"
+                android:textSize="10sp"/>
+
+        </LinearLayout>
+
+        <LinearLayout
             android:id="@+id/navOrdersReports"
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="50dp"
             android:layout_weight="1"
+            android:layout_margin="3dp"
             android:gravity="center"
-            android:text="▥\nReports"
-            android:textColor="#94745D"
-            android:textSize="11sp"/>
+            android:orientation="vertical"
+            android:clickable="true"
+            android:focusable="true">
 
-        <TextView
+            <ImageView
+                android:layout_width="21dp"
+                android:layout_height="21dp"
+                android:src="@drawable/ic_nav_reports"
+                app:tint="#94745D"
+                android:contentDescription="Reports"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Reports"
+                android:textColor="#94745D"
+                android:textSize="10sp"/>
+
+        </LinearLayout>
+
+        <LinearLayout
             android:id="@+id/navOrdersProfile"
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="50dp"
             android:layout_weight="1"
+            android:layout_margin="3dp"
             android:gravity="center"
-            android:text="♙\nProfile"
-            android:textColor="#94745D"
-            android:textSize="11sp"/>
+            android:orientation="vertical"
+            android:clickable="true"
+            android:focusable="true">
+
+            <ImageView
+                android:layout_width="21dp"
+                android:layout_height="21dp"
+                android:src="@drawable/ic_nav_profile"
+                app:tint="#94745D"
+                android:contentDescription="Profile"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Profile"
+                android:textColor="#94745D"
+                android:textSize="10sp"/>
+
+        </LinearLayout>
 
     </LinearLayout>
 

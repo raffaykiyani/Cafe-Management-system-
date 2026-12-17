@@ -14,6 +14,8 @@ import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.example.cafemanagement.api.ApiClient;
+
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -275,13 +277,27 @@ public class AddTableActivity extends AppCompatActivity {
         // No reservation: create an available table.
         if (!hasAnyReservationData) {
 
-            TableData.tables.add(
+            TableData.CafeTable createdTable =
                     new TableData.CafeTable(
                             tableName,
                             seats,
                             "Available",
                             location
-                    )
+                    );
+            TableData.tables.add(createdTable);
+
+            ApiClient.createTable(
+                    tableName, seats, location, null,
+                    new ApiClient.Callback<TableData.CafeTable>() {
+                        @Override
+                        public void onSuccess(TableData.CafeTable saved) {
+                            createdTable.id = saved.id;
+                        }
+
+                        @Override
+                        public void onError(String message) {
+                        }
+                    }
             );
 
             showSuccess("Table created successfully");
@@ -419,6 +435,21 @@ public class AddTableActivity extends AppCompatActivity {
 
         TableData.tables.add(newTable);
         TableData.reservations.add(reservation);
+
+        ApiClient.createTable(
+                tableName, seats, location, reservation,
+                new ApiClient.Callback<TableData.CafeTable>() {
+                    @Override
+                    public void onSuccess(TableData.CafeTable saved) {
+                        newTable.id = saved.id;
+                        ApiClient.syncReservations(null);
+                    }
+
+                    @Override
+                    public void onError(String message) {
+                    }
+                }
+        );
 
         showSuccess("Table and first reservation created successfully");
     }

@@ -8,6 +8,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -18,7 +19,15 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.example.cafemanagement.api.ApiClient;
+import com.example.cafemanagement.api.SessionManager;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.List;
 import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity {
@@ -27,8 +36,23 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        ApiClient.init(this);
+        SessionManager session = SessionManager.getInstance(this);
+        if (!session.hasValidOrRefreshableSession()) {
+            Intent loginIntent = new Intent(MainActivity.this, LoginActivity.class);
+            loginIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(loginIntent);
+            finish();
+            return;
+        }
+
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
+        // Match the phone status bar with the Manage Orders screen
+        getWindow().setStatusBarColor(Color.parseColor("#35180D"));
+
+// Keep status bar icons white
+        getWindow().getDecorView().setSystemUiVisibility(0);
 
         // Quick Action: New Order
         findViewById(R.id.btnNewOrder).setOnClickListener(v -> {
@@ -38,11 +62,11 @@ public class MainActivity extends AppCompatActivity {
             ));
         });
 
-        // Quick Action: Manage Menu
-        findViewById(R.id.btnMenu).setOnClickListener(v -> {
+        // Quick Action: Manage Orders
+        findViewById(R.id.btnOrders).setOnClickListener(v -> {
             startActivity(new Intent(
                     MainActivity.this,
-                    ManageMenuActivity.class
+                    ManageOrdersActivity.class
             ));
         });
 
@@ -54,7 +78,7 @@ public class MainActivity extends AppCompatActivity {
             ));
         });
 
-        // Quick Action: Manage Reservations
+        // Quick Action: Bookings
         findViewById(R.id.btnReservations).setOnClickListener(v -> {
             startActivity(new Intent(
                     MainActivity.this,
@@ -62,48 +86,65 @@ public class MainActivity extends AppCompatActivity {
             ));
         });
 
+        // Quick Action: Manage Menu
+        View btnMenu = findViewById(R.id.btnMenu);
+        if (btnMenu != null) {
+            btnMenu.setOnClickListener(v -> startActivity(new Intent(
+                    MainActivity.this,
+                    ManageMenuActivity.class
+            )));
+        }
+
         // Quick Action: Manage Inventory
-        findViewById(R.id.btnInventory).setOnClickListener(v -> {
-            startActivity(new Intent(
+        View btnInventory = findViewById(R.id.btnInventory);
+        if (btnInventory != null) {
+            btnInventory.setOnClickListener(v -> startActivity(new Intent(
                     MainActivity.this,
                     ManageInventoryActivity.class
-            ));
-        });
+            )));
+        }
+
+        // Low Stock Alert card -> open Inventory
+        View cardLowStock = findViewById(R.id.cardLowStockAlert);
+        if (cardLowStock != null) {
+            cardLowStock.setOnClickListener(v -> startActivity(new Intent(
+                    MainActivity.this,
+                    ManageInventoryActivity.class
+            )));
+        }
+
+        // Header Notifications bell
+        View btnBell = findViewById(R.id.btnDashboardNotifications);
+        if (btnBell != null) {
+            btnBell.setOnClickListener(v -> startActivity(new Intent(
+                    MainActivity.this,
+                    ManageOrdersActivity.class
+            )));
+        }
 
         // Bottom Navigation: Home
         findViewById(R.id.navHome).setOnClickListener(v -> {
-            Toast.makeText(
-                    MainActivity.this,
-                    "Home Selected",
-                    Toast.LENGTH_SHORT
-            ).show();
+            // Already on Staff Dashboard
         });
 
-        // Bottom Navigation: Orderss
+        // Bottom Navigation: Orders
         findViewById(R.id.navOrders).setOnClickListener(v -> {
-            Intent intent = new Intent(
+            startActivity(new Intent(
                     MainActivity.this,
                     ManageOrdersActivity.class
-            );
-            startActivity(intent);
+            ));
         });
 
         // Bottom Navigation: Reports
         findViewById(R.id.navReports).setOnClickListener(v -> {
-            Toast.makeText(
-                    MainActivity.this,
-                    "Reports Selected",
-                    Toast.LENGTH_SHORT
-            ).show();
+            Intent intent = new Intent(MainActivity.this, StaffReportsActivity.class);
+            startActivity(intent);
         });
 
         // Bottom Navigation: Profile
         findViewById(R.id.navProfile).setOnClickListener(v -> {
-            Toast.makeText(
-                    MainActivity.this,
-                    "Profile Selected",
-                    Toast.LENGTH_SHORT
-            ).show();
+            Intent intent = new Intent(MainActivity.this, StaffProfileActivity.class);
+            startActivity(intent);
         });
 
         // Handle system bar insets
@@ -136,6 +177,90 @@ public class MainActivity extends AppCompatActivity {
         updateLowStockCount();
         updateOrderStatistics();
         updateRecentTransactions();
+
+        // Sync live dashboard metrics from Python + Firebase backend
+        fetchDashboardFromBackend();
+    }
+
+    private void fetchDashboardFromBackend() {
+        ApiClient.fetchDashboard(new ApiClient.Callback<JSONObject>() {
+            @Override
+            public void onSuccess(JSONObject data) {
+                if (isFinishing() || isDestroyed()) return;
+
+                TextView txtOrders = findViewById(R.id.txtOrders);
+                TextView txtPendingOrders = findViewById(R.id.txtPendingOrders);
+                TextView txtReadyOrders = findViewById(R.id.txtReadyOrders);
+                TextView txtTables = findViewById(R.id.txtTables);
+                TextView txtLowStock = findViewById(R.id.txtLowStock);
+
+                if (txtOrders != null) {
+                    txtOrders.setText(String.valueOf(data.optInt("todayOrders", 0)));
+                }
+                if (txtPendingOrders != null) {
+                    txtPendingOrders.setText(String.valueOf(data.optInt("pendingOrders", 0)));
+                }
+                if (txtReadyOrders != null) {
+                    txtReadyOrders.setText(String.valueOf(data.optInt("readyOrders", 0)));
+                }
+                if (txtTables != null) {
+                    txtTables.setText(
+                            data.optInt("occupiedTables", 0)
+                                    + " / "
+                                    + data.optInt("totalTables", 0)
+                    );
+                }
+                if (txtLowStock != null) {
+                    txtLowStock.setText(data.optInt("lowStockCount", 0) + " items");
+                }
+
+                JSONArray recent = data.optJSONArray("recentOrders");
+                if (recent != null) {
+                    List<OrderData.CafeOrder> orders = new ArrayList<>();
+                    for (int i = 0; i < recent.length(); i++) {
+                        JSONObject item = recent.optJSONObject(i);
+                        if (item != null) {
+                            orders.add(ApiClient.parseOrder(item));
+                        }
+                    }
+                    renderRecentOrdersList(orders);
+                }
+            }
+
+            @Override
+            public void onError(String message) {
+                // Keep local cached dashboard values if backend is unreachable
+            }
+        });
+
+        // Background cache sync so navigating to other screens has fresh data
+        ApiClient.syncAllOrders(null);
+        ApiClient.syncTables(null);
+        ApiClient.syncReservations(null);
+        ApiClient.syncInventory(null);
+    }
+
+    private void renderRecentOrdersList(List<OrderData.CafeOrder> orders) {
+        LinearLayout container = findViewById(R.id.layoutRecentTransactions);
+        TextView emptyMessage = findViewById(R.id.txtNoTransactions);
+        if (container == null || emptyMessage == null) return;
+
+        for (int i = container.getChildCount() - 1; i >= 0; i--) {
+            View child = container.getChildAt(i);
+            if (child.getId() != R.id.txtNoTransactions) {
+                container.removeViewAt(i);
+            }
+        }
+
+        int displayedCount = 0;
+        for (int i = 0; i < orders.size() && displayedCount < 5; i++) {
+            OrderData.CafeOrder order = orders.get(i);
+            int orderNumber = order.orderNumber > 0 ? order.orderNumber : (1001 + i);
+            container.addView(createTransactionCard(order, orderNumber));
+            displayedCount++;
+        }
+
+        emptyMessage.setVisibility(displayedCount == 0 ? View.VISIBLE : View.GONE);
     }
 
     // Calculate occupied and total tables
@@ -148,7 +273,9 @@ public class MainActivity extends AppCompatActivity {
 
         for (TableData.CafeTable table : TableData.tables) {
 
-            if (table.status.equalsIgnoreCase("Occupied")) {
+            if (table.status != null &&
+                    table.status.equalsIgnoreCase("Occupied")) {
+
                 occupiedTables++;
             }
         }
@@ -160,7 +287,7 @@ public class MainActivity extends AppCompatActivity {
         );
     }
 
-    // Calculate low stock inventory items
+    // Calculate low-stock inventory items
     private void updateLowStockCount() {
 
         int lowStockCount = InventoryData.getLowStockCount();
@@ -170,39 +297,57 @@ public class MainActivity extends AppCompatActivity {
         txtLowStock.setText(lowStockCount + " items");
     }
 
-    // Update today's revenue and order count
+    // Update today's order statistics
     private void updateOrderStatistics() {
 
         int todayOrderCount = 0;
+        int pendingOrderCount = 0;
+        int readyOrderCount = 0;
 
         long startOfDay = getStartOfToday();
 
         for (OrderData.CafeOrder order : OrderData.orders) {
 
-            if (order.createdAt >= startOfDay) {
-                todayOrderCount++;
+            if (order.createdAt < startOfDay) {
+                continue;
+            }
+
+            String status = order.status == null
+                    ? ""
+                    : order.status.trim();
+
+            // Ignore cancelled orders
+            if (status.equalsIgnoreCase("Cancelled")) {
+                continue;
+            }
+
+            todayOrderCount++;
+
+            if (status.equalsIgnoreCase("Pending")) {
+                pendingOrderCount++;
+            }
+
+            if (status.equalsIgnoreCase("Ready")) {
+                readyOrderCount++;
             }
         }
 
-        double todayRevenue = OrderData.getTodayRevenue();
-
-        TextView txtRevenue = findViewById(R.id.txtRevenue);
         TextView txtOrders = findViewById(R.id.txtOrders);
+        TextView txtPendingOrders = findViewById(R.id.txtPendingOrders);
+        TextView txtReadyOrders = findViewById(R.id.txtReadyOrders);
 
-        txtRevenue.setText(
-                String.format(
-                        Locale.getDefault(),
-                        "Rs. %,.0f",
-                        todayRevenue
-                )
+        txtOrders.setText(String.valueOf(todayOrderCount));
+
+        txtPendingOrders.setText(
+                String.valueOf(pendingOrderCount)
         );
 
-        txtOrders.setText(todayOrderCount + " Orders");
+        txtReadyOrders.setText(
+                String.valueOf(readyOrderCount)
+        );
     }
 
-    // Display recent transactions dynamically
-
-    // Display recent transactions dynamically
+    // Display recent orders dynamically
     private void updateRecentTransactions() {
 
         LinearLayout container =
@@ -215,7 +360,8 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
 
-        // Remove old transaction cards, but preserve the empty message
+        // Remove previous order cards
+        // Preserve the empty message
         for (int i = container.getChildCount() - 1; i >= 0; i--) {
 
             View child = container.getChildAt(i);
@@ -238,14 +384,30 @@ public class MainActivity extends AppCompatActivity {
                 continue;
             }
 
-            int orderNumber = 1001 + i;
+            String status = order.status == null
+                    ? ""
+                    : order.status.trim();
 
-            View transactionCard =
-                    createTransactionCard(order, orderNumber);
+            // Do not display cancelled orders
+            if (status.equalsIgnoreCase("Cancelled")) {
+                continue;
+            }
 
-            container.addView(transactionCard);
+            int orderNumber = order.orderNumber > 0 ? order.orderNumber : (1001 + i);
+
+            View orderCard = createTransactionCard(
+                    order,
+                    orderNumber
+            );
+
+            container.addView(orderCard);
 
             displayedCount++;
+
+            // Display only latest five orders
+            if (displayedCount >= 5) {
+                break;
+            }
         }
 
         // Update empty state
@@ -256,8 +418,7 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-
-    // Create an individual transaction card
+    // Create a premium recent order card
     private View createTransactionCard(
             OrderData.CafeOrder order,
             int orderNumber
@@ -267,6 +428,7 @@ public class MainActivity extends AppCompatActivity {
 
         card.setOrientation(LinearLayout.HORIZONTAL);
         card.setGravity(Gravity.CENTER_VERTICAL);
+
         card.setPadding(
                 dp(13),
                 dp(13),
@@ -274,11 +436,19 @@ public class MainActivity extends AppCompatActivity {
                 dp(13)
         );
 
+        // Premium cream card background
         GradientDrawable cardBackground = new GradientDrawable();
-        cardBackground.setColor(Color.parseColor("#F8FAF9"));
+
+        cardBackground.setColor(Color.parseColor("#FFFAF3"));
         cardBackground.setCornerRadius(dp(14));
 
+        cardBackground.setStroke(
+                dp(1),
+                Color.parseColor("#E8D7C3")
+        );
+
         card.setBackground(cardBackground);
+        card.setElevation(dp(2));
 
         LinearLayout.LayoutParams cardParams =
                 new LinearLayout.LayoutParams(
@@ -291,22 +461,23 @@ public class MainActivity extends AppCompatActivity {
         card.setLayoutParams(cardParams);
 
         // Coffee icon container
-        TextView icon = new TextView(this);
+        ImageView icon = new ImageView(this);
 
-        icon.setText("☕");
-        icon.setTextSize(21);
-        icon.setGravity(Gravity.CENTER);
+        icon.setImageResource(R.drawable.ic_coffee_cup);
+        icon.setPadding(dp(9), dp(9), dp(9), dp(9));
+        icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
 
         GradientDrawable iconBackground = new GradientDrawable();
-        iconBackground.setColor(Color.parseColor("#DCEDE7"));
+
+        iconBackground.setColor(Color.parseColor("#F1DFC9"));
         iconBackground.setCornerRadius(dp(12));
 
         icon.setBackground(iconBackground);
 
         LinearLayout.LayoutParams iconParams =
                 new LinearLayout.LayoutParams(
-                        dp(42),
-                        dp(42)
+                        dp(43),
+                        dp(43)
                 );
 
         card.addView(icon, iconParams);
@@ -330,8 +501,8 @@ public class MainActivity extends AppCompatActivity {
         TextView orderTitle = new TextView(this);
 
         orderTitle.setText("Order #" + orderNumber);
-        orderTitle.setTextColor(Color.parseColor("#26332E"));
-        orderTitle.setTextSize(14);
+        orderTitle.setTextColor(Color.parseColor("#35180D"));
+        orderTitle.setTextSize(13);
         orderTitle.setTypeface(null, Typeface.BOLD);
 
         details.addView(orderTitle);
@@ -339,12 +510,20 @@ public class MainActivity extends AppCompatActivity {
         // Table and status
         TextView orderSubtitle = new TextView(this);
 
+        String tableName = order.tableName == null
+                ? "No table"
+                : order.tableName;
+
+        String status = order.status == null
+                ? "Unknown"
+                : order.status;
+
         orderSubtitle.setText(
-                order.tableName + "  •  " + order.status
+                tableName + "  •  " + status
         );
 
         orderSubtitle.setTextColor(
-                Color.parseColor("#078879")
+                Color.parseColor("#806B5B")
         );
 
         orderSubtitle.setTextSize(11);
@@ -370,11 +549,18 @@ public class MainActivity extends AppCompatActivity {
                 )
         );
 
-        amount.setTextColor(Color.parseColor("#26332E"));
-        amount.setTextSize(13);
+        amount.setTextColor(Color.parseColor("#70401F"));
+        amount.setTextSize(12);
         amount.setTypeface(null, Typeface.BOLD);
 
         card.addView(amount);
+
+        card.setClickable(true);
+        card.setFocusable(true);
+        card.setOnClickListener(v -> startActivity(new Intent(
+                MainActivity.this,
+                ManageOrdersActivity.class
+        )));
 
         return card;
     }

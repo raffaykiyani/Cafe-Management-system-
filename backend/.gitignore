@@ -1,0 +1,19 @@
+# Virtual environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Environment & secrets (NEVER commit service account keys)
+.env
+serviceAccountKey.json
+*firebase-adminsdk*.json
+*.pem
+
+# IDE
+.vscode/
+.idea/

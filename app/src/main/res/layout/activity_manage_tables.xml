@@ -1,314 +1,376 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F4F7F6"
+    android:background="@drawable/bg_coffee_beans_pattern"
     android:fillViewport="true"
     android:scrollbars="none">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:paddingBottom="24dp">
 
-        <!-- Header -->
-        <LinearLayout
+        <!-- SIGNATURE CAFE HOUSE HEADER -->
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="190dp"
-            android:background="#087466"
-            android:orientation="vertical"
-            android:padding="22dp">
+            android:layout_height="84dp"
+            android:layout_marginStart="14dp"
+            android:layout_marginEnd="14dp"
+            android:layout_marginTop="12dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:elevation="3dp"
+            android:background="@drawable/bg_order_header">
 
-            <TextView
-                android:id="@+id/btnBackTables"
-                android:layout_width="wrap_content"
+            <ImageView
+                android:layout_width="40dp"
                 android:layout_height="40dp"
-                android:gravity="center_vertical"
-                android:text="←  Back to Dashboard"
-                android:textColor="#FFFFFF"
-                android:textSize="14sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:text="CAFE OPERATIONS"
-                android:textColor="#BDE9D8"
-                android:textSize="11sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.12" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_gravity="start|top"
+                android:layout_marginStart="52dp"
                 android:layout_marginTop="6dp"
-                android:text="Manage Tables"
-                android:textColor="#FFFFFF"
-                android:textSize="27sp"
-                android:textStyle="bold" />
+                android:rotation="-25"
+                android:src="@drawable/ic_coffee_beans"
+                android:alpha="0.85"
+                android:importantForAccessibility="no"/>
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:text="Monitor seating and table availability"
-                android:textColor="#DCEDE7"
-                android:textSize="13sp" />
+            <ImageView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:layout_gravity="end|top"
+                android:layout_marginEnd="62dp"
+                android:layout_marginTop="10dp"
+                android:rotation="35"
+                android:src="@drawable/ic_coffee_beans"
+                android:alpha="0.85"
+                android:importantForAccessibility="no"/>
 
-        </LinearLayout>
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_gravity="end|bottom"
+                android:layout_marginEnd="46dp"
+                android:layout_marginBottom="8dp"
+                android:rotation="-50"
+                android:src="@drawable/ic_coffee_beans"
+                android:alpha="0.85"
+                android:importantForAccessibility="no"/>
 
-        <!-- Statistics -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/btnBackTables"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:padding="6dp"
+                    android:src="@drawable/ic_back_arrow"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:contentDescription="Back"/>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Cafe House"
+                        android:fontFamily="cursive"
+                        android:textColor="#F5D5B3"
+                        android:textSize="28sp"
+                        android:textStyle="bold"/>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="1dp"
+                        android:text="MANAGE TABLES"
+                        android:letterSpacing="0.12"
+                        android:textColor="#E8C9AA"
+                        android:textSize="10sp"
+                        android:textStyle="bold"/>
+
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:padding="6dp"
+                    android:src="@drawable/ic_manage_tables"
+                    app:tint="#F5D5B3"
+                    android:contentDescription="Tables"/>
+
+            </LinearLayout>
+
+        </FrameLayout>
+
+        <!-- THREE COMPACT STATISTICS (MATCHING MANAGE ORDERS) -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:layout_marginTop="-18dp"
-            android:layout_marginEnd="16dp"
+            android:layout_height="96dp"
+            android:layout_marginStart="14dp"
+            android:layout_marginTop="14dp"
+            android:layout_marginEnd="14dp"
             android:orientation="horizontal"
             android:weightSum="3">
 
             <LinearLayout
                 android:layout_width="0dp"
-                android:layout_height="105dp"
+                android:layout_height="match_parent"
                 android:layout_marginEnd="5dp"
                 android:layout_weight="1"
-                android:background="@drawable/bg_menu_card"
-                android:elevation="3dp"
+                android:background="@drawable/bg_order_summary_card"
+                android:elevation="2dp"
                 android:gravity="center"
                 android:orientation="vertical"
-                android:padding="8dp">
+                android:padding="6dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="TOTAL"
-                    android:textColor="#84958E"
-                    android:textSize="10sp"
-                    android:textStyle="bold" />
+                <ImageView
+                    android:layout_width="23dp"
+                    android:layout_height="23dp"
+                    android:src="@drawable/ic_manage_tables"
+                    android:contentDescription="Total tables"/>
 
                 <TextView
                     android:id="@+id/txtTotalTables"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="7dp"
+                    android:layout_marginTop="3dp"
                     android:text="12"
-                    android:textColor="#203D34"
-                    android:textSize="25sp"
+                    android:textColor="#35180D"
+                    android:textSize="20sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Tables"
-                    android:textColor="#84958E"
-                    android:textSize="11sp" />
+                    android:text="Total Tables"
+                    android:textColor="#65452F"
+                    android:textSize="9sp" />
             </LinearLayout>
 
             <LinearLayout
                 android:layout_width="0dp"
-                android:layout_height="105dp"
+                android:layout_height="match_parent"
                 android:layout_marginHorizontal="5dp"
                 android:layout_weight="1"
-                android:background="@drawable/bg_menu_card"
-                android:elevation="3dp"
+                android:background="@drawable/bg_order_summary_card"
+                android:elevation="2dp"
                 android:gravity="center"
                 android:orientation="vertical"
-                android:padding="8dp">
+                android:padding="6dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="AVAILABLE"
-                    android:textColor="#84958E"
-                    android:textSize="10sp"
-                    android:textStyle="bold" />
+                <ImageView
+                    android:layout_width="23dp"
+                    android:layout_height="23dp"
+                    android:src="@drawable/ic_table_available"
+                    android:contentDescription="Available tables"/>
 
                 <TextView
                     android:id="@+id/txtAvailableTables"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="7dp"
+                    android:layout_marginTop="3dp"
                     android:text="8"
-                    android:textColor="#078879"
-                    android:textSize="25sp"
+                    android:textColor="#638B48"
+                    android:textSize="20sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Ready"
-                    android:textColor="#84958E"
-                    android:textSize="11sp" />
+                    android:text="Available"
+                    android:textColor="#65452F"
+                    android:textSize="9sp" />
             </LinearLayout>
 
             <LinearLayout
                 android:layout_width="0dp"
-                android:layout_height="105dp"
+                android:layout_height="match_parent"
                 android:layout_marginStart="5dp"
                 android:layout_weight="1"
-                android:background="@drawable/bg_menu_card"
-                android:elevation="3dp"
+                android:background="@drawable/bg_order_summary_card"
+                android:elevation="2dp"
                 android:gravity="center"
                 android:orientation="vertical"
-                android:padding="8dp">
+                android:padding="6dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="OCCUPIED"
-                    android:textColor="#84958E"
-                    android:textSize="10sp"
-                    android:textStyle="bold" />
+                <ImageView
+                    android:layout_width="23dp"
+                    android:layout_height="23dp"
+                    android:src="@drawable/ic_table_occupied"
+                    android:contentDescription="Occupied tables"/>
 
                 <TextView
                     android:id="@+id/txtOccupiedTables"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="7dp"
+                    android:layout_marginTop="3dp"
                     android:text="4"
-                    android:textColor="#D68A35"
-                    android:textSize="25sp"
+                    android:textColor="#E58B32"
+                    android:textSize="20sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="In use"
-                    android:textColor="#84958E"
-                    android:textSize="11sp" />
+                    android:text="Occupied"
+                    android:textColor="#65452F"
+                    android:textSize="9sp" />
             </LinearLayout>
 
         </LinearLayout>
 
-        <!-- Section Heading -->
+        <!-- SEARCH -->
+        <EditText
+            android:id="@+id/edtTableSearch"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="15dp"
+            android:layout_marginEnd="16dp"
+            android:background="@drawable/bg_orders_search_field"
+            android:drawableStart="@drawable/ic_search"
+            android:drawablePadding="9dp"
+            android:hint="Search table name or location..."
+            android:inputType="text"
+            android:singleLine="true"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:textColor="#35180D"
+            android:textColorHint="#987B65"
+            android:textSize="13sp" />
+
+        <!-- SECTION HEADING -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="20dp"
-            android:layout_marginTop="25dp"
-            android:layout_marginEnd="20dp"
+            android:layout_marginStart="18dp"
+            android:layout_marginTop="18dp"
+            android:layout_marginEnd="16dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="21dp"
+                android:layout_height="21dp"
+                android:src="@drawable/ic_manage_tables"
+                android:contentDescription="Tables list"/>
 
             <TextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Your Tables"
-                android:textColor="#203D34"
-                android:textSize="20sp"
+                android:layout_marginStart="8dp"
+                android:text="Floor Tables"
+                android:textColor="#35180D"
+                android:textSize="19sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/btnAddTable"
                 android:layout_width="wrap_content"
-                android:layout_height="42dp"
-                android:background="@drawable/bg_menu_search"
+                android:layout_height="38dp"
+                android:background="@drawable/bg_order_dark_button"
                 android:gravity="center"
-                android:paddingStart="15dp"
-                android:paddingEnd="15dp"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
                 android:text="+ Add Table"
-                android:textColor="#087466"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:textColor="#FFF1DE"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:clickable="true"
+                android:focusable="true" />
 
         </LinearLayout>
 
-        <!-- Search -->
-        <EditText
-            android:id="@+id/edtTableSearch"
-            android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:layout_marginStart="20dp"
-            android:layout_marginTop="16dp"
-            android:layout_marginEnd="20dp"
-            android:background="@drawable/bg_menu_search"
-            android:hint="Search table..."
-            android:inputType="text"
-            android:paddingStart="15dp"
-            android:paddingEnd="15dp"
-            android:textColor="#203D34"
-            android:textColorHint="#84958E"
-            android:textSize="13sp" />
-
-        <!-- Status Filters -->
+        <!-- STATUS FILTER PILLS -->
         <HorizontalScrollView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="15dp"
+            android:layout_marginTop="12dp"
             android:scrollbars="none">
 
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:paddingStart="20dp"
-                android:paddingEnd="20dp">
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp">
 
                 <TextView
                     android:id="@+id/filterAllTables"
                     android:layout_width="wrap_content"
-                    android:layout_height="38dp"
-                    android:background="@drawable/bg_menu_search"
+                    android:layout_height="34dp"
+                    android:background="@drawable/bg_order_filter_selected"
                     android:gravity="center"
-                    android:paddingStart="17dp"
-                    android:paddingEnd="17dp"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
                     android:text="All Tables"
-                    android:textColor="#087466"
-                    android:textSize="12sp"
+                    android:textColor="#FFF1DE"
+                    android:textSize="11sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/filterAvailableTables"
                     android:layout_width="wrap_content"
-                    android:layout_height="38dp"
-                    android:layout_marginStart="9dp"
-                    android:background="@drawable/bg_menu_search"
+                    android:layout_height="34dp"
+                    android:layout_marginStart="7dp"
+                    android:background="@drawable/bg_order_filter"
                     android:gravity="center"
-                    android:paddingStart="17dp"
-                    android:paddingEnd="17dp"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
                     android:text="Available"
-                    android:textColor="#84958E"
-                    android:textSize="12sp" />
+                    android:textColor="#70412B"
+                    android:textSize="11sp" />
 
                 <TextView
                     android:id="@+id/filterOccupiedTables"
                     android:layout_width="wrap_content"
-                    android:layout_height="38dp"
-                    android:layout_marginStart="9dp"
-                    android:background="@drawable/bg_menu_search"
+                    android:layout_height="34dp"
+                    android:layout_marginStart="7dp"
+                    android:background="@drawable/bg_order_filter"
                     android:gravity="center"
-                    android:paddingStart="17dp"
-                    android:paddingEnd="17dp"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
                     android:text="Occupied"
-                    android:textColor="#84958E"
-                    android:textSize="12sp" />
+                    android:textColor="#70412B"
+                    android:textSize="11sp" />
 
                 <TextView
                     android:id="@+id/filterReservedTables"
                     android:layout_width="wrap_content"
-                    android:layout_height="38dp"
-                    android:layout_marginStart="9dp"
-                    android:background="@drawable/bg_menu_search"
+                    android:layout_height="34dp"
+                    android:layout_marginStart="7dp"
+                    android:background="@drawable/bg_order_filter"
                     android:gravity="center"
-                    android:paddingStart="17dp"
-                    android:paddingEnd="17dp"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
                     android:text="Reserved"
-                    android:textColor="#84958E"
-                    android:textSize="12sp" />
+                    android:textColor="#70412B"
+                    android:textSize="11sp" />
 
             </LinearLayout>
         </HorizontalScrollView>
 
-        <!-- Table Cards Container -->
+        <!-- TABLE CARDS CONTAINER -->
         <LinearLayout
             android:id="@+id/layoutTablesContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="18dp"
-            android:layout_marginTop="18dp"
-            android:layout_marginEnd="18dp"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="14dp"
+            android:layout_marginEnd="16dp"
             android:orientation="vertical" />
 
         <TextView
@@ -318,13 +380,9 @@
             android:layout_margin="25dp"
             android:gravity="center"
             android:text="No tables found"
-            android:textColor="#84958E"
+            android:textColor="#987B65"
             android:textSize="14sp"
             android:visibility="gone" />
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="25dp" />
 
     </LinearLayout>
 

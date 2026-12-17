@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "186229970486",
+    "project_id": "ai-cafe-management-system",
+    "storage_bucket": "ai-cafe-management-system.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:186229970486:android:b8b00084e03e81ad682a97",
+        "android_client_info": {
+          "package_name": "com.example.cafemanagement"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCcwFc2mhcL7uMlLESNtJDfRa9iQi7V3Xc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

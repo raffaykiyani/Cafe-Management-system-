@@ -107,6 +107,8 @@ public class AddInventoryItemActivity extends AppCompatActivity {
                 uri -> {
                     if (uri != null) {
                         selectedImageUri = uri;
+                        imgInventoryItemPreview.setPadding(0, 0, 0, 0);
+                        imgInventoryItemPreview.setScaleType(ImageView.ScaleType.CENTER_CROP);
                         imgInventoryItemPreview.setImageURI(uri);
                         txtInventoryImageStatus.setText("Inventory item image selected");
                     }
@@ -194,11 +196,6 @@ public class AddInventoryItemActivity extends AppCompatActivity {
             return;
         }
 
-        if (selectedImageUri == null) {
-            Toast.makeText(this, "Please select an item image", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
         Intent resultIntent = new Intent();
         resultIntent.putExtra("inventory_name", name);
         resultIntent.putExtra("inventory_description", description);
@@ -206,7 +203,8 @@ public class AddInventoryItemActivity extends AppCompatActivity {
         resultIntent.putExtra("inventory_unit", unit);
         resultIntent.putExtra("inventory_price", price);
         resultIntent.putExtra("inventory_min_stock", minStock);
-        resultIntent.putExtra("inventory_image", selectedImageUri.toString());
+        resultIntent.putExtra("inventory_image",
+                selectedImageUri != null ? selectedImageUri.toString() : "");
 
         setResult(RESULT_OK, resultIntent);
         Toast.makeText(this, "Inventory item saved successfully!", Toast.LENGTH_SHORT).show();

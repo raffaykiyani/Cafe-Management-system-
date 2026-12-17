@@ -1,382 +1,448 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/app_background">
+    android:background="@drawable/bg_coffee_beans_pattern"
+    android:fillViewport="true"
+    android:scrollbars="none">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="18dp">
+        android:paddingBottom="22dp">
 
-        <!-- Header -->
-        <LinearLayout
+        <!-- SIGNATURE CAFE HOUSE HEADER -->
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:layout_height="84dp"
+            android:layout_marginStart="14dp"
+            android:layout_marginEnd="14dp"
+            android:layout_marginTop="12dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:elevation="3dp"
+            android:background="@drawable/bg_order_header">
 
-            <TextView
-                android:id="@+id/btnBack"
-                android:layout_width="42dp"
-                android:layout_height="42dp"
-                android:gravity="center"
-                android:text="‹"
-                android:textSize="32sp"
-                android:textColor="@color/primary"
-                android:clickable="true"
-                android:focusable="true"/>
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_gravity="start|top"
+                android:layout_marginStart="52dp"
+                android:layout_marginTop="6dp"
+                android:rotation="-25"
+                android:src="@drawable/ic_coffee_beans"
+                android:alpha="0.85"
+                android:importantForAccessibility="no"/>
 
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="New Order"
-                android:textSize="24sp"
-                android:textStyle="bold"
-                android:textColor="@color/text_primary"
-                android:paddingStart="10dp"/>
+            <ImageView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:layout_gravity="end|top"
+                android:layout_marginEnd="62dp"
+                android:layout_marginTop="10dp"
+                android:rotation="35"
+                android:src="@drawable/ic_coffee_beans"
+                android:alpha="0.85"
+                android:importantForAccessibility="no"/>
 
-        </LinearLayout>
-
-        <!-- Table Selection -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="25dp"
-            android:text="Select Table"
-            android:textSize="17sp"
-            android:textStyle="bold"
-            android:textColor="@color/text_primary"/>
-
-        <Spinner
-            android:id="@+id/spinnerTable"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="10dp"
-            android:background="@color/card_background"
-            android:padding="10dp"/>
-
-        <!-- Categories -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="25dp"
-            android:text="Menu Categories"
-            android:textSize="17sp"
-            android:textStyle="bold"
-            android:textColor="@color/text_primary"/>
-
-        <HorizontalScrollView
-            android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:layout_marginTop="10dp"
-            android:scrollbars="none">
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_gravity="end|bottom"
+                android:layout_marginEnd="46dp"
+                android:layout_marginBottom="8dp"
+                android:rotation="-50"
+                android:src="@drawable/ic_coffee_beans"
+                android:alpha="0.85"
+                android:importantForAccessibility="no"/>
 
             <LinearLayout
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="match_parent"
+                android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <TextView
-                    android:id="@+id/categoryCoffee"
-                    android:layout_width="105dp"
-                    android:layout_height="45dp"
-                    android:layout_marginEnd="8dp"
-                    android:background="@color/primary"
-                    android:gravity="center"
-                    android:text="Coffee"
-                    android:textColor="@color/white"
-                    android:textStyle="bold"/>
+                <ImageView
+                    android:id="@+id/btnBack"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:padding="6dp"
+                    android:src="@drawable/ic_back_arrow"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:contentDescription="Back"/>
 
-                <TextView
-                    android:id="@+id/categoryTea"
-                    android:layout_width="105dp"
-                    android:layout_height="45dp"
-                    android:layout_marginEnd="8dp"
-                    android:background="@color/card_background"
-                    android:gravity="center"
-                    android:text="Tea"
-                    android:textColor="@color/primary"/>
-
-                <TextView
-                    android:id="@+id/categorySnacks"
-                    android:layout_width="105dp"
-                    android:layout_height="45dp"
-                    android:layout_marginEnd="8dp"
-                    android:background="@color/card_background"
-                    android:gravity="center"
-                    android:text="Snacks"
-                    android:textColor="@color/primary"/>
-
-                <TextView
-                    android:id="@+id/categoryMeals"
-                    android:layout_width="105dp"
-                    android:layout_height="45dp"
-                    android:background="@color/card_background"
-                    android:gravity="center"
-                    android:text="Meals"
-                    android:textColor="@color/primary"/>
-
-            </LinearLayout>
-        </HorizontalScrollView>
-
-        <!-- Menu Items -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
-            android:text="Available Items"
-            android:textSize="17sp"
-            android:textStyle="bold"
-            android:textColor="@color/text_primary"/>
-
-        <!-- Item 1 -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="85dp"
-            android:layout_marginTop="12dp"
-            android:background="@color/card_background"
-            android:gravity="center_vertical"
-            android:padding="12dp"
-            android:orientation="horizontal">
-
-            <TextView
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:gravity="center"
-                android:text="☕"
-                android:textSize="27sp"/>
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical"
-                android:paddingStart="12dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Cappuccino"
-                    android:textColor="@color/primary"
-                    android:textStyle="bold"
-                    android:textSize="15sp"/>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Rs. 450"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp"/>
-
-            </LinearLayout>
-
-            <Button
-                android:id="@+id/btnAddCappuccino"
-                android:layout_width="90dp"
-                android:layout_height="48dp"
-                android:minWidth="90dp"
-                android:minHeight="48dp"
-                android:paddingStart="4dp"
-                android:paddingEnd="4dp"
-                android:text="+ Add"
-                android:textSize="13sp"
-                android:textAllCaps="false"
-                android:singleLine="true"
-                android:backgroundTint="@color/primary"
-                android:textColor="@color/white"/>
-        </LinearLayout>
-
-        <!-- Item 2 -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="85dp"
-            android:layout_marginTop="10dp"
-            android:background="@color/card_background"
-            android:gravity="center_vertical"
-            android:padding="12dp"
-            android:orientation="horizontal">
-
-            <TextView
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:gravity="center"
-                android:text="☕"
-                android:textSize="27sp"/>
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical"
-                android:paddingStart="12dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Cold Coffee"
-                    android:textColor="@color/primary"
-                    android:textStyle="bold"
-                    android:textSize="15sp"/>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Rs. 550"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp"/>
-
-            </LinearLayout>
-
-            <Button
-                android:id="@+id/btnAddColdCoffee"
-                android:layout_width="90dp"
-                android:layout_height="48dp"
-                android:minWidth="90dp"
-                android:minHeight="48dp"
-                android:paddingStart="4dp"
-                android:paddingEnd="4dp"
-                android:text="+ Add"
-                android:textSize="13sp"
-                android:textAllCaps="false"
-                android:singleLine="true"
-                android:backgroundTint="@color/primary"
-                android:textColor="@color/white"/>
-        </LinearLayout>
-
-        <!-- Item 3 -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="85dp"
-            android:layout_marginTop="10dp"
-            android:background="@color/card_background"
-            android:gravity="center_vertical"
-            android:padding="12dp"
-            android:orientation="horizontal">
-
-            <TextView
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:gravity="center"
-                android:text="🥪"
-                android:textSize="27sp"/>
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical"
-                android:paddingStart="12dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Club Sandwich"
-                    android:textColor="@color/primary"
-                    android:textStyle="bold"
-                    android:textSize="15sp"/>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Rs. 650"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp"/>
-
-            </LinearLayout>
-
-            <Button
-                android:id="@+id/btnAddSandwich"
-                android:layout_width="90dp"
-                android:layout_height="48dp"
-                android:minWidth="90dp"
-                android:minHeight="48dp"
-                android:paddingStart="4dp"
-                android:paddingEnd="4dp"
-                android:text="+ Add"
-                android:textSize="13sp"
-                android:textAllCaps="false"
-                android:singleLine="true"
-                android:backgroundTint="@color/primary"
-                android:textColor="@color/white"/>
-
-        </LinearLayout>
-
-        <!-- Order Summary -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="25dp"
-            android:text="Order Summary"
-            android:textSize="19sp"
-            android:textStyle="bold"
-            android:textColor="@color/text_primary"/>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:background="@color/card_background"
-            android:orientation="vertical"
-            android:padding="16dp">
-
-            <TextView
-                android:id="@+id/txtCartItems"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="No items added yet"
-                android:textColor="@color/text_secondary"
-                android:textSize="14sp"
-                android:paddingBottom="12dp"/>
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="#DDDDDD"/>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingTop="14dp">
-
-                <TextView
+                <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Total Amount"
-                    android:textColor="@color/primary"
-                    android:textSize="16sp"
-                    android:textStyle="bold"/>
+                    android:gravity="center"
+                    android:orientation="vertical">
 
-                <TextView
-                    android:id="@+id/txtTotal"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Rs. 0"
-                    android:textColor="@color/primary"
-                    android:textSize="19sp"
-                    android:textStyle="bold"/>
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Cafe House"
+                        android:fontFamily="cursive"
+                        android:textColor="#F5D5B3"
+                        android:textSize="28sp"
+                        android:textStyle="bold"/>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="1dp"
+                        android:text="NEW ORDER"
+                        android:letterSpacing="0.12"
+                        android:textColor="#E8C9AA"
+                        android:textSize="10sp"
+                        android:textStyle="bold"/>
+
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:padding="6dp"
+                    android:src="@drawable/ic_cart_summary"
+                    app:tint="#F5D5B3"
+                    android:contentDescription="New Order"/>
 
             </LinearLayout>
 
-        </LinearLayout>
+        </FrameLayout>
 
-        <!-- Place Order -->
-        <Button
-            android:id="@+id/btnPlaceOrder"
+        <!-- CONTENT -->
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:layout_marginTop="20dp"
-            android:text="Place Order"
-            android:textAllCaps="false"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:backgroundTint="@color/primary"/>
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp">
+
+            <!-- TABLE SELECTION CARD -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_order_summary_card"
+                android:elevation="2dp"
+                android:orientation="vertical"
+                android:padding="15dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:src="@drawable/ic_manage_tables"
+                        android:contentDescription="Table"/>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:text="Select Table"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        android:textColor="#35180D"/>
+
+                </LinearLayout>
+
+                <Spinner
+                    android:id="@+id/spinnerTable"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_orders_search_field"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"/>
+
+            </LinearLayout>
+
+            <!-- CATEGORIES -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/ic_menu_book"
+                    android:contentDescription="Categories"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="Menu Categories"
+                    android:textSize="17sp"
+                    android:textStyle="bold"
+                    android:textColor="#35180D"/>
+
+            </LinearLayout>
+
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/categoryAll"
+                        android:layout_width="wrap_content"
+                        android:layout_height="36dp"
+                        android:layout_marginEnd="8dp"
+                        android:paddingStart="18dp"
+                        android:paddingEnd="18dp"
+                        android:background="@drawable/bg_order_filter_selected"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:text="All"
+                        android:textSize="12sp"
+                        android:textColor="#FFF1DE"
+                        android:textStyle="bold"/>
+
+                    <TextView
+                        android:id="@+id/categoryCoffee"
+                        android:layout_width="wrap_content"
+                        android:layout_height="36dp"
+                        android:layout_marginEnd="8dp"
+                        android:paddingStart="18dp"
+                        android:paddingEnd="18dp"
+                        android:background="@drawable/bg_order_filter"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:text="Coffee"
+                        android:textSize="12sp"
+                        android:textColor="#70412B"/>
+
+                    <TextView
+                        android:id="@+id/categoryTea"
+                        android:layout_width="wrap_content"
+                        android:layout_height="36dp"
+                        android:layout_marginEnd="8dp"
+                        android:paddingStart="18dp"
+                        android:paddingEnd="18dp"
+                        android:background="@drawable/bg_order_filter"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:text="Tea"
+                        android:textSize="12sp"
+                        android:textColor="#70412B"/>
+
+                    <TextView
+                        android:id="@+id/categorySnacks"
+                        android:layout_width="wrap_content"
+                        android:layout_height="36dp"
+                        android:layout_marginEnd="8dp"
+                        android:paddingStart="18dp"
+                        android:paddingEnd="18dp"
+                        android:background="@drawable/bg_order_filter"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:text="Snacks"
+                        android:textSize="12sp"
+                        android:textColor="#70412B"/>
+
+                    <TextView
+                        android:id="@+id/categoryMeals"
+                        android:layout_width="wrap_content"
+                        android:layout_height="36dp"
+                        android:paddingStart="18dp"
+                        android:paddingEnd="18dp"
+                        android:background="@drawable/bg_order_filter"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:text="Meals"
+                        android:textSize="12sp"
+                        android:textColor="#70412B"/>
+
+                </LinearLayout>
+            </HorizontalScrollView>
+
+            <!-- AVAILABLE ITEMS -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/ic_coffee_cup"
+                    android:contentDescription="Items"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="Available Items"
+                    android:textSize="17sp"
+                    android:textStyle="bold"
+                    android:textColor="#35180D"/>
+
+            </LinearLayout>
+
+            <!-- DYNAMIC AVAILABLE MENU ITEMS -->
+            <LinearLayout
+                android:id="@+id/layoutOrderMenuItems"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical" />
+
+            <TextView
+                android:id="@+id/txtNoOrderMenuItems"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_order_summary_card"
+                android:gravity="center"
+                android:padding="18dp"
+                android:text="No items available in this category."
+                android:textColor="#806B5B"
+                android:textSize="13sp"
+                android:visibility="gone" />
+
+            <!-- ORDER SUMMARY PANEL -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:background="@drawable/bg_order_summary_card"
+                android:elevation="2dp"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:src="@drawable/ic_cart_summary"
+                        android:contentDescription="Order Summary"/>
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="8dp"
+                        android:text="Order Summary"
+                        android:textSize="17sp"
+                        android:textStyle="bold"
+                        android:textColor="#35180D"/>
+
+                    <TextView
+                        android:id="@+id/btnClearCart"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_orders_filter_button"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="10dp"
+                        android:paddingTop="4dp"
+                        android:paddingBottom="4dp"
+                        android:text="Clear"
+                        android:textColor="#A33C3C"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:visibility="gone"/>
+
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginBottom="10dp"
+                    android:background="#E8D7C3"/>
+
+                <TextView
+                    android:id="@+id/txtCartItems"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="No items added yet"
+                    android:textColor="#806B5B"
+                    android:textSize="13sp"
+                    android:paddingBottom="10dp"/>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="#D9B997"/>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingTop="12dp">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Total Amount"
+                        android:textColor="#35180D"
+                        android:textSize="15sp"
+                        android:textStyle="bold"/>
+
+                    <TextView
+                        android:id="@+id/txtTotal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Rs. 0"
+                        android:textColor="#A66B35"
+                        android:textSize="19sp"
+                        android:textStyle="bold"/>
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+            <!-- PLACE ORDER BUTTON -->
+            <Button
+                android:id="@+id/btnPlaceOrder"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="18dp"
+                android:text="Place Order"
+                android:textAllCaps="false"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:textColor="#FFF1DE"
+                android:background="@drawable/bg_order_dark_button"
+                android:backgroundTint="@null"/>
+
+        </LinearLayout>
 
     </LinearLayout>
 

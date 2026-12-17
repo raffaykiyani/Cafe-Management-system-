@@ -1,383 +1,476 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/addTableScroll"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F4F7F6"
-    android:fillViewport="true">
+    android:background="@drawable/bg_coffee_beans_pattern"
+    android:fillViewport="true"
+    android:scrollbars="none">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:paddingBottom="24dp">
 
-        <!-- Header -->
-        <LinearLayout
+        <!-- SIGNATURE CAFE HOUSE HEADER -->
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingTop="8dp"
-            android:paddingBottom="22dp">
+            android:layout_height="84dp"
+            android:layout_marginStart="14dp"
+            android:layout_marginEnd="14dp"
+            android:layout_marginTop="12dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:elevation="3dp"
+            android:background="@drawable/bg_order_header">
 
-            <ImageButton
-                android:id="@+id/btnBackAddTable"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:background="@drawable/bg_menu_search"
-                android:src="@android:drawable/ic_media_previous"
-                android:contentDescription="Go back"
-                android:padding="12dp"
-                android:tint="#203D34" />
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_gravity="start|top"
+                android:layout_marginStart="52dp"
+                android:layout_marginTop="6dp"
+                android:rotation="-25"
+                android:src="@drawable/ic_coffee_beans"
+                android:alpha="0.85"
+                android:importantForAccessibility="no"/>
 
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="14dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
+            <ImageView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:layout_gravity="end|top"
+                android:layout_marginEnd="62dp"
+                android:layout_marginTop="10dp"
+                android:rotation="35"
+                android:src="@drawable/ic_coffee_beans"
+                android:alpha="0.85"
+                android:importantForAccessibility="no"/>
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="TABLE MANAGEMENT"
-                    android:textColor="#078879"
-                    android:textSize="11sp"
-                    android:textStyle="bold"
-                    android:letterSpacing="0.12" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Add New Table"
-                    android:textColor="#203D34"
-                    android:textSize="23sp"
-                    android:textStyle="bold" />
-
-            </LinearLayout>
-        </LinearLayout>
-
-        <!-- Introduction -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Create a new seating arrangement for your café. You can also add an initial reservation."
-            android:textColor="#84958E"
-            android:textSize="14sp"
-            android:lineSpacingExtra="4dp"
-            android:layout_marginBottom="20dp" />
-
-        <!-- Table Details Card -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_menu_card"
-            android:orientation="vertical"
-            android:padding="18dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Table Details"
-                android:textColor="#203D34"
-                android:textSize="18sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Basic information about the new table"
-                android:textColor="#84958E"
-                android:textSize="12sp"
-                android:layout_marginTop="4dp"
-                android:layout_marginBottom="18dp" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Table Number / Name *"
-                android:textColor="#203D34"
-                android:textStyle="bold"
-                android:textSize="13sp" />
-
-            <EditText
-                android:id="@+id/edtNewTableName"
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="8dp"
-                android:layout_marginBottom="16dp"
-                android:background="@drawable/bg_menu_search"
-                android:hint="e.g. Table 13"
-                android:inputType="textCapWords"
-                android:paddingHorizontal="14dp"
-                android:textColor="#203D34"
-                android:textColorHint="#9AA9A3"
-                android:textSize="14sp" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Seating Capacity *"
-                android:textColor="#203D34"
-                android:textStyle="bold"
-                android:textSize="13sp" />
-
-            <EditText
-                android:id="@+id/edtNewTableSeats"
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="8dp"
-                android:layout_marginBottom="16dp"
-                android:background="@drawable/bg_menu_search"
-                android:hint="Number of seats"
-                android:inputType="number"
-                android:paddingHorizontal="14dp"
-                android:textColor="#203D34"
-                android:textColorHint="#9AA9A3"
-                android:textSize="14sp" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Table Location *"
-                android:textColor="#203D34"
-                android:textStyle="bold"
-                android:textSize="13sp" />
-
-            <Spinner
-                android:id="@+id/spinnerNewTableLocation"
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="8dp"
-                android:background="@drawable/bg_menu_search"
-                android:paddingHorizontal="10dp" />
-
-        </LinearLayout>
-
-        <!-- Optional Reservation Card -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
-            android:background="@drawable/bg_menu_card"
-            android:orientation="vertical"
-            android:padding="18dp">
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_gravity="end|bottom"
+                android:layout_marginEnd="46dp"
+                android:layout_marginBottom="8dp"
+                android:rotation="-50"
+                android:src="@drawable/ic_coffee_beans"
+                android:alpha="0.85"
+                android:importantForAccessibility="no"/>
 
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
+
+                <ImageButton
+                    android:id="@+id/btnBackAddTable"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:background="@android:color/transparent"
+                    android:src="@drawable/ic_back_arrow"
+                    android:contentDescription="Go back"
+                    android:padding="6dp" />
 
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:gravity="center"
                     android:orientation="vertical">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="First Reservation"
-                        android:textColor="#203D34"
-                        android:textSize="18sp"
-                        android:textStyle="bold" />
+                        android:text="Cafe House"
+                        android:fontFamily="cursive"
+                        android:textColor="#F5D5B3"
+                        android:textSize="28sp"
+                        android:textStyle="bold"/>
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Optional · You can add this later"
-                        android:textColor="#84958E"
-                        android:textSize="12sp"
-                        android:layout_marginTop="4dp" />
+                        android:layout_marginTop="1dp"
+                        android:text="ADD NEW TABLE"
+                        android:letterSpacing="0.12"
+                        android:textColor="#E8C9AA"
+                        android:textSize="10sp"
+                        android:textStyle="bold"/>
+
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:padding="6dp"
+                    android:src="@drawable/ic_manage_tables"
+                    app:tint="#F5D5B3"
+                    android:contentDescription="Add table"/>
+
+            </LinearLayout>
+
+        </FrameLayout>
+
+        <!-- FORM CONTENT -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="16dp">
+
+            <!-- TABLE DETAILS CARD -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_order_summary_card"
+                android:elevation="2dp"
+                android:orientation="vertical"
+                android:padding="17dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:src="@drawable/ic_manage_tables"
+                        android:contentDescription="Table Details"/>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:text="Table Details"
+                        android:textColor="#35180D"
+                        android:textSize="17sp"
+                        android:textStyle="bold" />
 
                 </LinearLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="OPTIONAL"
-                    android:textColor="#078879"
-                    android:textSize="10sp"
+                    android:text="Create a new seating arrangement for your café."
+                    android:textColor="#806B5B"
+                    android:textSize="11sp"
+                    android:layout_marginTop="3dp"
+                    android:layout_marginBottom="16dp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="TABLE NUMBER / NAME *"
+                    android:textColor="#70412B"
                     android:textStyle="bold"
-                    android:background="#DCEDE7"
-                    android:paddingHorizontal="10dp"
-                    android:paddingVertical="6dp" />
+                    android:textSize="10sp"
+                    android:letterSpacing="0.06" />
+
+                <EditText
+                    android:id="@+id/edtNewTableName"
+                    android:layout_width="match_parent"
+                    android:layout_height="49dp"
+                    android:layout_marginTop="7dp"
+                    android:layout_marginBottom="14dp"
+                    android:background="@drawable/bg_orders_search_field"
+                    android:hint="e.g. Table 13"
+                    android:inputType="textCapWords"
+                    android:paddingHorizontal="14dp"
+                    android:textColor="#35180D"
+                    android:textColorHint="#987B65"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="SEATING CAPACITY *"
+                    android:textColor="#70412B"
+                    android:textStyle="bold"
+                    android:textSize="10sp"
+                    android:letterSpacing="0.06" />
+
+                <EditText
+                    android:id="@+id/edtNewTableSeats"
+                    android:layout_width="match_parent"
+                    android:layout_height="49dp"
+                    android:layout_marginTop="7dp"
+                    android:layout_marginBottom="14dp"
+                    android:background="@drawable/bg_orders_search_field"
+                    android:hint="Number of seats"
+                    android:inputType="number"
+                    android:paddingHorizontal="14dp"
+                    android:textColor="#35180D"
+                    android:textColorHint="#987B65"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="TABLE LOCATION *"
+                    android:textColor="#70412B"
+                    android:textStyle="bold"
+                    android:textSize="10sp"
+                    android:letterSpacing="0.06" />
+
+                <Spinner
+                    android:id="@+id/spinnerNewTableLocation"
+                    android:layout_width="match_parent"
+                    android:layout_height="49dp"
+                    android:layout_marginTop="7dp"
+                    android:background="@drawable/bg_orders_search_field"
+                    android:paddingHorizontal="10dp" />
 
             </LinearLayout>
 
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginTop="18dp"
-                android:layout_marginBottom="18dp"
-                android:background="#E8EFEC" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Customer Name"
-                android:textColor="#203D34"
-                android:textStyle="bold"
-                android:textSize="13sp" />
-
-            <EditText
-                android:id="@+id/edtFirstReservationCustomer"
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="8dp"
-                android:layout_marginBottom="16dp"
-                android:background="@drawable/bg_menu_search"
-                android:hint="Enter customer name"
-                android:inputType="textCapWords"
-                android:paddingHorizontal="14dp"
-                android:textColor="#203D34"
-                android:textColorHint="#9AA9A3"
-                android:textSize="14sp" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Number of Guests"
-                android:textColor="#203D34"
-                android:textStyle="bold"
-                android:textSize="13sp" />
-
-            <EditText
-                android:id="@+id/edtFirstReservationGuests"
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="8dp"
-                android:layout_marginBottom="16dp"
-                android:background="@drawable/bg_menu_search"
-                android:hint="Enter guest count"
-                android:inputType="number"
-                android:paddingHorizontal="14dp"
-                android:textColor="#203D34"
-                android:textColorHint="#9AA9A3"
-                android:textSize="14sp" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Reservation Date"
-                android:textColor="#203D34"
-                android:textStyle="bold"
-                android:textSize="13sp" />
-
-            <EditText
-                android:id="@+id/edtFirstReservationDate"
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="8dp"
-                android:layout_marginBottom="16dp"
-                android:background="@drawable/bg_menu_search"
-                android:hint="Select reservation date"
-                android:focusable="false"
-                android:clickable="true"
-                android:drawableEnd="@android:drawable/ic_menu_my_calendar"
-                android:paddingHorizontal="14dp"
-                android:textColor="#203D34"
-                android:textColorHint="#9AA9A3"
-                android:textSize="14sp" />
-
+            <!-- OPTIONAL RESERVATION CARD -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:weightSum="2">
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_order_summary_card"
+                android:elevation="2dp"
+                android:orientation="vertical"
+                android:padding="17dp">
 
                 <LinearLayout
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:layout_marginEnd="7dp">
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:src="@drawable/ic_calendar"
+                        android:contentDescription="Reservation"/>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="First Reservation"
+                            android:textColor="#35180D"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Optional • You can add this later"
+                            android:textColor="#806B5B"
+                            android:textSize="11sp"
+                            android:layout_marginTop="2dp" />
+
+                    </LinearLayout>
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Start Time"
-                        android:textColor="#203D34"
+                        android:text="OPTIONAL"
+                        android:textColor="#A66B35"
+                        android:textSize="9sp"
                         android:textStyle="bold"
-                        android:textSize="13sp" />
-
-                    <EditText
-                        android:id="@+id/edtFirstReservationStart"
-                        android:layout_width="match_parent"
-                        android:layout_height="52dp"
-                        android:layout_marginTop="8dp"
-                        android:background="@drawable/bg_menu_search"
-                        android:hint="Start"
-                        android:focusable="false"
-                        android:clickable="true"
-                        android:paddingHorizontal="12dp"
-                        android:textColor="#203D34"
-                        android:textColorHint="#9AA9A3"
-                        android:textSize="13sp" />
+                        android:background="@drawable/bg_icon_badge"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="5dp" />
 
                 </LinearLayout>
 
-                <LinearLayout
-                    android:layout_width="0dp"
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="14dp"
+                    android:layout_marginBottom="14dp"
+                    android:background="#E8D7C3" />
+
+                <TextView
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:layout_marginStart="7dp">
+                    android:text="CUSTOMER NAME"
+                    android:textColor="#70412B"
+                    android:textStyle="bold"
+                    android:textSize="10sp"
+                    android:letterSpacing="0.06" />
 
-                    <TextView
-                        android:layout_width="wrap_content"
+                <EditText
+                    android:id="@+id/edtFirstReservationCustomer"
+                    android:layout_width="match_parent"
+                    android:layout_height="49dp"
+                    android:layout_marginTop="7dp"
+                    android:layout_marginBottom="14dp"
+                    android:background="@drawable/bg_orders_search_field"
+                    android:hint="Enter customer name"
+                    android:inputType="textCapWords"
+                    android:paddingHorizontal="14dp"
+                    android:textColor="#35180D"
+                    android:textColorHint="#987B65"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="NUMBER OF GUESTS"
+                    android:textColor="#70412B"
+                    android:textStyle="bold"
+                    android:textSize="10sp"
+                    android:letterSpacing="0.06" />
+
+                <EditText
+                    android:id="@+id/edtFirstReservationGuests"
+                    android:layout_width="match_parent"
+                    android:layout_height="49dp"
+                    android:layout_marginTop="7dp"
+                    android:layout_marginBottom="14dp"
+                    android:background="@drawable/bg_orders_search_field"
+                    android:hint="Enter guest count"
+                    android:inputType="number"
+                    android:paddingHorizontal="14dp"
+                    android:textColor="#35180D"
+                    android:textColorHint="#987B65"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="RESERVATION DATE"
+                    android:textColor="#70412B"
+                    android:textStyle="bold"
+                    android:textSize="10sp"
+                    android:letterSpacing="0.06" />
+
+                <EditText
+                    android:id="@+id/edtFirstReservationDate"
+                    android:layout_width="match_parent"
+                    android:layout_height="49dp"
+                    android:layout_marginTop="7dp"
+                    android:layout_marginBottom="14dp"
+                    android:background="@drawable/bg_orders_search_field"
+                    android:hint="Select reservation date"
+                    android:focusable="false"
+                    android:clickable="true"
+                    android:drawableEnd="@drawable/ic_calendar"
+                    android:paddingHorizontal="14dp"
+                    android:textColor="#35180D"
+                    android:textColorHint="#987B65"
+                    android:textSize="13sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:weightSum="2">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:text="End Time"
-                        android:textColor="#203D34"
-                        android:textStyle="bold"
-                        android:textSize="13sp" />
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:layout_marginEnd="7dp">
 
-                    <EditText
-                        android:id="@+id/edtFirstReservationEnd"
-                        android:layout_width="match_parent"
-                        android:layout_height="52dp"
-                        android:layout_marginTop="8dp"
-                        android:background="@drawable/bg_menu_search"
-                        android:hint="End"
-                        android:focusable="false"
-                        android:clickable="true"
-                        android:paddingHorizontal="12dp"
-                        android:textColor="#203D34"
-                        android:textColorHint="#9AA9A3"
-                        android:textSize="13sp" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="START TIME"
+                            android:textColor="#70412B"
+                            android:textStyle="bold"
+                            android:textSize="10sp"
+                            android:letterSpacing="0.06" />
+
+                        <EditText
+                            android:id="@+id/edtFirstReservationStart"
+                            android:layout_width="match_parent"
+                            android:layout_height="49dp"
+                            android:layout_marginTop="7dp"
+                            android:background="@drawable/bg_orders_search_field"
+                            android:hint="Start"
+                            android:drawableEnd="@drawable/ic_clock"
+                            android:focusable="false"
+                            android:clickable="true"
+                            android:paddingHorizontal="12dp"
+                            android:textColor="#35180D"
+                            android:textColorHint="#987B65"
+                            android:textSize="13sp" />
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:layout_marginStart="7dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="END TIME"
+                            android:textColor="#70412B"
+                            android:textStyle="bold"
+                            android:textSize="10sp"
+                            android:letterSpacing="0.06" />
+
+                        <EditText
+                            android:id="@+id/edtFirstReservationEnd"
+                            android:layout_width="match_parent"
+                            android:layout_height="49dp"
+                            android:layout_marginTop="7dp"
+                            android:background="@drawable/bg_orders_search_field"
+                            android:hint="End"
+                            android:drawableEnd="@drawable/ic_clock"
+                            android:focusable="false"
+                            android:clickable="true"
+                            android:paddingHorizontal="12dp"
+                            android:textColor="#35180D"
+                            android:textColorHint="#987B65"
+                            android:textSize="13sp" />
+
+                    </LinearLayout>
 
                 </LinearLayout>
 
             </LinearLayout>
 
+            <!-- SAVE AND CANCEL -->
+            <Button
+                android:id="@+id/btnSaveNewTable"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="18dp"
+                android:background="@drawable/bg_order_dark_button"
+                android:backgroundTint="@null"
+                android:text="Create Table"
+                android:textAllCaps="false"
+                android:textColor="#FFF1DE"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnCancelNewTable"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="9dp"
+                android:background="@drawable/bg_orders_filter_button"
+                android:backgroundTint="@null"
+                android:text="Cancel"
+                android:textAllCaps="false"
+                android:textColor="#35180D"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
         </LinearLayout>
-
-        <!-- Save and Cancel -->
-        <Button
-            android:id="@+id/btnSaveNewTable"
-            android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:layout_marginTop="24dp"
-            android:backgroundTint="#078879"
-            android:text="Create Table"
-            android:textAllCaps="false"
-            android:textColor="#FFFFFF"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-
-        <Button
-            android:id="@+id/btnCancelNewTable"
-            android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:layout_marginTop="8dp"
-            android:layout_marginBottom="20dp"
-            android:backgroundTint="#E5EFEB"
-            android:text="Cancel"
-            android:textAllCaps="false"
-            android:textColor="#087466"
-            android:textSize="14sp" />
 
     </LinearLayout>
 

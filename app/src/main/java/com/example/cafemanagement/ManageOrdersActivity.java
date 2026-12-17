@@ -19,7 +19,14 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import android.content.Intent;
 import androidx.appcompat.app.AppCompatActivity;
+
+import com.example.cafemanagement.api.ApiClient;
+
+import org.json.JSONObject;
+
+import java.util.List;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -71,6 +78,36 @@ public class ManageOrdersActivity extends AppCompatActivity {
         dateFilterText = findViewById(R.id.txtOrdersDate);
 
         findViewById(R.id.btnBackOrders).setOnClickListener(v -> finish());
+
+        View btnNotifications = findViewById(R.id.btnOrderNotifications);
+        if (btnNotifications != null) {
+            btnNotifications.setOnClickListener(v -> {
+                int pendingCount = 0;
+                int readyCount = 0;
+                for (OrderData.CafeOrder order : OrderData.orders) {
+                    if (order == null || order.status == null) continue;
+                    if (!showAllOrders && !isToday(order.createdAt)) continue;
+                    if (order.status.equalsIgnoreCase(OrderData.PENDING)) pendingCount++;
+                    else if (order.status.equalsIgnoreCase(OrderData.READY)) readyCount++;
+                }
+                if (pendingCount > 0) {
+                    selectedFilter = OrderData.PENDING;
+                    updateFilterAppearance();
+                    refreshOrders();
+                    Toast.makeText(
+                            this,
+                            pendingCount + " pending, " + readyCount + " ready orders",
+                            Toast.LENGTH_SHORT
+                    ).show();
+                } else {
+                    Toast.makeText(
+                            this,
+                            "No pending orders (" + readyCount + " ready)",
+                            Toast.LENGTH_SHORT
+                    ).show();
+                }
+            });
+        }
     }
 
     // ------------------------------------------------
@@ -89,13 +126,15 @@ public class ManageOrdersActivity extends AppCompatActivity {
             refreshOrders();
         });
 
-        findViewById(R.id.navOrdersReports).setOnClickListener(v ->
-                Toast.makeText(this, "Reports coming soon",
-                        Toast.LENGTH_SHORT).show());
+        findViewById(R.id.navOrdersReports).setOnClickListener(v -> {
+            startActivity(new Intent(this, StaffReportsActivity.class));
+            finish();
+        });
 
-        findViewById(R.id.navOrdersProfile).setOnClickListener(v ->
-                Toast.makeText(this, "Profile selected",
-                        Toast.LENGTH_SHORT).show());
+        findViewById(R.id.navOrdersProfile).setOnClickListener(v -> {
+            startActivity(new Intent(this, StaffProfileActivity.class));
+            finish();
+        });
     }
 
     // ------------------------------------------------
@@ -304,6 +343,19 @@ public class ManageOrdersActivity extends AppCompatActivity {
 
         if (ordersContainer != null) {
             refreshOrders();
+            ApiClient.syncAllOrders(new ApiClient.Callback<List<OrderData.CafeOrder>>() {
+                @Override
+                public void onSuccess(List<OrderData.CafeOrder> result) {
+                    if (!isFinishing() && !isDestroyed()) {
+                        refreshOrders();
+                    }
+                }
+
+                @Override
+                public void onError(String message) {
+                    // Keep cached orders visible
+                }
+            });
         }
     }
 
@@ -339,7 +391,7 @@ public class ManageOrdersActivity extends AppCompatActivity {
             if (!selectedFilter.equals("All") &&
                     !order.status.equalsIgnoreCase(selectedFilter)) continue;
 
-            int orderNumber = 1001 + i;
+            int orderNumber = order.orderNumber > 0 ? order.orderNumber : (1001 + i);
 
             String searchableText = (
                     "Order #" + orderNumber + " " +
@@ -1639,6 +1691,9 @@ public class ManageOrdersActivity extends AppCompatActivity {
             dialog.dismiss();
 
             if (success) {
+                if (order.id != null && !order.id.isEmpty()) {
+                    ApiClient.recordOrderPayment(order.id, selectedMethod[0], null);
+                }
 
                 Toast.makeText(
                         this,
@@ -1717,21 +1772,23 @@ public class ManageOrdersActivity extends AppCompatActivity {
                 "SELECT NEW STATUS", 11, BROWN, true);
         addTopMargin(main, chooseHeading, 22);
 
+        final AlertDialog[] dialogHolder = new AlertDialog[1];
+
         addStatusOption(main, OrderData.PENDING,
                 "New order received and waiting for preparation.",
-                "#E58B32", order);
+                "#E58B32", order, dialogHolder);
 
         addStatusOption(main, OrderData.PREPARING,
                 "Kitchen staff are preparing this order.",
-                "#B85C38", order);
+                "#B85C38", order, dialogHolder);
 
         addStatusOption(main, OrderData.READY,
                 "Order is ready to be served to the customer.",
-                "#6D9655", order);
+                "#6D9655", order, dialogHolder);
 
         addStatusOption(main, OrderData.COMPLETED,
                 "Order has been delivered successfully.",
-                "#35180D", order);
+                "#35180D", order, dialogHolder);
 
         TextView cancelOption = createText(
                 "✕   Cancel This Order", 13, "#B33A32", true);
@@ -1748,6 +1805,7 @@ public class ManageOrdersActivity extends AppCompatActivity {
                 .setView(main)
                 .setNegativeButton("Close", null)
                 .create();
+        dialogHolder[0] = dialog;
 
         cancelOption.setOnClickListener(v -> {
             dialog.dismiss();
@@ -1771,7 +1829,8 @@ public class ManageOrdersActivity extends AppCompatActivity {
             String status,
             String description,
             String color,
-            OrderData.CafeOrder order) {
+            OrderData.CafeOrder order,
+            AlertDialog[] dialogHolder) {
 
         LinearLayout option = new LinearLayout(this);
         option.setOrientation(LinearLayout.HORIZONTAL);
@@ -1825,6 +1884,9 @@ public class ManageOrdersActivity extends AppCompatActivity {
             }
 
             updateStatus(order, status);
+            if (dialogHolder != null && dialogHolder[0] != null) {
+                dialogHolder[0].dismiss();
+            }
         });
     }
 
@@ -1926,6 +1988,9 @@ public class ManageOrdersActivity extends AppCompatActivity {
             OrderData.CafeOrder order, String newStatus) {
 
         OrderData.updateOrderStatus(order, newStatus);
+        if (order != null && order.id != null && !order.id.isEmpty()) {
+            ApiClient.updateOrderStatus(order.id, newStatus, null);
+        }
 
         Toast.makeText(
                 this,

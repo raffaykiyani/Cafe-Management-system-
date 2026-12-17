@@ -9,11 +9,14 @@ public class InventoryData {
 
     public static class InventoryItem {
 
+        public String id;
         public String name;
+        public String description;
         public String unit;
         public double quantity;
         public double price;
         public double minimumStock;
+        public String imageUrl;
 
         public InventoryItem(
                 String name,
@@ -23,10 +26,12 @@ public class InventoryData {
                 double minimumStock
         ) {
             this.name = name;
+            this.description = "";
             this.quantity = quantity;
             this.unit = unit;
             this.price = price;
             this.minimumStock = minimumStock;
+            this.imageUrl = "";
         }
     }
 
