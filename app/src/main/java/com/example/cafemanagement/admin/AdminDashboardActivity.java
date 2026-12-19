@@ -17,7 +17,6 @@ import androidx.drawerlayout.widget.DrawerLayout;
 import com.example.cafemanagement.ManageInventoryActivity;
 import com.example.cafemanagement.ManageMenuActivity;
 import com.example.cafemanagement.R;
-import com.example.cafemanagement.StaffReportsActivity;
 import com.example.cafemanagement.api.ApiClient;
 import com.example.cafemanagement.api.SessionManager;
 import com.google.android.material.navigation.NavigationView;
@@ -38,11 +37,19 @@ public class AdminDashboardActivity extends AppCompatActivity {
     private TextView txtNotificationBadge;
     private TextView txtTotalRevenue;
     private TextView txtTodayRevenue;
+    private TextView txtWeeklyRevenue;
+    private TextView txtMonthlyRevenue;
     private TextView txtTotalOrders;
     private TextView txtPendingOrders;
+    private TextView txtPreparingOrders;
+    private TextView txtReadyOrders;
     private TextView txtCompletedOrders;
+    private TextView txtCancelledOrders;
     private TextView txtTotalStaff;
     private TextView txtTotalReservations;
+    private TextView txtAvailableTables;
+    private TextView txtOccupiedTables;
+    private TextView txtReservedTables;
     private TextView txtLowStock;
 
     private TextView tabDaily;
@@ -69,9 +76,15 @@ public class AdminDashboardActivity extends AppCompatActivity {
         setContentView(R.layout.activity_admin_dashboard);
         getWindow().setStatusBarColor(Color.parseColor("#35180D"));
 
+        selectedPeriod = getSharedPreferences("admin_prefs", MODE_PRIVATE)
+                .getString("default_period", "daily");
+
         initViews();
         setupNavigation();
         setupListeners();
+        stylePeriodTab(tabDaily, "daily".equals(selectedPeriod));
+        stylePeriodTab(tabWeekly, "weekly".equals(selectedPeriod));
+        stylePeriodTab(tabMonthly, "monthly".equals(selectedPeriod));
     }
 
     @Override
@@ -89,11 +102,19 @@ public class AdminDashboardActivity extends AppCompatActivity {
         txtNotificationBadge = findViewById(R.id.txtNotificationBadge);
         txtTotalRevenue = findViewById(R.id.txtAdminTotalRevenue);
         txtTodayRevenue = findViewById(R.id.txtAdminTodayRevenue);
+        txtWeeklyRevenue = findViewById(R.id.txtAdminWeeklyRevenue);
+        txtMonthlyRevenue = findViewById(R.id.txtAdminMonthlyRevenue);
         txtTotalOrders = findViewById(R.id.txtAdminTotalOrders);
         txtPendingOrders = findViewById(R.id.txtAdminPendingOrders);
+        txtPreparingOrders = findViewById(R.id.txtAdminPreparingOrders);
+        txtReadyOrders = findViewById(R.id.txtAdminReadyOrders);
         txtCompletedOrders = findViewById(R.id.txtAdminCompletedOrders);
+        txtCancelledOrders = findViewById(R.id.txtAdminCancelledOrders);
         txtTotalStaff = findViewById(R.id.txtAdminTotalStaff);
         txtTotalReservations = findViewById(R.id.txtAdminTotalReservations);
+        txtAvailableTables = findViewById(R.id.txtAdminAvailableTables);
+        txtOccupiedTables = findViewById(R.id.txtAdminOccupiedTables);
+        txtReservedTables = findViewById(R.id.txtAdminReservedTables);
         txtLowStock = findViewById(R.id.txtAdminLowStock);
 
         tabDaily = findViewById(R.id.tabRevDaily);
@@ -131,7 +152,11 @@ public class AdminDashboardActivity extends AppCompatActivity {
         findViewById(R.id.btnQuickInventory).setOnClickListener(v ->
                 startActivity(new Intent(this, ManageInventoryActivity.class)));
         findViewById(R.id.btnQuickReports).setOnClickListener(v ->
-                startActivity(new Intent(this, StaffReportsActivity.class)));
+                startActivity(new Intent(this, AdminReportsActivity.class)));
+        findViewById(R.id.btnQuickOrders).setOnClickListener(v ->
+                startActivity(new Intent(this, com.example.cafemanagement.ManageOrdersActivity.class)));
+        findViewById(R.id.btnQuickAiAssistant).setOnClickListener(v ->
+                startActivity(new Intent(this, AdminAiAssistantActivity.class)));
         findViewById(R.id.btnViewShortageReports).setOnClickListener(v ->
                 startActivity(new Intent(this, AdminShortageReportsActivity.class)));
 
@@ -180,12 +205,20 @@ public class AdminDashboardActivity extends AppCompatActivity {
     private void bindDashboard(JSONObject data) {
         txtTotalRevenue.setText(String.format(Locale.US, "Rs. %.0f", data.optDouble("totalRevenue", 0)));
         txtTodayRevenue.setText(String.format(Locale.US, "Rs. %.0f", data.optDouble("todayRevenue", 0)));
+        txtWeeklyRevenue.setText(String.format(Locale.US, "Rs. %.0f", data.optDouble("weeklyRevenue", 0)));
+        txtMonthlyRevenue.setText(String.format(Locale.US, "Rs. %.0f", data.optDouble("monthlyRevenue", 0)));
         txtTotalOrders.setText(String.valueOf(data.optInt("totalOrders", 0)));
         lastPendingOrders = data.optInt("pendingOrders", 0);
         txtPendingOrders.setText(String.valueOf(lastPendingOrders));
+        txtPreparingOrders.setText(String.valueOf(data.optInt("preparingOrders", 0)));
+        txtReadyOrders.setText(String.valueOf(data.optInt("readyOrders", 0)));
         txtCompletedOrders.setText(String.valueOf(data.optInt("completedOrders", 0)));
+        txtCancelledOrders.setText(String.valueOf(data.optInt("cancelledOrders", 0)));
         txtTotalStaff.setText(String.valueOf(data.optInt("totalStaff", 0)));
         txtTotalReservations.setText(String.valueOf(data.optInt("totalReservations", 0)));
+        txtAvailableTables.setText(String.valueOf(data.optInt("availableTables", 0)));
+        txtOccupiedTables.setText(String.valueOf(data.optInt("occupiedTables", 0)));
+        txtReservedTables.setText(String.valueOf(data.optInt("reservedTables", 0)));
         lastLowStock = data.optInt("lowStockCount", 0);
         txtLowStock.setText(String.valueOf(lastLowStock));
         lastPendingApprovals = data.optInt("pendingApprovals", 0);

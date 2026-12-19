@@ -162,8 +162,11 @@ public class ManageInventoryActivity extends AppCompatActivity {
         findViewById(R.id.btnBackInventory)
                 .setOnClickListener(v -> finish());
 
-        findViewById(R.id.btnAddInventoryItem)
-                .setOnClickListener(v -> {
+        View btnAddInv = findViewById(R.id.btnAddInventoryItem);
+        if (!com.example.cafemanagement.api.SessionManager.getInstance(this).isAdmin()) {
+            btnAddInv.setVisibility(View.GONE);
+        }
+        btnAddInv.setOnClickListener(v -> {
 
                     Intent intent = new Intent(
                             ManageInventoryActivity.this,
@@ -264,6 +267,14 @@ public class ManageInventoryActivity extends AppCompatActivity {
                     break;
                 }
             }
+        }
+
+        boolean isAdmin = com.example.cafemanagement.api.SessionManager.getInstance(this).isAdmin();
+        if (isEditing && !isAdmin) {
+            edtName.setEnabled(false);
+            edtPrice.setEnabled(false);
+            edtMinimum.setEnabled(false);
+            spinnerUnit.setEnabled(false);
         }
 
         addFormLabel(form, "ITEM NAME");
@@ -722,8 +733,9 @@ public class ManageInventoryActivity extends AppCompatActivity {
         Button editButton =
                 createActionButton("Edit", COFFEE);
 
+        boolean isAdmin = com.example.cafemanagement.api.SessionManager.getInstance(this).isAdmin();
         Button deleteButton =
-                createActionButton("Delete", RED);
+                createActionButton(isAdmin ? "Delete" : "Shortage", isAdmin ? RED : Color.parseColor("#E58B32"));
 
         LinearLayout.LayoutParams actionParams =
                 new LinearLayout.LayoutParams(100, 42);
@@ -737,9 +749,13 @@ public class ManageInventoryActivity extends AppCompatActivity {
                 showInventoryDialog(item, position)
         );
 
-        deleteButton.setOnClickListener(v ->
-                showDeleteConfirmation(item, position)
-        );
+        deleteButton.setOnClickListener(v -> {
+            if (isAdmin) {
+                showDeleteConfirmation(item, position);
+            } else {
+                showReportShortageDialog(item);
+            }
+        });
 
         card.addView(actions);
 
@@ -862,5 +878,50 @@ public class ManageInventoryActivity extends AppCompatActivity {
         });
 
         dialog.show();
+    }
+
+    private void showReportShortageDialog(InventoryData.InventoryItem item) {
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        int pad = (int) (20 * getResources().getDisplayMetrics().density);
+        layout.setPadding(pad, pad / 2, pad, 0);
+
+        EditText edtReq = createNumberInput("Requested Restock Quantity (" + item.unit + ")");
+        EditText edtNotes = new EditText(this);
+        edtNotes.setHint("Notes (optional, e.g. damaged/expired/low)");
+        layout.addView(edtReq);
+        layout.addView(edtNotes);
+
+        new AlertDialog.Builder(this)
+                .setTitle("Report Shortage: " + item.name)
+                .setView(layout)
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Submit", (d, w) -> {
+                    double reqQty = 0;
+                    try {
+                        reqQty = Double.parseDouble(edtReq.getText().toString().trim());
+                    } catch (Exception ignored) {}
+                    if (reqQty <= 0) reqQty = Math.max(1, item.minimumStock);
+                    ApiClient.createShortageReport(
+                            item.name,
+                            item.quantity,
+                            item.unit,
+                            reqQty,
+                            edtNotes.getText().toString().trim(),
+                            new ApiClient.Callback<com.example.cafemanagement.admin.AdminModels.ShortageReport>() {
+                                @Override
+                                public void onSuccess(com.example.cafemanagement.admin.AdminModels.ShortageReport result) {
+                                    Toast.makeText(ManageInventoryActivity.this,
+                                            "Shortage report submitted.", Toast.LENGTH_SHORT).show();
+                                }
+
+                                @Override
+                                public void onError(String message) {
+                                    Toast.makeText(ManageInventoryActivity.this, message, Toast.LENGTH_SHORT).show();
+                                }
+                            }
+                    );
+                })
+                .show();
     }
 }

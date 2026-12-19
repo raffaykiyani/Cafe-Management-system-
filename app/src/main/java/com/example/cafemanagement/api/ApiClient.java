@@ -11,9 +11,14 @@ import com.example.cafemanagement.admin.AdminModels;
 import com.google.android.gms.tasks.Task;
 import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.FirebaseApp;
+import com.google.firebase.FirebaseNetworkException;
+import com.google.firebase.FirebaseTooManyRequestsException;
 import com.google.firebase.auth.AuthCredential;
 import com.google.firebase.auth.EmailAuthProvider;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException;
+import com.google.firebase.auth.FirebaseAuthInvalidUserException;
+import com.google.firebase.auth.FirebaseAuthUserCollisionException;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.UserProfileChangeRequest;
 import com.google.firebase.firestore.DocumentReference;
@@ -95,6 +100,21 @@ public final class ApiClient {
     }
 
     private static String errorMessage(Exception e, String fallback) {
+        if (e instanceof FirebaseTooManyRequestsException) {
+            return "Too many login attempts from this device. Please wait 15-60 minutes before trying again.";
+        }
+        if (e instanceof FirebaseNetworkException) {
+            return "Network error. Please check your internet connection.";
+        }
+        if (e instanceof FirebaseAuthInvalidUserException) {
+            return "No account found with this email address.";
+        }
+        if (e instanceof FirebaseAuthInvalidCredentialsException) {
+            return "Invalid email or password. Please try again.";
+        }
+        if (e instanceof FirebaseAuthUserCollisionException) {
+            return "An account with this email already exists. Please sign in instead.";
+        }
         if (e != null && e.getLocalizedMessage() != null && !e.getLocalizedMessage().trim().isEmpty()) {
             return e.getLocalizedMessage();
         }
@@ -453,8 +473,12 @@ public final class ApiClient {
                 .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to load dashboard.")));
     }
 
+    private static TimeZone cafeTimeZone() {
+        return TimeZone.getTimeZone("Asia/Karachi");
+    }
+
     private static long startOfDayMs(int daysAgo) {
-        Calendar cal = Calendar.getInstance();
+        Calendar cal = Calendar.getInstance(cafeTimeZone());
         cal.add(Calendar.DAY_OF_YEAR, -daysAgo);
         cal.set(Calendar.HOUR_OF_DAY, 0);
         cal.set(Calendar.MINUTE, 0);
@@ -464,7 +488,7 @@ public final class ApiClient {
     }
 
     private static long endOfDayMs(int daysAgo) {
-        Calendar cal = Calendar.getInstance();
+        Calendar cal = Calendar.getInstance(cafeTimeZone());
         cal.add(Calendar.DAY_OF_YEAR, -daysAgo);
         cal.set(Calendar.HOUR_OF_DAY, 23);
         cal.set(Calendar.MINUTE, 59);
@@ -988,9 +1012,56 @@ public final class ApiClient {
 
     public static void deleteTable(String tableId, Callback<JSONObject> callback) {
         if (tableId == null || tableId.isEmpty()) return;
-        db().collection(COL_TABLES).document(tableId).delete()
-                .addOnSuccessListener(unused -> postSuccess(callback, new JSONObject()))
-                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to delete table.")));
+        DocumentReference tableRef = db().collection(COL_TABLES).document(tableId);
+        tableRef.get().addOnSuccessListener(tableSnap -> {
+            if (!tableSnap.exists()) {
+                postError(callback, "Table not found.");
+                return;
+            }
+            String tableName = toStr(tableSnap.get("name"), "");
+            Task<QuerySnapshot> resTask = db().collection(COL_RESERVATIONS).get();
+            Task<QuerySnapshot> ordTask = db().collection(COL_ORDERS).get();
+
+            Tasks.whenAllComplete(resTask, ordTask).addOnSuccessListener(tasks -> {
+                if (resTask.isSuccessful() && resTask.getResult() != null) {
+                    for (DocumentSnapshot d : resTask.getResult().getDocuments()) {
+                        String st = toStr(d.get("status"), "");
+                        if ("Cancelled".equalsIgnoreCase(st) || "Completed".equalsIgnoreCase(st)) continue;
+                        String dTableId = toStr(d.get("tableId"), "");
+                        String dTableName = toStr(d.get("tableName"), "");
+                        if (tableId.equals(dTableId) || (!tableName.isEmpty() && tableName.equalsIgnoreCase(dTableName))) {
+                            postError(callback, "Cannot delete table with active reservations.");
+                            return;
+                        }
+                    }
+                }
+                if (ordTask.isSuccessful() && ordTask.getResult() != null && !tableName.isEmpty()) {
+                    for (DocumentSnapshot d : ordTask.getResult().getDocuments()) {
+                        String st = toStr(d.get("status"), "");
+                        if ("Completed".equalsIgnoreCase(st) || "Cancelled".equalsIgnoreCase(st)) continue;
+                        if (tableName.equalsIgnoreCase(toStr(d.get("tableName"), ""))) {
+                            postError(callback, "Cannot delete table with active orders.");
+                            return;
+                        }
+                    }
+                }
+                tableRef.delete()
+                        .addOnSuccessListener(unused -> postSuccess(callback, new JSONObject()))
+                        .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to delete table.")));
+            }).addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to verify table dependencies.")));
+        }).addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to verify table.")));
+    }
+
+    private static int parseTimeMinutes(String timeStr) {
+        if (timeStr == null || !timeStr.contains(":")) return -1;
+        try {
+            String[] parts = timeStr.trim().split(":");
+            int h = Integer.parseInt(parts[0].trim());
+            int m = Integer.parseInt(parts[1].trim());
+            return h * 60 + m;
+        } catch (Exception e) {
+            return -1;
+        }
     }
 
     public static void createReservation(
@@ -1007,53 +1078,84 @@ public final class ApiClient {
                 .addOnSuccessListener(tableSnap -> {
                     String foundTableId = reservation.tableId != null ? reservation.tableId : "";
                     String foundTableStatus = "Available";
+                    int tableSeats = 0;
+                    boolean tableFound = false;
                     for (DocumentSnapshot d : tableSnap.getDocuments()) {
                         String tName = toStr(d.get("name"), "");
                         if (tName.equalsIgnoreCase(targetTable)) {
+                            tableFound = true;
                             foundTableId = d.getId();
                             foundTableStatus = toStr(d.get("status"), "Available");
+                            tableSeats = toInt(d.get("seats"), 4);
                             break;
                         }
                     }
 
-                    long ts = System.currentTimeMillis();
-                    Map<String, Object> resData = new HashMap<>();
-                    resData.put("tableId", foundTableId);
-                    resData.put("tableName", targetTable);
-                    resData.put("customerName", reservation.customerName);
-                    resData.put("guests", reservation.guests);
-                    resData.put("date", reservation.date);
-                    resData.put("startTime", reservation.startTime);
-                    resData.put("endTime", reservation.endTime);
-                    resData.put("status", "Reserved");
-                    resData.put("createdAt", ts);
-                    resData.put("updatedAt", ts);
+                    if (tableFound && (reservation.guests < 1 || reservation.guests > tableSeats)) {
+                        postError(callback, "Guest count must be between 1 and " + tableSeats + ".");
+                        return;
+                    }
 
                     final String tableIdToUpdate = foundTableId;
                     final String currentTableStatus = foundTableStatus;
 
-                    db().collection(COL_RESERVATIONS).add(resData)
-                            .addOnSuccessListener(ref -> {
-                                if (!tableIdToUpdate.isEmpty() && "Available".equalsIgnoreCase(currentTableStatus)) {
-                                    Map<String, Object> tUpd = new HashMap<>();
-                                    tUpd.put("status", "Reserved");
-                                    tUpd.put("updatedAt", ts);
-                                    db().collection(COL_TABLES).document(tableIdToUpdate).update(tUpd);
+                    db().collection(COL_RESERVATIONS).get()
+                            .addOnSuccessListener(resSnap -> {
+                                int newStart = parseTimeMinutes(reservation.startTime);
+                                int newEnd = parseTimeMinutes(reservation.endTime);
+                                if (newStart >= 0 && newEnd >= 0 && newEnd > newStart) {
+                                    for (DocumentSnapshot d : resSnap.getDocuments()) {
+                                        String st = toStr(d.get("status"), "");
+                                        if ("Cancelled".equalsIgnoreCase(st) || "Completed".equalsIgnoreCase(st)) continue;
+                                        if (!targetTable.equalsIgnoreCase(toStr(d.get("tableName"), ""))) continue;
+                                        if (!toStr(d.get("date"), "").equals(reservation.date)) continue;
+
+                                        int exStart = parseTimeMinutes(toStr(d.get("startTime"), ""));
+                                        int exEnd = parseTimeMinutes(toStr(d.get("endTime"), ""));
+                                        if (exStart >= 0 && exEnd >= 0 && newStart < exEnd && exStart < newEnd) {
+                                            postError(callback, "This table already has an overlapping reservation for that time slot.");
+                                            return;
+                                        }
+                                    }
                                 }
-                                TableData.Reservation created = new TableData.Reservation(
-                                        targetTable,
-                                        reservation.customerName,
-                                        reservation.guests,
-                                        reservation.date,
-                                        reservation.startTime,
-                                        reservation.endTime
-                                );
-                                created.id = ref.getId();
-                                created.tableId = tableIdToUpdate;
-                                created.status = "Reserved";
-                                postSuccess(callback, created);
+
+                                long ts = System.currentTimeMillis();
+                                Map<String, Object> resData = new HashMap<>();
+                                resData.put("tableId", tableIdToUpdate);
+                                resData.put("tableName", targetTable);
+                                resData.put("customerName", reservation.customerName);
+                                resData.put("guests", reservation.guests);
+                                resData.put("date", reservation.date);
+                                resData.put("startTime", reservation.startTime);
+                                resData.put("endTime", reservation.endTime);
+                                resData.put("status", "Reserved");
+                                resData.put("createdAt", ts);
+                                resData.put("updatedAt", ts);
+
+                                db().collection(COL_RESERVATIONS).add(resData)
+                                        .addOnSuccessListener(ref -> {
+                                            if (!tableIdToUpdate.isEmpty() && "Available".equalsIgnoreCase(currentTableStatus)) {
+                                                Map<String, Object> tUpd = new HashMap<>();
+                                                tUpd.put("status", "Reserved");
+                                                tUpd.put("updatedAt", ts);
+                                                db().collection(COL_TABLES).document(tableIdToUpdate).update(tUpd);
+                                            }
+                                            TableData.Reservation created = new TableData.Reservation(
+                                                    targetTable,
+                                                    reservation.customerName,
+                                                    reservation.guests,
+                                                    reservation.date,
+                                                    reservation.startTime,
+                                                    reservation.endTime
+                                            );
+                                            created.id = ref.getId();
+                                            created.tableId = tableIdToUpdate;
+                                            created.status = "Reserved";
+                                            postSuccess(callback, created);
+                                        })
+                                        .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to create reservation.")));
                             })
-                            .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to create reservation.")));
+                            .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to check existing reservations.")));
                 })
                 .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to verify table.")));
     }
@@ -1404,7 +1506,7 @@ public final class ApiClient {
 
                     user.updateProfile(profileUpdate)
                             .addOnCompleteListener(profileTask ->
-                                    user.getIdToken(true).addOnCompleteListener(tokenTask ->
+                                    user.getIdToken(false).addOnCompleteListener(tokenTask ->
                                             db().collection(COL_STAFF).document(uid).set(staffDoc)
                                                     .addOnSuccessListener(unused -> {
                                                         try {
@@ -1443,10 +1545,39 @@ public final class ApiClient {
 
         db().collection(COL_STAFF).document(uid).get()
                 .addOnSuccessListener(doc -> {
+                    if (!doc.exists()) {
+                        db().collection(COL_DELETED_STAFF).document(uid).get()
+                                .addOnSuccessListener(delDoc -> {
+                                    if (delDoc.exists()) {
+                                        auth().signOut();
+                                        postError(callback, "This account has been removed by an Administrator.");
+                                        return;
+                                    }
+                                    try {
+                                        postSuccess(callback, buildAuthJson(uid, fallbackName, fallbackEmail, "Café Staff"));
+                                    } catch (JSONException e) {
+                                        postError(callback, errorMessage(e, "Failed to verify session."));
+                                    }
+                                })
+                                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to verify session.")));
+                        return;
+                    }
+                    boolean active = toBool(doc.get("active"), true);
+                    boolean approved = toBool(doc.get("approved"), true);
+                    if (!active) {
+                        auth().signOut();
+                        postError(callback, "Your account has been deactivated by an Administrator.");
+                        return;
+                    }
+                    if (!approved) {
+                        auth().signOut();
+                        postError(callback, "Your staff account is pending Administrator approval.");
+                        return;
+                    }
                     try {
-                        String name = doc.exists() ? toStr(doc.get("name"), fallbackName) : fallbackName;
-                        String email = doc.exists() ? toStr(doc.get("email"), fallbackEmail) : fallbackEmail;
-                        String role = doc.exists() ? toStr(doc.get("role"), "Café Staff") : "Café Staff";
+                        String name = toStr(doc.get("name"), fallbackName);
+                        String email = toStr(doc.get("email"), fallbackEmail);
+                        String role = toStr(doc.get("role"), "Café Staff");
                         postSuccess(callback, buildAuthJson(uid, name, email, role));
                     } catch (JSONException e) {
                         postError(callback, errorMessage(e, "Failed to verify session."));
@@ -1545,6 +1676,8 @@ public final class ApiClient {
                 .addOnSuccessListener(tasks -> {
                     try {
                         long todayStart = startOfDayMs(0);
+                        long weekStart = startOfDayMs(6);
+                        long monthStart = startOfDayMs(29);
                         String normPeriod = period != null ? period.trim().toLowerCase(Locale.ROOT) : "daily";
 
                         List<OrderData.CafeOrder> allOrders = new ArrayList<>();
@@ -1557,6 +1690,8 @@ public final class ApiClient {
 
                         double totalRevenue = 0;
                         double todayRevenue = 0;
+                        double weeklyRevenue = 0;
+                        double monthlyRevenue = 0;
                         int totalOrders = 0;
                         int pendingOrders = 0;
                         int preparingOrders = 0;
@@ -1575,7 +1710,7 @@ public final class ApiClient {
                         if ("weekly".equals(normPeriod)) {
                             chartLabels = new String[7];
                             chartValues = new double[7];
-                            Calendar c = Calendar.getInstance();
+                            Calendar c = Calendar.getInstance(cafeTimeZone());
                             c.add(Calendar.DAY_OF_YEAR, -6);
                             c.set(Calendar.HOUR_OF_DAY, 0);
                             c.set(Calendar.MINUTE, 0);
@@ -1583,6 +1718,7 @@ public final class ApiClient {
                             c.set(Calendar.MILLISECOND, 0);
                             chartStartMs = c.getTimeInMillis();
                             java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("EEE", Locale.US);
+                            sdf.setTimeZone(cafeTimeZone());
                             for (int i = 0; i < 7; i++) {
                                 chartLabels[i] = sdf.format(c.getTime());
                                 c.add(Calendar.DAY_OF_YEAR, 1);
@@ -1614,6 +1750,12 @@ public final class ApiClient {
                                 if (o.paidAt >= todayStart) {
                                     todayRevenue += o.total;
                                 }
+                                if (o.paidAt >= weekStart) {
+                                    weeklyRevenue += o.total;
+                                }
+                                if (o.paidAt >= monthStart) {
+                                    monthlyRevenue += o.total;
+                                }
                                 if (o.paidAt >= chartStartMs) {
                                     if ("weekly".equals(normPeriod)) {
                                         int dayIdx = (int) ((o.paidAt - chartStartMs) / 86_400_000L);
@@ -1622,7 +1764,7 @@ public final class ApiClient {
                                         int wkIdx = (int) ((o.paidAt - chartStartMs) / (7L * 86_400_000L));
                                         if (wkIdx >= 0 && wkIdx < 4) chartValues[wkIdx] += o.total;
                                     } else {
-                                        Calendar cal = Calendar.getInstance();
+                                        Calendar cal = Calendar.getInstance(cafeTimeZone());
                                         cal.setTimeInMillis(o.paidAt);
                                         int bucket = cal.get(Calendar.HOUR_OF_DAY) / 3;
                                         if (bucket >= 0 && bucket < 8) chartValues[bucket] += o.total;
@@ -1727,9 +1869,23 @@ public final class ApiClient {
                             valuesArr.put(Math.round(chartValues[i] * 100.0) / 100.0);
                         }
 
+                        int availableTables = 0;
+                        int occupiedTables = 0;
+                        int reservedTables = 0;
+                        if (tablesTask.isSuccessful() && tablesTask.getResult() != null) {
+                            for (DocumentSnapshot d : tablesTask.getResult().getDocuments()) {
+                                String st = toStr(d.get("status"), "Available").trim().toLowerCase(Locale.ROOT);
+                                if ("occupied".equals(st)) occupiedTables++;
+                                else if ("reserved".equals(st)) reservedTables++;
+                                else availableTables++;
+                            }
+                        }
+
                         JSONObject resp = new JSONObject();
                         resp.put("totalRevenue", Math.round(totalRevenue * 100.0) / 100.0);
                         resp.put("todayRevenue", Math.round(todayRevenue * 100.0) / 100.0);
+                        resp.put("weeklyRevenue", Math.round(weeklyRevenue * 100.0) / 100.0);
+                        resp.put("monthlyRevenue", Math.round(monthlyRevenue * 100.0) / 100.0);
                         resp.put("totalOrders", totalOrders);
                         resp.put("pendingOrders", pendingOrders);
                         resp.put("preparingOrders", preparingOrders);
@@ -1739,6 +1895,9 @@ public final class ApiClient {
                         resp.put("totalStaff", totalStaff);
                         resp.put("pendingApprovals", pendingApprovals);
                         resp.put("totalReservations", activeReservations);
+                        resp.put("availableTables", availableTables);
+                        resp.put("occupiedTables", occupiedTables);
+                        resp.put("reservedTables", reservedTables);
                         resp.put("lowStockCount", lowStockCount);
                         resp.put("chartLabels", labelsArr);
                         resp.put("chartValues", valuesArr);
@@ -1914,6 +2073,215 @@ public final class ApiClient {
                 .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to update item availability.")));
     }
 
+    public static void fetchStaffOrderCount(String staffUid, Callback<Integer> callback) {
+        if (staffUid == null || staffUid.isEmpty()) {
+            postSuccess(callback, 0);
+            return;
+        }
+        db().collection(COL_ORDERS).whereEqualTo("staffUid", staffUid).get()
+                .addOnSuccessListener(snap -> postSuccess(callback, snap.size()))
+                .addOnFailureListener(e -> postSuccess(callback, 0));
+    }
+
+    public static void fetchAdminReport(
+            long startMs,
+            long endMs,
+            boolean multiDay,
+            Callback<JSONObject> callback
+    ) {
+        Task<QuerySnapshot> ordersTask = db().collection(COL_ORDERS).get();
+        Task<QuerySnapshot> menuTask = db().collection(COL_MENU).get();
+        Task<QuerySnapshot> invTask = db().collection(COL_INVENTORY).get();
+        Task<QuerySnapshot> shortageTask = db().collection(COL_SHORTAGE_REPORTS).get();
+        Task<QuerySnapshot> staffTask = db().collection(COL_STAFF).get();
+
+        Tasks.whenAllComplete(ordersTask, menuTask, invTask, shortageTask, staffTask)
+                .addOnSuccessListener(tasks -> {
+                    try {
+                        int totalOrders = 0;
+                        int completedOrders = 0;
+                        int cancelledOrders = 0;
+                        double totalRevenue = 0;
+
+                        Map<String, Integer> itemQty = new HashMap<>();
+                        Map<String, Double> itemRev = new HashMap<>();
+                        Map<String, Integer> staffOrders = new HashMap<>();
+                        Map<String, Double> staffRevenue = new HashMap<>();
+
+                        // Chart buckets: 7 daily buckets if multiDay, else 8 x 3-hour buckets
+                        String[] chartLabels;
+                        double[] chartValues;
+                        long bucketSpanMs = Math.max(1L, endMs - startMs + 1L);
+                        if (multiDay) {
+                            int numBuckets = 7;
+                            chartLabels = new String[numBuckets];
+                            chartValues = new double[numBuckets];
+                            long step = Math.max(1L, bucketSpanMs / numBuckets);
+                            java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("dd/MM", Locale.US);
+                            sdf.setTimeZone(cafeTimeZone());
+                            for (int i = 0; i < numBuckets; i++) {
+                                chartLabels[i] = sdf.format(new java.util.Date(startMs + i * step));
+                            }
+                        } else {
+                            chartLabels = new String[]{"00h", "03h", "06h", "09h", "12h", "15h", "18h", "21h"};
+                            chartValues = new double[8];
+                        }
+
+                        if (ordersTask.isSuccessful() && ordersTask.getResult() != null) {
+                            for (DocumentSnapshot d : ordersTask.getResult().getDocuments()) {
+                                OrderData.CafeOrder o = orderFromDoc(d);
+                                String staffUid = toStr(d.get("staffUid"), "");
+                                String st = o.status != null ? o.status.trim().toLowerCase(Locale.ROOT) : "";
+
+                                if (o.createdAt >= startMs && o.createdAt <= endMs) {
+                                    if ("cancelled".equals(st)) {
+                                        cancelledOrders++;
+                                    } else {
+                                        totalOrders++;
+                                        if ("completed".equals(st)) completedOrders++;
+                                        if (!staffUid.isEmpty()) {
+                                            staffOrders.put(staffUid, staffOrders.getOrDefault(staffUid, 0) + 1);
+                                        }
+                                        if (o.items != null) {
+                                            for (Map.Entry<String, Integer> e : o.items.entrySet()) {
+                                                String n = e.getKey();
+                                                int q = e.getValue() != null ? e.getValue() : 0;
+                                                if (q <= 0) continue;
+                                                int price = (o.itemPrices != null && o.itemPrices.containsKey(n))
+                                                        ? o.itemPrices.get(n) : 0;
+                                                itemQty.put(n, itemQty.getOrDefault(n, 0) + q);
+                                                itemRev.put(n, itemRev.getOrDefault(n, 0.0) + price * q);
+                                            }
+                                        }
+                                    }
+                                }
+
+                                if (!"cancelled".equals(st)
+                                        && OrderData.PAID.equalsIgnoreCase(o.paymentStatus)
+                                        && o.paidAt >= startMs && o.paidAt <= endMs) {
+                                    totalRevenue += o.total;
+                                    if (!staffUid.isEmpty()) {
+                                        staffRevenue.put(staffUid, staffRevenue.getOrDefault(staffUid, 0.0) + o.total);
+                                    }
+                                    if (multiDay) {
+                                        int idx = (int) (((o.paidAt - startMs) * 7L) / bucketSpanMs);
+                                        if (idx >= 0 && idx < 7) chartValues[idx] += o.total;
+                                    } else {
+                                        Calendar cal = Calendar.getInstance(cafeTimeZone());
+                                        cal.setTimeInMillis(o.paidAt);
+                                        int b = cal.get(Calendar.HOUR_OF_DAY) / 3;
+                                        if (b >= 0 && b < 8) chartValues[b] += o.total;
+                                    }
+                                }
+                            }
+                        }
+
+                        // Include all menu items so low-performing items (0 sales) are visible
+                        if (menuTask.isSuccessful() && menuTask.getResult() != null) {
+                            for (DocumentSnapshot d : menuTask.getResult().getDocuments()) {
+                                String mName = toStr(d.get("name"), "");
+                                if (!mName.isEmpty() && !itemQty.containsKey(mName)) {
+                                    itemQty.put(mName, 0);
+                                    itemRev.put(mName, 0.0);
+                                }
+                            }
+                        }
+
+                        List<Map.Entry<String, Integer>> sortedItems = new ArrayList<>(itemQty.entrySet());
+                        Collections.sort(sortedItems, (a, b) -> Integer.compare(b.getValue(), a.getValue()));
+
+                        JSONArray bestArr = new JSONArray();
+                        for (int i = 0; i < Math.min(5, sortedItems.size()); i++) {
+                            String n = sortedItems.get(i).getKey();
+                            JSONObject obj = new JSONObject();
+                            obj.put("name", n);
+                            obj.put("quantity", sortedItems.get(i).getValue());
+                            obj.put("revenue", Math.round(itemRev.getOrDefault(n, 0.0) * 100.0) / 100.0);
+                            bestArr.put(obj);
+                        }
+
+                        JSONArray lowArr = new JSONArray();
+                        for (int i = sortedItems.size() - 1; i >= Math.max(0, sortedItems.size() - 5); i--) {
+                            String n = sortedItems.get(i).getKey();
+                            JSONObject obj = new JSONObject();
+                            obj.put("name", n);
+                            obj.put("quantity", sortedItems.get(i).getValue());
+                            obj.put("revenue", Math.round(itemRev.getOrDefault(n, 0.0) * 100.0) / 100.0);
+                            lowArr.put(obj);
+                        }
+
+                        int lowStockCount = 0;
+                        int criticalStockCount = 0;
+                        if (invTask.isSuccessful() && invTask.getResult() != null) {
+                            for (DocumentSnapshot d : invTask.getResult().getDocuments()) {
+                                InventoryData.InventoryItem item = inventoryFromDoc(d);
+                                if (item.quantity <= item.minimumStock) {
+                                    lowStockCount++;
+                                    if (item.minimumStock > 0 && item.quantity <= item.minimumStock * 0.5) {
+                                        criticalStockCount++;
+                                    }
+                                }
+                            }
+                        }
+
+                        int pendingShortages = 0;
+                        int resolvedShortages = 0;
+                        if (shortageTask.isSuccessful() && shortageTask.getResult() != null) {
+                            for (DocumentSnapshot d : shortageTask.getResult().getDocuments()) {
+                                if ("Resolved".equalsIgnoreCase(toStr(d.get("status"), ""))) {
+                                    resolvedShortages++;
+                                } else {
+                                    pendingShortages++;
+                                }
+                            }
+                        }
+
+                        Map<String, String> staffNames = new HashMap<>();
+                        if (staffTask.isSuccessful() && staffTask.getResult() != null) {
+                            for (DocumentSnapshot d : staffTask.getResult().getDocuments()) {
+                                staffNames.put(d.getId(), toStr(d.get("name"), toStr(d.get("email"), d.getId())));
+                            }
+                        }
+
+                        JSONArray staffPerfArr = new JSONArray();
+                        for (Map.Entry<String, Integer> entry : staffOrders.entrySet()) {
+                            String uid = entry.getKey();
+                            JSONObject sObj = new JSONObject();
+                            sObj.put("name", staffNames.getOrDefault(uid, uid));
+                            sObj.put("orders", entry.getValue());
+                            sObj.put("revenue", Math.round(staffRevenue.getOrDefault(uid, 0.0) * 100.0) / 100.0);
+                            staffPerfArr.put(sObj);
+                        }
+
+                        JSONArray labelsArr = new JSONArray();
+                        JSONArray valuesArr = new JSONArray();
+                        for (int i = 0; i < chartLabels.length; i++) {
+                            labelsArr.put(chartLabels[i]);
+                            valuesArr.put(Math.round(chartValues[i] * 100.0) / 100.0);
+                        }
+
+                        JSONObject resp = new JSONObject();
+                        resp.put("totalRevenue", Math.round(totalRevenue * 100.0) / 100.0);
+                        resp.put("totalOrders", totalOrders);
+                        resp.put("completedOrders", completedOrders);
+                        resp.put("cancelledOrders", cancelledOrders);
+                        resp.put("lowStockCount", lowStockCount);
+                        resp.put("criticalStockCount", criticalStockCount);
+                        resp.put("pendingShortages", pendingShortages);
+                        resp.put("resolvedShortages", resolvedShortages);
+                        resp.put("chartLabels", labelsArr);
+                        resp.put("chartValues", valuesArr);
+                        resp.put("bestSellingItems", bestArr);
+                        resp.put("lowPerformingItems", lowArr);
+                        resp.put("staffPerformance", staffPerfArr);
+                        postSuccess(callback, resp);
+                    } catch (Exception e) {
+                        postError(callback, errorMessage(e, "Failed to build administrator report."));
+                    }
+                })
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to load report data.")));
+    }
+
     public static void fetchShortageReports(Callback<List<AdminModels.ShortageReport>> callback) {
         db().collection(COL_SHORTAGE_REPORTS).get()
                 .addOnSuccessListener(snap -> {
@@ -2029,44 +2397,46 @@ public final class ApiClient {
         String q = question != null ? question.trim().toLowerCase(Locale.ROOT) : "";
         Task<QuerySnapshot> ordersTask = db().collection(COL_ORDERS).get();
         Task<QuerySnapshot> invTask = db().collection(COL_INVENTORY).get();
-        Task<QuerySnapshot> tablesTask = db().collection(COL_TABLES).get();
-        Task<QuerySnapshot> staffTask = db().collection(COL_STAFF).get();
+        Task<QuerySnapshot> menuTask = db().collection(COL_MENU).get();
+        Task<QuerySnapshot> resTask = db().collection(COL_RESERVATIONS).get();
 
-        Tasks.whenAllComplete(ordersTask, invTask, tablesTask, staffTask)
+        Tasks.whenAllComplete(ordersTask, invTask, menuTask, resTask)
                 .addOnSuccessListener(tasks -> {
                     long todayStart = startOfDayMs(0);
+                    long thisWeekStart = startOfDayMs(6);
+                    long lastWeekStart = startOfDayMs(13);
+                    long lastWeekEnd = endOfDayMs(7);
                     long monthStart = startOfDayMs(29);
 
+                    java.text.SimpleDateFormat dayFmt = new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US);
+                    dayFmt.setTimeZone(cafeTimeZone());
+                    String todayDateStr = dayFmt.format(new java.util.Date());
+
                     int todayOrders = 0;
-                    int todayCompleted = 0;
-                    int todayPending = 0;
+                    int pendingOrders = 0;
+                    int completedOrders = 0;
+                    int paidOrdersCount = 0;
+
                     double todayRevenue = 0;
-
-                    int monthOrders = 0;
-                    int monthCompleted = 0;
+                    double thisWeekRevenue = 0;
+                    double lastWeekRevenue = 0;
                     double monthRevenue = 0;
+                    double totalPaidRevenue = 0;
 
+                    Map<String, Double> dailyRevMap = new HashMap<>();
                     Map<String, Integer> itemQty = new HashMap<>();
                     Map<String, Double> itemRev = new HashMap<>();
 
                     if (ordersTask.isSuccessful() && ordersTask.getResult() != null) {
                         for (DocumentSnapshot d : ordersTask.getResult().getDocuments()) {
                             OrderData.CafeOrder o = orderFromDoc(d);
-                            if ("Cancelled".equalsIgnoreCase(o.status)) continue;
+                            String st = o.status != null ? o.status.trim().toLowerCase(Locale.ROOT) : "";
+                            if ("cancelled".equals(st)) continue;
 
-                            if (o.createdAt >= todayStart) {
-                                todayOrders++;
-                                if (OrderData.COMPLETED.equalsIgnoreCase(o.status)) todayCompleted++;
-                                if (OrderData.PENDING.equalsIgnoreCase(o.status)) todayPending++;
-                            }
-                            if (o.createdAt >= monthStart) {
-                                monthOrders++;
-                                if (OrderData.COMPLETED.equalsIgnoreCase(o.status)) monthCompleted++;
-                            }
-                            if (OrderData.PAID.equalsIgnoreCase(o.paymentStatus)) {
-                                if (o.paidAt >= todayStart) todayRevenue += o.total;
-                                if (o.paidAt >= monthStart) monthRevenue += o.total;
-                            }
+                            if ("pending".equals(st)) pendingOrders++;
+                            if ("completed".equals(st)) completedOrders++;
+                            if (o.createdAt >= todayStart) todayOrders++;
+
                             if (o.items != null) {
                                 for (Map.Entry<String, Integer> e : o.items.entrySet()) {
                                     String name = e.getKey();
@@ -2078,11 +2448,36 @@ public final class ApiClient {
                                     itemRev.put(name, itemRev.getOrDefault(name, 0.0) + (price * qty));
                                 }
                             }
+
+                            if (OrderData.PAID.equalsIgnoreCase(o.paymentStatus) && o.paidAt > 0) {
+                                paidOrdersCount++;
+                                totalPaidRevenue += o.total;
+                                if (o.paidAt >= todayStart) todayRevenue += o.total;
+                                if (o.paidAt >= thisWeekStart) thisWeekRevenue += o.total;
+                                if (o.paidAt >= lastWeekStart && o.paidAt <= lastWeekEnd) lastWeekRevenue += o.total;
+                                if (o.paidAt >= monthStart) monthRevenue += o.total;
+
+                                String dKey = dayFmt.format(new java.util.Date(o.paidAt));
+                                dailyRevMap.put(dKey, dailyRevMap.getOrDefault(dKey, 0.0) + o.total);
+                            }
                         }
                     }
 
-                    List<Map.Entry<String, Integer>> topItems = new ArrayList<>(itemQty.entrySet());
-                    Collections.sort(topItems, (a, b) -> Integer.compare(b.getValue(), a.getValue()));
+                    if (menuTask.isSuccessful() && menuTask.getResult() != null) {
+                        for (DocumentSnapshot d : menuTask.getResult().getDocuments()) {
+                            String mName = toStr(d.get("name"), "");
+                            if (!mName.isEmpty() && !itemQty.containsKey(mName)) {
+                                itemQty.put(mName, 0);
+                                itemRev.put(mName, 0.0);
+                            }
+                        }
+                    }
+
+                    List<Map.Entry<String, Integer>> sortedQty = new ArrayList<>(itemQty.entrySet());
+                    Collections.sort(sortedQty, (a, b) -> Integer.compare(b.getValue(), a.getValue()));
+
+                    List<Map.Entry<String, Double>> sortedRev = new ArrayList<>(itemRev.entrySet());
+                    Collections.sort(sortedRev, (a, b) -> Double.compare(b.getValue(), a.getValue()));
 
                     List<String> lowStockLines = new ArrayList<>();
                     if (invTask.isSuccessful() && invTask.getResult() != null) {
@@ -2095,46 +2490,114 @@ public final class ApiClient {
                         }
                     }
 
-                    int staffCount = (staffTask.isSuccessful() && staffTask.getResult() != null)
-                            ? staffTask.getResult().size() : 0;
+                    int resToday = 0;
+                    Map<String, Integer> resDist = new LinkedHashMap<>();
+                    if (resTask.isSuccessful() && resTask.getResult() != null) {
+                        for (DocumentSnapshot d : resTask.getResult().getDocuments()) {
+                            TableData.Reservation r = reservationFromDoc(d);
+                            resDist.put(r.status, resDist.getOrDefault(r.status, 0) + 1);
+                            if (todayDateStr.equals(r.date) && !"Cancelled".equalsIgnoreCase(r.status)) {
+                                resToday++;
+                            }
+                        }
+                    }
 
                     StringBuilder ans = new StringBuilder();
-                    if (q.contains("today") || q.contains("sale")) {
+                    if (q.contains("compare") || q.contains("last week")) {
+                        double diff = thisWeekRevenue - lastWeekRevenue;
                         ans.append(String.format(Locale.US,
-                                "Today's Sales Summary:\n• Collected Revenue: Rs. %.0f\n• Orders Placed: %d\n• Completed: %d | Pending: %d",
-                                todayRevenue, todayOrders, todayCompleted, todayPending));
+                                "Weekly Comparison (Asia/Karachi):\n• Last 7 Days: Rs. %.0f\n• Previous 7 Days: Rs. %.0f\n• Change: %s by Rs. %.0f",
+                                thisWeekRevenue, lastWeekRevenue, (diff >= 0 ? "Up" : "Down"), Math.abs(diff)));
+                    } else if (q.contains("highest sales") || q.contains("best day") || q.contains("peak day")) {
+                        if (dailyRevMap.isEmpty()) {
+                            ans.append("No paid sales records exist yet to determine the highest sales day.");
+                        } else {
+                            String bestDay = "";
+                            double bestRev = -1;
+                            for (Map.Entry<String, Double> e : dailyRevMap.entrySet()) {
+                                if (e.getValue() > bestRev) {
+                                    bestRev = e.getValue();
+                                    bestDay = e.getKey();
+                                }
+                            }
+                            ans.append(String.format(Locale.US, "Highest Sales Day: %s with Rs. %.0f in paid revenue.", bestDay, bestRev));
+                        }
+                    } else if (q.contains("average order") || q.contains("avg order") || q.contains("aov")) {
+                        double aov = paidOrdersCount > 0 ? (totalPaidRevenue / paidOrdersCount) : 0;
+                        ans.append(paidOrdersCount == 0
+                                ? "No paid orders recorded yet to compute average order value."
+                                : String.format(Locale.US, "Average Paid Order Value: Rs. %.0f (across %d paid orders).", aov, paidOrdersCount));
+                    } else if (q.contains("pending")) {
+                        ans.append("There are currently ").append(pendingOrders).append(" pending order(s).");
+                    } else if (q.contains("completed")) {
+                        ans.append("There are ").append(completedOrders).append(" completed order(s) recorded.");
+                    } else if (q.contains("low sales") || q.contains("least") || q.contains("worst")) {
+                        if (sortedQty.isEmpty()) {
+                            ans.append("No menu items found.");
+                        } else {
+                            ans.append("Lowest-Selling Menu Items:\n");
+                            for (int i = sortedQty.size() - 1; i >= Math.max(0, sortedQty.size() - 5); i--) {
+                                ans.append("• ").append(sortedQty.get(i).getKey())
+                                        .append(" — ").append(sortedQty.get(i).getValue()).append(" sold\n");
+                            }
+                        }
+                    } else if (q.contains("most revenue") || q.contains("highest revenue")) {
+                        if (sortedRev.isEmpty() || sortedRev.get(0).getValue() <= 0) {
+                            ans.append("No menu revenue has been recorded yet.");
+                        } else {
+                            ans.append("Highest-Revenue Menu Items:\n");
+                            for (int i = 0; i < Math.min(5, sortedRev.size()); i++) {
+                                String n = sortedRev.get(i).getKey();
+                                ans.append(String.format(Locale.US, "%d. %s — Rs. %.0f (%d sold)\n",
+                                        i + 1, n, sortedRev.get(i).getValue(), itemQty.getOrDefault(n, 0)));
+                            }
+                        }
                     } else if (q.contains("sell") || q.contains("best") || q.contains("top") || q.contains("menu")) {
-                        if (topItems.isEmpty()) {
-                            ans.append("No menu item sales have been recorded in Firestore yet.");
+                        if (sortedQty.isEmpty() || sortedQty.get(0).getValue() == 0) {
+                            ans.append("No menu item sales have been recorded yet.");
                         } else {
                             ans.append("Top-Selling Menu Items:\n");
-                            for (int i = 0; i < Math.min(5, topItems.size()); i++) {
-                                String n = topItems.get(i).getKey();
-                                int qty = topItems.get(i).getValue();
-                                double rev = itemRev.getOrDefault(n, 0.0);
+                            for (int i = 0; i < Math.min(5, sortedQty.size()); i++) {
+                                String n = sortedQty.get(i).getKey();
                                 ans.append(String.format(Locale.US, "%d. %s — %d sold (Rs. %.0f)\n",
-                                        i + 1, n, qty, rev));
+                                        i + 1, n, sortedQty.get(i).getValue(), itemRev.getOrDefault(n, 0.0)));
                             }
                         }
-                    } else if (q.contains("stock") || q.contains("restock") || q.contains("inventory")) {
+                    } else if (q.contains("stock") || q.contains("restock") || q.contains("inventory") || q.contains("shortage")) {
                         if (lowStockLines.isEmpty()) {
-                            ans.append("All inventory items are currently above their minimum stock levels.");
+                            ans.append("All inventory items are currently above minimum stock levels.");
                         } else {
                             ans.append("Items Needing Restock (").append(lowStockLines.size()).append("):\n");
-                            for (String line : lowStockLines) {
-                                ans.append(line).append("\n");
+                            for (String line : lowStockLines) ans.append(line).append("\n");
+                        }
+                    } else if (q.contains("reservation") || q.contains("booking")) {
+                        if (q.contains("today")) {
+                            ans.append("Active reservations scheduled for today (").append(todayDateStr).append("): ").append(resToday);
+                        } else if (q.contains("confirm")) {
+                            int conf = resDist.getOrDefault("Confirmed", 0) + resDist.getOrDefault("Reserved", 0);
+                            ans.append("Confirmed/Reserved bookings: ").append(conf);
+                        } else if (resDist.isEmpty()) {
+                            ans.append("No reservations recorded yet.");
+                        } else {
+                            ans.append("Reservation Status Distribution: ");
+                            for (Map.Entry<String, Integer> e : resDist.entrySet()) {
+                                ans.append(e.getKey()).append(": ").append(e.getValue()).append("  ");
                             }
                         }
-                    } else if (q.contains("month") || q.contains("perform")) {
-                        int rate = monthOrders > 0 ? Math.round((monthCompleted * 100f) / monthOrders) : 0;
+                    } else if (q.contains("month")) {
                         ans.append(String.format(Locale.US,
-                                "Last 30 Days Performance:\n• Revenue: Rs. %.0f\n• Total Orders: %d (%d%% completed)\n• Active Staff Records: %d\n• Low-Stock Alerts: %d",
-                                monthRevenue, monthOrders, rate, staffCount, lowStockLines.size()));
+                                "Last 30 Days Revenue (Asia/Karachi):\n• Paid Revenue: Rs. %.0f", monthRevenue));
+                    } else if (q.contains("today") || q.contains("sale") || q.contains("revenue")) {
+                        ans.append(String.format(Locale.US,
+                                "Today's Sales (%s, Asia/Karachi):\n• Paid Revenue: Rs. %.0f (excluding cancelled & unpaid)\n• Orders Placed Today: %d",
+                                todayDateStr, todayRevenue, todayOrders));
+                    } else if (q.contains("summary") || q.contains("problem") || q.contains("improve") || q.contains("perform")) {
+                        ans.append(String.format(Locale.US,
+                                "Business Summary (%s):\n• Today's Paid Revenue: Rs. %.0f (%d orders)\n• 30-Day Paid Revenue: Rs. %.0f\n• Observations: %d pending order(s), %d low-stock item(s).\n• Recommendation: %s",
+                                todayDateStr, todayRevenue, todayOrders, monthRevenue, pendingOrders, lowStockLines.size(),
+                                lowStockLines.isEmpty() ? "Promote top-selling items to grow average order value." : "Restock low-inventory items before peak hours."));
                     } else {
-                        String topName = topItems.isEmpty() ? "N/A" : topItems.get(0).getKey();
-                        ans.append(String.format(Locale.US,
-                                "Live Café Snapshot:\n• Today's Revenue: Rs. %.0f (%d orders)\n• 30-Day Revenue: Rs. %.0f\n• Top Seller: %s\n• Low-Stock Items: %d",
-                                todayRevenue, todayOrders, monthRevenue, topName, lowStockLines.size()));
+                        ans.append("I can answer questions about today's sales, monthly revenue, weekly comparisons, pending/completed orders, best/low-selling menu items, low-stock inventory, and reservations. Please try asking one of those!");
                     }
                     postSuccess(callback, ans.toString().trim());
                 })

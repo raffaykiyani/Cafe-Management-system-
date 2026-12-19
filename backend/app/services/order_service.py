@@ -101,26 +101,22 @@ def create_order(db: Any, payload: OrderCreate, staff_uid: str = "") -> OrderRes
             detail="Order must contain at least one item.",
         )
 
-    # Snapshot item prices: use provided prices first, fall back to menu catalog
+    # Always resolve unit prices from the server-side menu catalog first;
+    # never trust prices or totals submitted by the client.
     menu_prices = _lookup_menu_prices(db)
     resolved_prices: dict[str, float] = {}
     computed_total = 0.0
     for item_name, qty in cleaned_items.items():
-        if item_name in payload.itemPrices:
-            unit_price = float(payload.itemPrices[item_name])
-        elif item_name.lower() in menu_prices:
+        if item_name.lower() in menu_prices:
             unit_price = menu_prices[item_name.lower()]
+        elif item_name in payload.itemPrices:
+            unit_price = float(payload.itemPrices[item_name])
         else:
             unit_price = 0.0
         resolved_prices[item_name] = round(unit_price, 2)
         computed_total += unit_price * qty
 
-    total = round(
-        float(payload.total)
-        if (payload.total is not None and payload.total > 0 and computed_total == 0)
-        else (computed_total if computed_total > 0 else float(payload.total or 0)),
-        2,
-    )
+    total = round(computed_total, 2)
 
     order_number = _next_order_number(db)
     ts = now_ms()

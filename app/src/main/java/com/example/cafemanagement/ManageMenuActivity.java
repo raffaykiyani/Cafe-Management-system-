@@ -187,6 +187,8 @@ public class ManageMenuActivity extends AppCompatActivity {
 
         // Existing Edit buttons
 
+        boolean isAdmin = com.example.cafemanagement.api.SessionManager.getInstance(this).isAdmin();
+
         Button btnEditCappuccino =
                 findViewById(R.id.btnEditCappuccino);
 
@@ -196,77 +198,87 @@ public class ManageMenuActivity extends AppCompatActivity {
         Button btnEditSandwich =
                 findViewById(R.id.btnEditSandwich);
 
-        btnEditCappuccino.setOnClickListener(v ->
-                showEditDialog(
-                        "Edit Cappuccino",
-                        "menu-cappuccino",
-                        txtCappuccinoName,
-                        txtCappuccinoDescription,
-                        txtCappuccinoPrice
-                )
-        );
+        if (isAdmin) {
+            btnEditCappuccino.setOnClickListener(v ->
+                    showEditDialog(
+                            "Edit Cappuccino",
+                            "menu-cappuccino",
+                            txtCappuccinoName,
+                            txtCappuccinoDescription,
+                            txtCappuccinoPrice
+                    )
+            );
 
-        btnEditColdCoffee.setOnClickListener(v ->
-                showEditDialog(
-                        "Edit Cold Coffee",
-                        "menu-cold-coffee",
-                        txtColdCoffeeName,
-                        txtColdCoffeeDescription,
-                        txtColdCoffeePrice
-                )
-        );
+            btnEditColdCoffee.setOnClickListener(v ->
+                    showEditDialog(
+                            "Edit Cold Coffee",
+                            "menu-cold-coffee",
+                            txtColdCoffeeName,
+                            txtColdCoffeeDescription,
+                            txtColdCoffeePrice
+                    )
+            );
 
-        btnEditSandwich.setOnClickListener(v ->
-                showEditDialog(
-                        "Edit Club Sandwich",
-                        "menu-club-sandwich",
-                        txtSandwichName,
-                        txtSandwichDescription,
-                        txtSandwichPrice
-                )
-        );
+            btnEditSandwich.setOnClickListener(v ->
+                    showEditDialog(
+                            "Edit Club Sandwich",
+                            "menu-club-sandwich",
+                            txtSandwichName,
+                            txtSandwichDescription,
+                            txtSandwichPrice
+                    )
+            );
 
-        // Add Delete buttons to original product cards
+            attachStaticDeleteButton(
+                    cardCappuccino,
+                    btnEditCappuccino,
+                    "Cappuccino",
+                    () -> {
+                        cappuccinoDeleted = true;
+                        cardCappuccino.setVisibility(View.GONE);
+                        ApiClient.deleteMenuItem("menu-cappuccino", null);
+                        filterMenuItems();
+                    }
+            );
 
-        attachStaticDeleteButton(
-                cardCappuccino,
-                btnEditCappuccino,
-                "Cappuccino",
-                () -> {
-                    cappuccinoDeleted = true;
-                    cardCappuccino.setVisibility(View.GONE);
-                    ApiClient.deleteMenuItem("menu-cappuccino", null);
-                    filterMenuItems();
-                }
-        );
+            attachStaticDeleteButton(
+                    cardColdCoffee,
+                    btnEditColdCoffee,
+                    "Cold Coffee",
+                    () -> {
+                        coldCoffeeDeleted = true;
+                        cardColdCoffee.setVisibility(View.GONE);
+                        ApiClient.deleteMenuItem("menu-cold-coffee", null);
+                        filterMenuItems();
+                    }
+            );
 
-        attachStaticDeleteButton(
-                cardColdCoffee,
-                btnEditColdCoffee,
-                "Cold Coffee",
-                () -> {
-                    coldCoffeeDeleted = true;
-                    cardColdCoffee.setVisibility(View.GONE);
-                    ApiClient.deleteMenuItem("menu-cold-coffee", null);
-                    filterMenuItems();
-                }
-        );
+            attachStaticDeleteButton(
+                    cardSandwich,
+                    btnEditSandwich,
+                    "Club Sandwich",
+                    () -> {
+                        sandwichDeleted = true;
+                        cardSandwich.setVisibility(View.GONE);
+                        ApiClient.deleteMenuItem("menu-club-sandwich", null);
+                        filterMenuItems();
+                    }
+            );
+        } else {
+            btnEditCappuccino.setText("Report");
+            btnEditCappuccino.setOnClickListener(v -> reportUnavailableMenuItem("Cappuccino"));
+            btnEditColdCoffee.setText("Report");
+            btnEditColdCoffee.setOnClickListener(v -> reportUnavailableMenuItem("Cold Coffee"));
+            btnEditSandwich.setText("Report");
+            btnEditSandwich.setOnClickListener(v -> reportUnavailableMenuItem("Club Sandwich"));
+        }
 
-        attachStaticDeleteButton(
-                cardSandwich,
-                btnEditSandwich,
-                "Club Sandwich",
-                () -> {
-                    sandwichDeleted = true;
-                    cardSandwich.setVisibility(View.GONE);
-                    ApiClient.deleteMenuItem("menu-club-sandwich", null);
-                    filterMenuItems();
-                }
-        );
-
-        // Open separate Add New Product screen
-
-        findViewById(R.id.btnAddMenuItem).setOnClickListener(v -> {
+        // Open separate Add New Product screen (Administrator only)
+        View btnAddMenu = findViewById(R.id.btnAddMenuItem);
+        if (!isAdmin) {
+            btnAddMenu.setVisibility(View.GONE);
+        }
+        btnAddMenu.setOnClickListener(v -> {
 
             Intent intent = new Intent(
                     ManageMenuActivity.this,
@@ -716,21 +728,31 @@ public class ManageMenuActivity extends AppCompatActivity {
                 )
         );
 
-        editButton.setOnClickListener(v ->
-                showEditDialog(
-                        "Edit " + item.name.getText().toString(),
-                        item.id,
-                        item.name,
-                        item.description,
-                        item.price
-                )
-        );
+        boolean isAdmin = com.example.cafemanagement.api.SessionManager.getInstance(this).isAdmin();
+        if (isAdmin) {
+            editButton.setOnClickListener(v ->
+                    showEditDialog(
+                            "Edit " + item.name.getText().toString(),
+                            item.id,
+                            item.name,
+                            item.description,
+                            item.price
+                    )
+            );
+        } else {
+            editButton.setText("Report");
+            editButton.setOnClickListener(v ->
+                    reportUnavailableMenuItem(item.name.getText().toString())
+            );
+        }
 
         actions.addView(editButton);
 
-        // Delete button
-
+        // Delete button (Administrator only)
         Button deleteButton = createDeleteButton();
+        if (!isAdmin) {
+            deleteButton.setVisibility(View.GONE);
+        }
 
         LinearLayout.LayoutParams deleteParams =
                 new LinearLayout.LayoutParams(
@@ -875,9 +897,14 @@ public class ManageMenuActivity extends AppCompatActivity {
 
         edtPrice.setText(currentPrice);
 
+        android.widget.CheckBox chkAvailable = new android.widget.CheckBox(this);
+        chkAvailable.setText("Available (Active on Menu)");
+        chkAvailable.setChecked(true);
+
         layout.addView(edtName);
         layout.addView(edtDescription);
         layout.addView(edtPrice);
+        layout.addView(chkAvailable);
 
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle(title)
@@ -938,6 +965,7 @@ public class ManageMenuActivity extends AppCompatActivity {
 
                         if (itemId != null && !itemId.isEmpty()) {
                             ApiClient.updateMenuItem(itemId, name, description, priceValue, null);
+                            ApiClient.toggleMenuItemAvailability(itemId, chkAvailable.isChecked(), null);
                         }
 
                         dialog.dismiss();
@@ -1141,5 +1169,33 @@ public class ManageMenuActivity extends AppCompatActivity {
         button.setTextColor(
                 isSelected ? selectedText : unselectedText
         );
+    }
+
+    private void reportUnavailableMenuItem(String itemName) {
+        new AlertDialog.Builder(this)
+                .setTitle("Report Unavailable Item")
+                .setMessage("Notify the Administrator that '" + itemName + "' is currently unavailable?")
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Report", (d, w) -> ApiClient.createShortageReport(
+                        itemName,
+                        0,
+                        "menu",
+                        1,
+                        "Reported unavailable by Staff",
+                        new ApiClient.Callback<com.example.cafemanagement.admin.AdminModels.ShortageReport>() {
+                            @Override
+                            public void onSuccess(com.example.cafemanagement.admin.AdminModels.ShortageReport result) {
+                                Toast.makeText(ManageMenuActivity.this,
+                                        "Reported '" + itemName + "' to Administrator.",
+                                        Toast.LENGTH_SHORT).show();
+                            }
+
+                            @Override
+                            public void onError(String message) {
+                                Toast.makeText(ManageMenuActivity.this, message, Toast.LENGTH_SHORT).show();
+                            }
+                        }
+                ))
+                .show();
     }
 }

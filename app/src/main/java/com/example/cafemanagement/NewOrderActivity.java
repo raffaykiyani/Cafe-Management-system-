@@ -468,7 +468,7 @@ public class NewOrderActivity extends AppCompatActivity {
                                 )
                         );
                         Toast.makeText(NewOrderActivity.this,
-                                "Saved locally (backend offline)\n"
+                                "Saved locally (Firebase offline)\n"
                                         + "Table: " + selectedTable
                                         + "\nTotal: Rs. " + finalTotal,
                                 Toast.LENGTH_LONG).show();

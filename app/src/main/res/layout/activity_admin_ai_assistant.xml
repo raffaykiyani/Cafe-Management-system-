@@ -50,6 +50,16 @@
                     android:textColor="@color/secondary"
                     android:textSize="11sp" />
             </LinearLayout>
+
+            <Button
+                android:id="@+id/btnClearAiChat"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:backgroundTint="@color/accent"
+                android:text="Clear"
+                android:textAllCaps="false"
+                android:textColor="@color/white"
+                android:textSize="11sp" />
         </LinearLayout>
 
         <!-- Suggested questions -->

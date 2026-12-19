@@ -144,6 +144,9 @@ public class StaffProfileActivity extends AppCompatActivity {
         edtRole.setHint("Role (e.g. Shift Manager, Barista)");
         edtRole.setSingleLine(true);
         edtRole.setText(currentRole);
+        if (!SessionManager.getInstance(this).isAdmin()) {
+            edtRole.setEnabled(false);
+        }
 
         layout.addView(edtName);
         layout.addView(edtRole);
@@ -157,6 +160,11 @@ public class StaffProfileActivity extends AppCompatActivity {
                     String newRole = edtRole.getText().toString().trim();
                     if (newName.isEmpty() || newRole.isEmpty()) {
                         Toast.makeText(this, "Name and role cannot be empty", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    if (!SessionManager.getInstance(this).isAdmin()
+                            && "Administrator".equalsIgnoreCase(newRole)) {
+                        Toast.makeText(this, "Only an Administrator can assign the Administrator role.", Toast.LENGTH_SHORT).show();
                         return;
                     }
                     applyProfileToViews(newName, currentEmail, newRole);

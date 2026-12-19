@@ -100,3 +100,15 @@ def require_authenticated_staff(
             detail="Authentication required. Please sign in.",
         )
     return staff
+
+
+def require_administrator(
+    staff: StaffContext = Depends(require_authenticated_staff),
+) -> StaffContext:
+    """Strict dependency requiring an authenticated Administrator role."""
+    if staff.role.strip().lower() != "administrator":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Administrator privileges required.",
+        )
+    return staff

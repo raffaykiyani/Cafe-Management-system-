@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 
-from app.dependencies import StaffContext, get_current_staff
+from app.dependencies import StaffContext, get_current_staff, require_administrator
 from app.firebase_client import get_db
 from app.schemas.inventory import (
     InventoryItemCreate,
@@ -44,7 +44,7 @@ def get_inventory_summary(
 def create_inventory_item(
     payload: InventoryItemCreate,
     db: Any = Depends(get_db),
-    _: StaffContext = Depends(get_current_staff),
+    _: StaffContext = Depends(require_administrator),
 ) -> InventoryItemResponse:
     return inventory_service.create_inventory_item(db=db, payload=payload)
 
@@ -54,8 +54,16 @@ def update_inventory_item(
     item_id: str,
     payload: InventoryItemUpdate,
     db: Any = Depends(get_db),
-    _: StaffContext = Depends(get_current_staff),
+    staff: StaffContext = Depends(get_current_staff),
 ) -> InventoryItemResponse:
+    if (
+        payload.minimumStock is not None
+        and staff.role.strip().lower() != "administrator"
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only Administrators can change minimum stock levels.",
+        )
     return inventory_service.update_inventory_item(
         db=db, item_id=item_id, payload=payload
     )
@@ -65,6 +73,6 @@ def update_inventory_item(
 def delete_inventory_item(
     item_id: str,
     db: Any = Depends(get_db),
-    _: StaffContext = Depends(get_current_staff),
+    _: StaffContext = Depends(require_administrator),
 ) -> dict[str, Any]:
     return inventory_service.delete_inventory_item(db=db, item_id=item_id)

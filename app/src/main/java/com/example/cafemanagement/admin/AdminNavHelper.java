@@ -18,7 +18,6 @@ import com.example.cafemanagement.ManageOrdersActivity;
 import com.example.cafemanagement.ManageReservationsActivity;
 import com.example.cafemanagement.ManageTablesActivity;
 import com.example.cafemanagement.R;
-import com.example.cafemanagement.StaffReportsActivity;
 import com.example.cafemanagement.api.ApiClient;
 import com.example.cafemanagement.api.SessionManager;
 import com.google.android.material.navigation.NavigationView;
@@ -98,7 +97,7 @@ public final class AdminNavHelper {
             } else if (id == R.id.nav_admin_tables) {
                 activity.startActivity(new Intent(activity, ManageTablesActivity.class));
             } else if (id == R.id.nav_admin_reports) {
-                activity.startActivity(new Intent(activity, StaffReportsActivity.class));
+                launchAdminScreen(activity, AdminReportsActivity.class);
             } else if (id == R.id.nav_admin_ai) {
                 launchAdminScreen(activity, AdminAiAssistantActivity.class);
             } else if (id == R.id.nav_admin_profile) {

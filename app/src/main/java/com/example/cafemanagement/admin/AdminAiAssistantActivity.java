@@ -66,6 +66,16 @@ public class AdminAiAssistantActivity extends AppCompatActivity {
         adapter.notifyDataSetChanged();
 
         findViewById(R.id.btnSendAi).setOnClickListener(v -> sendQuestion(edtQuestion.getText().toString()));
+        findViewById(R.id.btnClearAiChat).setOnClickListener(v -> {
+            messages.clear();
+            messages.add(new AdminModels.AiChatMessage(
+                    "Conversation cleared. Ask me about today's sales, weekly comparisons, menu performance, inventory, or reservations.",
+                    false,
+                    true,
+                    System.currentTimeMillis()
+            ));
+            adapter.notifyDataSetChanged();
+        });
         findViewById(R.id.chipAskSales).setOnClickListener(v -> sendQuestion("What are today's sales?"));
         findViewById(R.id.chipAskBest).setOnClickListener(v -> sendQuestion("Which menu item sells the most?"));
         findViewById(R.id.chipAskRestock).setOnClickListener(v -> sendQuestion("Which inventory items need restocking?"));

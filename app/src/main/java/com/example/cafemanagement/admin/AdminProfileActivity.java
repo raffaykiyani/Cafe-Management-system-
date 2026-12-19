@@ -74,7 +74,31 @@ public class AdminProfileActivity extends AppCompatActivity {
 
         findViewById(R.id.btnAdminEditProfile).setOnClickListener(v -> showEditDialog());
         findViewById(R.id.btnAdminChangePassword).setOnClickListener(v -> showChangePasswordDialog());
+        findViewById(R.id.btnAdminPreferences).setOnClickListener(v -> showPreferencesDialog());
         findViewById(R.id.btnAdminLogout).setOnClickListener(v -> AdminNavHelper.confirmLogout(this));
+    }
+
+    private void showPreferencesDialog() {
+        android.content.SharedPreferences prefs = getSharedPreferences("admin_prefs", MODE_PRIVATE);
+        String[] periods = {"daily", "weekly", "monthly"};
+        String[] labels = {"Daily (Today)", "Weekly (Last 7 Days)", "Monthly (Last 30 Days)"};
+        String current = prefs.getString("default_period", "daily");
+        int checked = 0;
+        for (int i = 0; i < periods.length; i++) {
+            if (periods[i].equals(current)) {
+                checked = i;
+                break;
+            }
+        }
+        new AlertDialog.Builder(this)
+                .setTitle("Default Dashboard Period")
+                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
+                    prefs.edit().putString("default_period", periods[which]).apply();
+                    Toast.makeText(this, "Default period set to " + labels[which], Toast.LENGTH_SHORT).show();
+                    dialog.dismiss();
+                })
+                .setNegativeButton("Close", null)
+                .show();
     }
 
     private void applyProfile(String name, String email, String role, String uid) {

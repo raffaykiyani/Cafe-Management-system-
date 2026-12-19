@@ -114,6 +114,9 @@ public class ManageTablesActivity extends AppCompatActivity {
 
         findViewById(R.id.btnBackTables).setOnClickListener(v -> finish());
 
+        if (!com.example.cafemanagement.api.SessionManager.getInstance(this).isAdmin()) {
+            btnAddTable.setVisibility(View.GONE);
+        }
         btnAddTable.setOnClickListener(v -> {
             startActivity(
                     new android.content.Intent(
@@ -355,13 +358,19 @@ public class ManageTablesActivity extends AppCompatActivity {
     // ------------------------------------------------
 
     private void showTableOptions(TableData.CafeTable table) {
-
-        String[] options = {
+        boolean isAdmin = com.example.cafemanagement.api.SessionManager.getInstance(this).isAdmin();
+        String[] options = isAdmin
+                ? new String[]{
                 "Manage Reservation",
                 "View Reservations",
                 "Change Status",
                 "Edit Table",
                 "Delete Table"
+        }
+                : new String[]{
+                "Manage Reservation",
+                "View Reservations",
+                "Change Status"
         };
 
         new AlertDialog.Builder(this)

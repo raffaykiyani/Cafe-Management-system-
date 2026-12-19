@@ -126,6 +126,16 @@
                     android:textColor="@color/white" />
 
                 <Button
+                    android:id="@+id/btnAdminPreferences"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="10dp"
+                    android:backgroundTint="@color/secondary"
+                    android:text="Dashboard Preferences"
+                    android:textAllCaps="false"
+                    android:textColor="@color/onSecondary" />
+
+                <Button
                     android:id="@+id/btnAdminLogout"
                     android:layout_width="match_parent"
                     android:layout_height="48dp"

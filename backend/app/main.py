@@ -8,6 +8,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api import assistant_routes
 from app.config import get_settings
 from app.firebase_client import firebase_manager
 from app.routers import (
@@ -65,6 +66,7 @@ def create_app() -> FastAPI:
     application.include_router(reservations.router, prefix=api_prefix)
     application.include_router(reports.router, prefix=api_prefix)
     application.include_router(staff.router, prefix=api_prefix)
+    application.include_router(assistant_routes.router, prefix=api_prefix)
 
     @application.get("/health", tags=["Health"])
     def health_check() -> dict[str, str | bool]:

@@ -28,6 +28,20 @@ def _tomorrow() -> str:
     return (date.today() + timedelta(days=1)).strftime("%Y-%m-%d")
 
 
+def _register_headers(client: TestClient, email: str, role: str) -> dict[str, str]:
+    res = client.post(
+        "/api/v1/auth/register",
+        json={
+            "name": f"Test {role}",
+            "email": email,
+            "password": "Password123!",
+            "role": role,
+        },
+    )
+    assert res.status_code == 201
+    return {"Authorization": f"Bearer {res.json()['accessToken']}"}
+
+
 def test_health_check(client: TestClient):
     res = client.get("/health")
     assert res.status_code == 200
@@ -132,12 +146,14 @@ def test_orders_full_lifecycle_payment_and_bill(client: TestClient):
 
 
 def test_menu_crud_and_filtering(client: TestClient):
+    admin_headers = _register_headers(client, "admin_menu@cafehouse.local", "Administrator")
     init = client.post("/api/v1/menu/initialize")
     assert init.status_code == 200
     assert init.json()["total"] == 3
 
     created = client.post(
         "/api/v1/menu",
+        headers=admin_headers,
         json={
             "name": "Green Tea",
             "description": "Freshly brewed organic green tea.",
@@ -154,19 +170,23 @@ def test_menu_crud_and_filtering(client: TestClient):
     assert tea_only["total"] == 1
     assert tea_only["items"][0]["name"] == "Green Tea"
 
-    updated = client.put(f"/api/v1/menu/{item_id}", json={"price": 290})
+    updated = client.put(
+        f"/api/v1/menu/{item_id}", headers=admin_headers, json={"price": 290}
+    )
     assert updated.status_code == 200
     assert updated.json()["price"] == 290.0
 
-    deleted = client.delete(f"/api/v1/menu/{item_id}")
+    deleted = client.delete(f"/api/v1/menu/{item_id}", headers=admin_headers)
     assert deleted.status_code == 200
     assert deleted.json()["deleted"] is True
 
 
 def test_inventory_crud_and_low_stock_alerts(client: TestClient):
+    admin_headers = _register_headers(client, "admin_inv@cafehouse.local", "Administrator")
     # Critical item (quantity <= 50% of minStock)
     r1 = client.post(
         "/api/v1/inventory",
+        headers=admin_headers,
         json={
             "name": "Espresso Beans",
             "quantity": 1.0,
@@ -181,6 +201,7 @@ def test_inventory_crud_and_low_stock_alerts(client: TestClient):
     # Healthy item
     r2 = client.post(
         "/api/v1/inventory",
+        headers=admin_headers,
         json={
             "name": "Milk",
             "quantity": 10.0,
@@ -209,10 +230,14 @@ def test_inventory_crud_and_low_stock_alerts(client: TestClient):
     assert dash["lowStockCount"] == 2
 
     # Delete item
-    assert client.delete(f"/api/v1/inventory/{milk_id}").status_code == 200
+    assert (
+        client.delete(f"/api/v1/inventory/{milk_id}", headers=admin_headers).status_code
+        == 200
+    )
 
 
 def test_tables_and_reservations_rules(client: TestClient):
+    admin_headers = _register_headers(client, "admin_tbl@cafehouse.local", "Administrator")
     # Initialize default 12 tables
     tables_res = client.get("/api/v1/tables")
     assert tables_res.status_code == 200
@@ -223,6 +248,7 @@ def test_tables_and_reservations_rules(client: TestClient):
     # Create a new table with an initial reservation
     new_table = client.post(
         "/api/v1/tables",
+        headers=admin_headers,
         json={
             "name": "Table 13",
             "seats": 6,
@@ -242,7 +268,9 @@ def test_tables_and_reservations_rules(client: TestClient):
 
     # Duplicate table name fails
     dup = client.post(
-        "/api/v1/tables", json={"name": "table 13", "seats": 4, "location": "Indoor"}
+        "/api/v1/tables",
+        headers=admin_headers,
+        json={"name": "table 13", "seats": 4, "location": "Indoor"},
     )
     assert dup.status_code == 409
 
@@ -324,10 +352,10 @@ def test_staff_profile_and_logout(client: TestClient):
 
     updated = client.put(
         "/api/v1/staff/profile",
-        json={"name": "Bilal Ahmed", "role": "Shift Manager", "shift": "Evening"},
+        json={"name": "Bilal Ahmed", "phone": "0300-1234567", "shift": "Evening"},
     ).json()
     assert updated["name"] == "Bilal Ahmed"
-    assert updated["role"] == "Shift Manager"
+    assert updated["phone"] == "0300-1234567"
     assert updated["initial"] == "B"
 
     logout_res = client.post("/api/v1/staff/logout").json()
@@ -424,3 +452,134 @@ def test_jwt_register_login_refresh_and_logout(client: TestClient):
         json={"refreshToken": refresh_token},
     )
     assert revoked_refresh.status_code == 401
+
+
+def test_staff_permissions_and_server_order_pricing(client: TestClient):
+    staff_headers = _register_headers(client, "staff_perm@cafehouse.local", "staff")
+    admin_headers = _register_headers(client, "admin_perm@cafehouse.local", "Administrator")
+
+    # Initialize menu & create one inventory item + table as Admin
+    client.post("/api/v1/menu/initialize")
+    inv = client.post(
+        "/api/v1/inventory",
+        headers=admin_headers,
+        json={"name": "Sugar", "quantity": 5.0, "unit": "kg", "price": 150, "minimumStock": 2.0},
+    ).json()
+    tbl = client.post(
+        "/api/v1/tables",
+        headers=admin_headers,
+        json={"name": "Table 99", "seats": 4, "location": "Indoor"},
+    ).json()
+
+    # Staff cannot create/edit/delete menu items
+    assert client.post(
+        "/api/v1/menu",
+        headers=staff_headers,
+        json={"name": "Hack", "description": "x", "price": 1, "category": "coffee"},
+    ).status_code == 403
+    assert client.put(
+        "/api/v1/menu/menu-cappuccino", headers=staff_headers, json={"price": 1}
+    ).status_code == 403
+    assert client.delete("/api/v1/menu/menu-cappuccino", headers=staff_headers).status_code == 403
+
+    # Staff cannot add/edit/delete tables (but can update operational status)
+    assert client.post(
+        "/api/v1/tables",
+        headers=staff_headers,
+        json={"name": "Table X", "seats": 2, "location": "Indoor"},
+    ).status_code == 403
+    assert client.put(
+        f"/api/v1/tables/{tbl['id']}", headers=staff_headers, json={"seats": 10}
+    ).status_code == 403
+    assert client.delete(f"/api/v1/tables/{tbl['id']}", headers=staff_headers).status_code == 403
+    assert client.patch(
+        f"/api/v1/tables/{tbl['id']}/status",
+        headers=staff_headers,
+        json={"status": "Occupied"},
+    ).status_code == 200
+
+    # Staff cannot add/delete inventory or change minimumStock
+    assert client.post(
+        "/api/v1/inventory",
+        headers=staff_headers,
+        json={"name": "Salt", "quantity": 1, "unit": "kg", "price": 50, "minimumStock": 1},
+    ).status_code == 403
+    assert client.put(
+        f"/api/v1/inventory/{inv['id']}",
+        headers=staff_headers,
+        json={"minimumStock": 99.0},
+    ).status_code == 403
+    assert client.delete(f"/api/v1/inventory/{inv['id']}", headers=staff_headers).status_code == 403
+
+    # Staff cannot change own role
+    assert client.put(
+        "/api/v1/staff/profile",
+        headers=staff_headers,
+        json={"role": "Administrator"},
+    ).status_code == 403
+
+    # Order creation uses server-side menu prices (ignores tampered client prices/total)
+    order_res = client.post(
+        "/api/v1/orders",
+        headers=staff_headers,
+        json={
+            "tableName": "Table 99",
+            "items": {"Cappuccino": 2},
+            "itemPrices": {"Cappuccino": 1},
+            "total": 2,
+        },
+    )
+    assert order_res.status_code == 201
+    assert order_res.json()["total"] == 900.0
+    assert order_res.json()["itemPrices"]["Cappuccino"] == 450.0
+
+
+def test_admin_ai_assistant_from_scratch(client: TestClient):
+    staff_headers = _register_headers(client, "staff_ai@cafehouse.local", "staff")
+    admin_headers = _register_headers(client, "admin_ai@cafehouse.local", "Administrator")
+
+    # Staff is blocked from Administrator AI Assistant
+    assert client.post(
+        "/api/v1/assistant/ask",
+        headers=staff_headers,
+        json={"question": "What are today's sales?"},
+    ).status_code == 403
+
+    # Seed an order + payment
+    client.post("/api/v1/menu/initialize")
+    order = client.post(
+        "/api/v1/orders",
+        headers=staff_headers,
+        json={"tableName": "Table 01", "items": {"Cappuccino": 2}},
+    ).json()
+    client.post(
+        f"/api/v1/orders/{order['id']}/payment",
+        headers=staff_headers,
+        json={"paymentMethod": "Cash"},
+    )
+
+    # Supported questions return real Firestore-backed answers
+    sales_res = client.post(
+        "/api/v1/assistant/ask",
+        headers=admin_headers,
+        json={"question": "What are today's sales?"},
+    )
+    assert sales_res.status_code == 200
+    assert "900" in sales_res.json()["answer"]
+
+    menu_res = client.post(
+        "/api/v1/assistant/ask",
+        headers=admin_headers,
+        json={"question": "Which item sells the most?"},
+    )
+    assert menu_res.status_code == 200
+    assert "Cappuccino" in menu_res.json()["answer"]
+
+    # Unsupported question is handled honestly
+    unk_res = client.post(
+        "/api/v1/assistant/ask",
+        headers=admin_headers,
+        json={"question": "What is the weather in Tokyo?"},
+    )
+    assert unk_res.status_code == 200
+    assert unk_res.json()["intent"] == "unsupported"

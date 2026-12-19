@@ -6,7 +6,7 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, Query, status
 
-from app.dependencies import StaffContext, get_current_staff
+from app.dependencies import StaffContext, get_current_staff, require_administrator
 from app.firebase_client import get_db
 from app.schemas.table import (
     TableCreate,
@@ -48,7 +48,7 @@ def create_table(
     tz_offset_minutes: int = Query(default=0, ge=-720, le=840),
     allow_past_reservation: bool = Query(default=False),
     db: Any = Depends(get_db),
-    _: StaffContext = Depends(get_current_staff),
+    _: StaffContext = Depends(require_administrator),
 ) -> TableResponse:
     return table_service.create_table(
         db=db,
@@ -63,7 +63,7 @@ def update_table(
     table_id: str,
     payload: TableUpdate,
     db: Any = Depends(get_db),
-    _: StaffContext = Depends(get_current_staff),
+    _: StaffContext = Depends(require_administrator),
 ) -> TableResponse:
     return table_service.update_table(db=db, table_id=table_id, payload=payload)
 
@@ -82,6 +82,6 @@ def update_table_status(
 def delete_table(
     table_id: str,
     db: Any = Depends(get_db),
-    _: StaffContext = Depends(get_current_staff),
+    _: StaffContext = Depends(require_administrator),
 ) -> dict[str, Any]:
     return table_service.delete_table(db=db, table_id=table_id)

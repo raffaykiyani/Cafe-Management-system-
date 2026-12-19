@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from fastapi import HTTPException, status
+
 from app.dependencies import StaffContext
 from app.firebase_client import firebase_manager
 from app.schemas.staff import LogoutResponse, StaffProfileResponse, StaffProfileUpdate
@@ -63,7 +65,16 @@ def update_profile(
     if payload.name is not None:
         updates["name"] = payload.name.strip()
     if payload.role is not None:
-        updates["role"] = payload.role.strip()
+        requested_role = payload.role.strip()
+        if (
+            requested_role.lower() != current.role.strip().lower()
+            and staff.role.strip().lower() != "administrator"
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Staff members cannot change their own role.",
+            )
+        updates["role"] = requested_role
     if payload.phone is not None:
         updates["phone"] = payload.phone.strip()
     if payload.shift is not None:

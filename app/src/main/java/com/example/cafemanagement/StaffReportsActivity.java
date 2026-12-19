@@ -620,7 +620,7 @@ public class StaffReportsActivity extends AppCompatActivity {
 
         txtAIReportSummary.setText(
                 "Tap Generate AI Insights to analyze sales, peak hours, " +
-                        "best sellers, and low-stock alerts from your live backend."
+                        "best sellers, and low-stock alerts from Cloud Firestore."
         );
 
         btnGenerateAIReport.setOnClickListener(v -> {
@@ -651,11 +651,11 @@ public class StaffReportsActivity extends AppCompatActivity {
                 public void onError(String message) {
                     if (isFinishing() || isDestroyed()) return;
                     txtAIReportSummary.setText(
-                            "Could not reach report analysis backend: " + message
+                            "Could not load report analysis from Firestore: " + message
                     );
                     Toast.makeText(
                             StaffReportsActivity.this,
-                            "Backend unreachable: " + message,
+                            "Firestore error: " + message,
                             Toast.LENGTH_SHORT
                     ).show();
                 }

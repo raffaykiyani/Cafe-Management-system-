@@ -59,9 +59,6 @@ public class LoginActivity extends AppCompatActivity {
 
     private final String[] staffRoles = {
             "Café Staff",
-            "Barista",
-            "Cashier",
-            "Shift Manager",
             "Administrator"
     };
 
@@ -72,13 +69,12 @@ public class LoginActivity extends AppCompatActivity {
         ApiClient.init(this);
         sessionManager = SessionManager.getInstance(this);
 
-        // Fast-path: if an active Firebase session exists and was remembered, enter dashboard directly
-        if (sessionManager.hasSession() && !sessionManager.isAccessTokenExpired()) {
-            navigateToDashboard();
-            return;
-        }
-        if (FirebaseAuth.getInstance().getCurrentUser() != null && !sessionManager.hasSession()) {
+        boolean shouldVerifyExisting = sessionManager.hasSession()
+                && !sessionManager.isAccessTokenExpired();
+
+        if (!shouldVerifyExisting && FirebaseAuth.getInstance().getCurrentUser() != null) {
             FirebaseAuth.getInstance().signOut();
+            sessionManager.clearSession();
         }
 
         setContentView(R.layout.activity_login);
@@ -90,9 +86,9 @@ public class LoginActivity extends AppCompatActivity {
         setupRoleSpinner();
         setupListeners();
 
-        // If access token expired but refresh token exists, try silent refresh
-        if (sessionManager.hasRefreshToken()) {
-            attemptSilentRefresh();
+        // Verify active Firebase session against Firestore (checks role, active, approved, deleted)
+        if (shouldVerifyExisting) {
+            verifyAndEnterDashboard();
         }
     }
 
@@ -194,27 +190,28 @@ public class LoginActivity extends AppCompatActivity {
         }
     }
 
-    private void attemptSilentRefresh() {
+    private void verifyAndEnterDashboard() {
         setLoading(true);
-        ApiClient.refreshSession(
-                sessionManager.getRefreshToken(),
-                new ApiClient.Callback<JSONObject>() {
-                    @Override
-                    public void onSuccess(JSONObject result) {
-                        if (isFinishing() || isDestroyed()) return;
-                        sessionManager.updateTokensFromRefresh(result);
-                        navigateToDashboard();
-                    }
+        ApiClient.verifySession(new ApiClient.Callback<JSONObject>() {
+            @Override
+            public void onSuccess(JSONObject result) {
+                if (isFinishing() || isDestroyed()) return;
+                sessionManager.saveSessionFromResponse(result, sessionManager.isRememberMe());
+                setLoading(false);
+                navigateToDashboard();
+            }
 
-                    @Override
-                    public void onError(String message) {
-                        if (isFinishing() || isDestroyed()) return;
-                        setLoading(false);
-                        sessionManager.clearSession();
-                        showError("Your previous session expired. Please sign in again.");
-                    }
+            @Override
+            public void onError(String message) {
+                if (isFinishing() || isDestroyed()) return;
+                setLoading(false);
+                sessionManager.clearSession();
+                FirebaseAuth.getInstance().signOut();
+                if (message != null && !message.trim().isEmpty()) {
+                    showError(message);
                 }
-        );
+            }
+        });
     }
 
     private void submitAuth() {

@@ -6,7 +6,7 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, Query, status
 
-from app.dependencies import StaffContext, get_current_staff
+from app.dependencies import StaffContext, get_current_staff, require_administrator
 from app.firebase_client import get_db
 from app.schemas.menu import (
     MenuItemCreate,
@@ -54,7 +54,7 @@ def get_menu_item(
 def create_menu_item(
     payload: MenuItemCreate,
     db: Any = Depends(get_db),
-    _: StaffContext = Depends(get_current_staff),
+    _: StaffContext = Depends(require_administrator),
 ) -> MenuItemResponse:
     return menu_service.create_menu_item(db=db, payload=payload)
 
@@ -64,7 +64,7 @@ def update_menu_item(
     item_id: str,
     payload: MenuItemUpdate,
     db: Any = Depends(get_db),
-    _: StaffContext = Depends(get_current_staff),
+    _: StaffContext = Depends(require_administrator),
 ) -> MenuItemResponse:
     return menu_service.update_menu_item(db=db, item_id=item_id, payload=payload)
 
@@ -73,6 +73,6 @@ def update_menu_item(
 def delete_menu_item(
     item_id: str,
     db: Any = Depends(get_db),
-    _: StaffContext = Depends(get_current_staff),
+    _: StaffContext = Depends(require_administrator),
 ) -> dict[str, Any]:
     return menu_service.delete_menu_item(db=db, item_id=item_id)

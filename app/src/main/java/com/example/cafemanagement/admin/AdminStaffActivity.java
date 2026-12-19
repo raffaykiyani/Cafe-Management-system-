@@ -225,15 +225,33 @@ public class AdminStaffActivity extends AppCompatActivity implements AdminStaffA
     @Override
     public void onViewDetails(AdminModels.StaffMember s) {
         String state = !s.approved ? "Pending Approval" : (s.active ? "Active" : "Inactive");
-        new AlertDialog.Builder(this)
-                .setTitle(s.name.isEmpty() ? "Staff Details" : s.name)
-                .setMessage("Email: " + s.email
-                        + "\nRole: " + s.role
-                        + "\nShift: " + (s.shift.isEmpty() ? "Morning" : s.shift)
-                        + "\nPhone: " + (s.phone.isEmpty() ? "N/A" : s.phone)
-                        + "\nStatus: " + state)
-                .setPositiveButton("Close", null)
-                .show();
+        String baseMsg = "Email: " + s.email
+                + "\nRole: " + s.role
+                + "\nShift: " + (s.shift.isEmpty() ? "Morning" : s.shift)
+                + "\nPhone: " + (s.phone.isEmpty() ? "N/A" : s.phone)
+                + "\nStatus: " + state;
+
+        ApiClient.fetchStaffOrderCount(s.uid, new ApiClient.Callback<Integer>() {
+            @Override
+            public void onSuccess(Integer count) {
+                if (isFinishing() || isDestroyed()) return;
+                new AlertDialog.Builder(AdminStaffActivity.this)
+                        .setTitle(s.name.isEmpty() ? "Staff Details" : s.name)
+                        .setMessage(baseMsg + "\nOrders Recorded: " + count)
+                        .setPositiveButton("Close", null)
+                        .show();
+            }
+
+            @Override
+            public void onError(String message) {
+                if (isFinishing() || isDestroyed()) return;
+                new AlertDialog.Builder(AdminStaffActivity.this)
+                        .setTitle(s.name.isEmpty() ? "Staff Details" : s.name)
+                        .setMessage(baseMsg)
+                        .setPositiveButton("Close", null)
+                        .show();
+            }
+        });
     }
 
     @Override

@@ -202,20 +202,16 @@ public final class SessionManager {
 
     public boolean isAccessTokenExpired() {
         if (!hasSession()) return true;
-        if ("firebase_session".equals(accessToken)) {
-            return FirebaseAuth.getInstance().getCurrentUser() == null;
+        if (!"firebase_session".equals(accessToken)) {
+            return true;
         }
-        long exp = expiresAtMs > 0 ? expiresAtMs : decodeJwtExpiryMs(accessToken);
-        if (exp <= 0L) return false;
-        return System.currentTimeMillis() + EXPIRY_BUFFER_MS >= exp;
+        return FirebaseAuth.getInstance().getCurrentUser() == null;
     }
 
     public boolean hasValidOrRefreshableSession() {
         if (!hasSession()) return false;
-        if ("firebase_session".equals(accessToken)) {
-            return FirebaseAuth.getInstance().getCurrentUser() != null;
-        }
-        return !isAccessTokenExpired() || hasRefreshToken();
+        return "firebase_session".equals(accessToken)
+                && FirebaseAuth.getInstance().getCurrentUser() != null;
     }
 
     /**
