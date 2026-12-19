@@ -1,77 +1,58 @@
 package com.example.cafemanagement.api;
 
 import android.content.Context;
-import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 
 import com.example.cafemanagement.InventoryData;
 import com.example.cafemanagement.OrderData;
 import com.example.cafemanagement.TableData;
+import com.example.cafemanagement.admin.AdminModels;
+import com.google.android.gms.tasks.Task;
 import com.google.android.gms.tasks.Tasks;
+import com.google.firebase.FirebaseApp;
+import com.google.firebase.auth.AuthCredential;
+import com.google.firebase.auth.EmailAuthProvider;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
-import com.google.firebase.auth.GetTokenResult;
+import com.google.firebase.auth.UserProfileChangeRequest;
+import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.QuerySnapshot;
 
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.io.BufferedReader;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.OutputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.TimeZone;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
 
 /**
- * Lightweight HTTP + JSON client connecting all CafeManagement Android screens
- * to the Python (FastAPI) + Firebase backend.
+ * Direct Firebase (Authentication + Cloud Firestore) client for all CafeManagement
+ * Android screens. No external Python/HTTP backend is required.
  */
 public final class ApiClient {
 
-    /**
-     * Emulator uses 10.0.2.2; physical device tries USB adb-reverse (127.0.0.1)
-     * and automatically falls back to the PC's hotspot/LAN IP (192.168.137.1).
-     */
-    private static final String EMULATOR_BASE_URL = "http://10.0.2.2:8000/api/v1";
-    private static final String USB_LOCALHOST_BASE_URL = "http://127.0.0.1:8000/api/v1";
-    private static final String DEVICE_LAN_BASE_URL = "http://192.168.137.1:8000/api/v1";
+    private static final String COL_STAFF = "staff";
+    private static final String COL_ORDERS = "orders";
+    private static final String COL_COUNTERS = "counters";
+    private static final String COL_MENU = "menu_items";
+    private static final String COL_INVENTORY = "inventory_items";
+    private static final String COL_TABLES = "tables";
+    private static final String COL_RESERVATIONS = "reservations";
+    private static final String COL_SHORTAGE_REPORTS = "shortage_reports";
+    private static final String COL_DELETED_STAFF = "deleted_staff";
 
-    public static volatile String BASE_URL = isEmulator()
-            ? EMULATOR_BASE_URL
-            : USB_LOCALHOST_BASE_URL;
-
-    private static boolean isEmulator() {
-        String fingerprint = Build.FINGERPRINT != null ? Build.FINGERPRINT : "";
-        String model = Build.MODEL != null ? Build.MODEL : "";
-        String product = Build.PRODUCT != null ? Build.PRODUCT : "";
-        String manufacturer = Build.MANUFACTURER != null ? Build.MANUFACTURER : "";
-        return fingerprint.startsWith("generic")
-                || fingerprint.startsWith("unknown")
-                || model.contains("google_sdk")
-                || model.contains("Emulator")
-                || model.contains("Android SDK built for x86")
-                || manufacturer.contains("Genymotion")
-                || product.contains("sdk")
-                || product.contains("emulator");
-    }
-
-    private static final int CONNECT_TIMEOUT_MS = 10000;
-    private static final int READ_TIMEOUT_MS = 30000;
-
-    private static final ExecutorService EXECUTOR = Executors.newFixedThreadPool(4);
     private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
 
     public interface Callback<T> {
@@ -92,233 +73,71 @@ public final class ApiClient {
         return TimeZone.getDefault().getOffset(System.currentTimeMillis()) / 60000;
     }
 
-    // -------------------------------------------------------------------------
-    // Core HTTP helper with JWT Bearer injection + automatic 401 refresh retry
-    // -------------------------------------------------------------------------
-
-    private static String resolveBearerToken() {
-        SessionManager session = SessionManager.getIfInitialized();
-        if (session != null && session.hasSession()) {
-            if (session.isAccessTokenExpired() && session.hasRefreshToken()) {
-                refreshTokenBlocking(session);
-            }
-            String jwt = session.getAccessToken();
-            if (jwt != null && !jwt.isEmpty()) {
-                return jwt;
-            }
-        }
-        return fetchFirebaseIdToken();
+    private static FirebaseAuth auth() {
+        return FirebaseAuth.getInstance();
     }
 
-    private static synchronized boolean refreshTokenBlocking(SessionManager session) {
-        if (session == null || !session.hasRefreshToken()) return false;
-        HttpURLConnection conn = null;
-        try {
-            URL url = new URL(BASE_URL + "/auth/refresh");
-            conn = (HttpURLConnection) url.openConnection();
-            conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
-            conn.setReadTimeout(READ_TIMEOUT_MS);
-            conn.setRequestMethod("POST");
-            conn.setDoOutput(true);
-            conn.setRequestProperty("Accept", "application/json");
-            conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
-
-            JSONObject body = new JSONObject();
-            body.put("refreshToken", session.getRefreshToken());
-            byte[] payloadBytes = body.toString().getBytes(StandardCharsets.UTF_8);
-            try (OutputStream os = conn.getOutputStream()) {
-                os.write(payloadBytes);
-                os.flush();
-            }
-
-            int code = conn.getResponseCode();
-            if (code >= 200 && code < 300) {
-                String raw = readAll(conn.getInputStream());
-                JSONObject json = new JSONObject(raw);
-                session.updateTokensFromRefresh(json);
-                return true;
-            }
-        } catch (Exception ignored) {
-        } finally {
-            if (conn != null) conn.disconnect();
-        }
-        return false;
+    private static FirebaseFirestore db() {
+        return FirebaseFirestore.getInstance();
     }
 
-    private static String fetchFirebaseIdToken() {
-        try {
-            FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
-            if (user == null) {
-                return null;
-            }
-            GetTokenResult tokenResult = Tasks.await(
-                    user.getIdToken(false), 3, TimeUnit.SECONDS
-            );
-            return tokenResult != null ? tokenResult.getToken() : null;
-        } catch (Exception ignored) {
-            return null;
-        }
+    private static <T> void postSuccess(Callback<T> callback, T result) {
+        if (callback == null) return;
+        MAIN_HANDLER.post(() -> callback.onSuccess(result));
     }
 
-    private static void requestJson(
-            String method,
-            String path,
-            JSONObject body,
-            Callback<JSONObject> callback
-    ) {
-        requestJsonInternal(method, path, body, true, callback);
+    private static <T> void postError(Callback<T> callback, String message) {
+        if (callback == null) return;
+        String msg = (message == null || message.trim().isEmpty())
+                ? "Firebase request failed."
+                : message;
+        MAIN_HANDLER.post(() -> callback.onError(msg));
     }
 
-    private static void requestJsonInternal(
-            String method,
-            String path,
-            JSONObject body,
-            boolean attachAuth,
-            Callback<JSONObject> callback
-    ) {
-        EXECUTOR.execute(() -> {
-            HttpResult res = executeHttp(method, path, body, attachAuth);
-
-            // On a physical device, if USB adb-reverse (127.0.0.1) is unavailable,
-            // seamlessly fall back to the PC's LAN/hotspot IP (and vice versa).
-            if (!res.success && res.code == -1 && !isEmulator()) {
-                String alternate = USB_LOCALHOST_BASE_URL.equals(BASE_URL)
-                        ? DEVICE_LAN_BASE_URL
-                        : USB_LOCALHOST_BASE_URL;
-                BASE_URL = alternate;
-                res = executeHttp(method, path, body, attachAuth);
-            }
-
-            // Transparent JWT refresh + single retry on 401 Unauthorized
-            if (attachAuth && res.code == 401) {
-                SessionManager session = SessionManager.getIfInitialized();
-                if (session != null && session.hasRefreshToken()
-                        && refreshTokenBlocking(session)) {
-                    res = executeHttp(method, path, body, true);
-                }
-            }
-
-            final HttpResult finalRes = res;
-            if (finalRes.success) {
-                MAIN_HANDLER.post(() -> {
-                    if (callback != null) callback.onSuccess(finalRes.json);
-                });
-            } else {
-                MAIN_HANDLER.post(() -> {
-                    if (callback != null) callback.onError(finalRes.errorMessage);
-                });
-            }
-        });
-    }
-
-    private static final class HttpResult {
-        final boolean success;
-        final int code;
-        final JSONObject json;
-        final String errorMessage;
-
-        HttpResult(boolean success, int code, JSONObject json, String errorMessage) {
-            this.success = success;
-            this.code = code;
-            this.json = json;
-            this.errorMessage = errorMessage;
-        }
-    }
-
-    private static HttpResult executeHttp(
-            String method,
-            String path,
-            JSONObject body,
-            boolean attachAuth
-    ) {
-        HttpURLConnection conn = null;
-        try {
-            URL url = new URL(BASE_URL + path);
-            conn = (HttpURLConnection) url.openConnection();
-            conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
-            conn.setReadTimeout(READ_TIMEOUT_MS);
-            conn.setRequestProperty("Accept", "application/json");
-
-            if (attachAuth) {
-                String token = resolveBearerToken();
-                if (token != null && !token.isEmpty()) {
-                    conn.setRequestProperty("Authorization", "Bearer " + token);
-                }
-            }
-
-            if ("PATCH".equalsIgnoreCase(method)) {
-                conn.setRequestMethod("PATCH");
-            } else {
-                conn.setRequestMethod(method);
-            }
-
-            if (body != null) {
-                conn.setDoOutput(true);
-                conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
-                byte[] payloadBytes = body.toString().getBytes(StandardCharsets.UTF_8);
-                try (OutputStream os = conn.getOutputStream()) {
-                    os.write(payloadBytes);
-                    os.flush();
-                }
-            }
-
-            int code = conn.getResponseCode();
-            InputStream stream = (code >= 200 && code < 300)
-                    ? conn.getInputStream()
-                    : conn.getErrorStream();
-
-            String raw = readAll(stream);
-            if (code >= 200 && code < 300) {
-                JSONObject json = raw.isEmpty() ? new JSONObject() : new JSONObject(raw);
-                return new HttpResult(true, code, json, null);
-            } else {
-                String errMsg = extractErrorMessage(raw, "Request failed (HTTP " + code + ")");
-                return new HttpResult(false, code, null, errMsg);
-            }
-        } catch (Exception e) {
-            String msg = e.getMessage() != null ? e.getMessage() : "Unable to reach backend";
-            return new HttpResult(false, -1, null, msg);
-        } finally {
-            if (conn != null) {
-                conn.disconnect();
-            }
-        }
-    }
-
-    private static String readAll(InputStream stream) throws Exception {
-        if (stream == null) return "";
-        StringBuilder sb = new StringBuilder();
-        try (BufferedReader reader = new BufferedReader(
-                new InputStreamReader(stream, StandardCharsets.UTF_8))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                sb.append(line);
-            }
-        }
-        return sb.toString();
-    }
-
-    private static String extractErrorMessage(String raw, String fallback) {
-        if (raw == null || raw.trim().isEmpty()) return fallback;
-        try {
-            JSONObject obj = new JSONObject(raw);
-            if (obj.has("detail")) {
-                return obj.optString("detail", fallback);
-            }
-            if (obj.has("message")) {
-                return obj.optString("message", fallback);
-            }
-        } catch (Exception ignored) {
+    private static String errorMessage(Exception e, String fallback) {
+        if (e != null && e.getLocalizedMessage() != null && !e.getLocalizedMessage().trim().isEmpty()) {
+            return e.getLocalizedMessage();
         }
         return fallback;
     }
 
-    private static String encode(String value) {
-        try {
-            return URLEncoder.encode(value == null ? "" : value, "UTF-8");
-        } catch (Exception e) {
-            return "";
+    private static long toLong(Object val, long fallback) {
+        if (val instanceof Number) return ((Number) val).longValue();
+        if (val instanceof String) {
+            try {
+                return Long.parseLong((String) val);
+            } catch (Exception ignored) {}
         }
+        return fallback;
+    }
+
+    private static int toInt(Object val, int fallback) {
+        if (val instanceof Number) return ((Number) val).intValue();
+        if (val instanceof String) {
+            try {
+                return Integer.parseInt((String) val);
+            } catch (Exception ignored) {}
+        }
+        return fallback;
+    }
+
+    private static double toDouble(Object val, double fallback) {
+        if (val instanceof Number) return ((Number) val).doubleValue();
+        if (val instanceof String) {
+            try {
+                return Double.parseDouble((String) val);
+            } catch (Exception ignored) {}
+        }
+        return fallback;
+    }
+
+    private static String toStr(Object val, String fallback) {
+        return val != null ? String.valueOf(val) : fallback;
+    }
+
+    private static boolean toBool(Object val, boolean fallback) {
+        if (val instanceof Boolean) return (Boolean) val;
+        return fallback;
     }
 
     // -------------------------------------------------------------------------
@@ -359,6 +178,77 @@ public final class ApiClient {
         return order;
     }
 
+    private static OrderData.CafeOrder orderFromDoc(DocumentSnapshot doc) {
+        Map<String, Object> data = doc.getData();
+        if (data == null) data = Collections.emptyMap();
+
+        String tableName = toStr(data.get("tableName"), "");
+        Map<String, Integer> items = new LinkedHashMap<>();
+        Object rawItems = data.get("items");
+        if (rawItems instanceof Map) {
+            Map<?, ?> m = (Map<?, ?>) rawItems;
+            for (Map.Entry<?, ?> e : m.entrySet()) {
+                if (e.getKey() != null) {
+                    items.put(String.valueOf(e.getKey()), toInt(e.getValue(), 0));
+                }
+            }
+        }
+
+        Map<String, Integer> itemPrices = new LinkedHashMap<>();
+        Object rawPrices = data.get("itemPrices");
+        if (rawPrices instanceof Map) {
+            Map<?, ?> m = (Map<?, ?>) rawPrices;
+            for (Map.Entry<?, ?> e : m.entrySet()) {
+                if (e.getKey() != null) {
+                    itemPrices.put(
+                            String.valueOf(e.getKey()),
+                            (int) Math.round(toDouble(e.getValue(), 0))
+                    );
+                }
+            }
+        }
+
+        double total = toDouble(data.get("total"), 0);
+        OrderData.CafeOrder order = new OrderData.CafeOrder(tableName, items, total, itemPrices);
+        order.id = doc.getId();
+        order.orderNumber = toInt(data.get("orderNumber"), 1001);
+        order.status = toStr(data.get("status"), OrderData.PENDING);
+        order.createdAt = toLong(data.get("createdAt"), System.currentTimeMillis());
+        order.paymentStatus = toStr(data.get("paymentStatus"), OrderData.UNPAID);
+        order.paymentMethod = toStr(data.get("paymentMethod"), "");
+        order.paidAt = toLong(data.get("paidAt"), 0);
+        return order;
+    }
+
+    private static JSONObject orderToJson(OrderData.CafeOrder order) throws JSONException {
+        JSONObject obj = new JSONObject();
+        obj.put("id", order.id != null ? order.id : "");
+        obj.put("orderNumber", order.orderNumber);
+        obj.put("tableName", order.tableName != null ? order.tableName : "");
+        JSONObject itemsJson = new JSONObject();
+        if (order.items != null) {
+            for (Map.Entry<String, Integer> e : order.items.entrySet()) {
+                itemsJson.put(e.getKey(), e.getValue());
+            }
+        }
+        obj.put("items", itemsJson);
+
+        JSONObject pricesJson = new JSONObject();
+        if (order.itemPrices != null) {
+            for (Map.Entry<String, Integer> e : order.itemPrices.entrySet()) {
+                pricesJson.put(e.getKey(), e.getValue());
+            }
+        }
+        obj.put("itemPrices", pricesJson);
+        obj.put("total", order.total);
+        obj.put("status", order.status != null ? order.status : OrderData.PENDING);
+        obj.put("createdAt", order.createdAt);
+        obj.put("paymentStatus", order.paymentStatus != null ? order.paymentStatus : OrderData.UNPAID);
+        obj.put("paymentMethod", order.paymentMethod != null ? order.paymentMethod : "");
+        obj.put("paidAt", order.paidAt);
+        return obj;
+    }
+
     public static TableData.CafeTable parseTable(JSONObject obj) {
         TableData.CafeTable table = new TableData.CafeTable(
                 obj.optString("name", ""),
@@ -367,6 +257,19 @@ public final class ApiClient {
                 obj.optString("location", "Indoor")
         );
         table.id = obj.optString("id", null);
+        return table;
+    }
+
+    private static TableData.CafeTable tableFromDoc(DocumentSnapshot doc) {
+        Map<String, Object> data = doc.getData();
+        if (data == null) data = Collections.emptyMap();
+        TableData.CafeTable table = new TableData.CafeTable(
+                toStr(data.get("name"), ""),
+                toInt(data.get("seats"), 4),
+                toStr(data.get("status"), "Available"),
+                toStr(data.get("location"), "Indoor")
+        );
+        table.id = doc.getId();
         return table;
     }
 
@@ -385,6 +288,23 @@ public final class ApiClient {
         return res;
     }
 
+    private static TableData.Reservation reservationFromDoc(DocumentSnapshot doc) {
+        Map<String, Object> data = doc.getData();
+        if (data == null) data = Collections.emptyMap();
+        TableData.Reservation res = new TableData.Reservation(
+                toStr(data.get("tableName"), ""),
+                toStr(data.get("customerName"), ""),
+                toInt(data.get("guests"), 1),
+                toStr(data.get("date"), ""),
+                toStr(data.get("startTime"), ""),
+                toStr(data.get("endTime"), "")
+        );
+        res.id = doc.getId();
+        res.tableId = toStr(data.get("tableId"), "");
+        res.status = toStr(data.get("status"), "Reserved");
+        return res;
+    }
+
     public static InventoryData.InventoryItem parseInventoryItem(JSONObject obj) {
         InventoryData.InventoryItem item = new InventoryData.InventoryItem(
                 obj.optString("name", ""),
@@ -399,12 +319,158 @@ public final class ApiClient {
         return item;
     }
 
+    private static InventoryData.InventoryItem inventoryFromDoc(DocumentSnapshot doc) {
+        Map<String, Object> data = doc.getData();
+        if (data == null) data = Collections.emptyMap();
+        InventoryData.InventoryItem item = new InventoryData.InventoryItem(
+                toStr(data.get("name"), ""),
+                toDouble(data.get("quantity"), 0),
+                toStr(data.get("unit"), "pieces"),
+                toDouble(data.get("price"), 0),
+                toDouble(data.get("minimumStock"), 0)
+        );
+        item.id = doc.getId();
+        item.description = toStr(data.get("description"), "");
+        item.imageUrl = toStr(data.get("imageUrl"), "");
+        return item;
+    }
+
     // -------------------------------------------------------------------------
     // Staff Dashboard
     // -------------------------------------------------------------------------
 
     public static void fetchDashboard(Callback<JSONObject> callback) {
-        requestJson("GET", "/dashboard?tz_offset_minutes=" + getTzOffsetMinutes(), null, callback);
+        Task<QuerySnapshot> tablesTask = db().collection(COL_TABLES).get();
+        Task<QuerySnapshot> invTask = db().collection(COL_INVENTORY).get();
+        Task<QuerySnapshot> resTask = db().collection(COL_RESERVATIONS).get();
+        Task<QuerySnapshot> ordersTask = db().collection(COL_ORDERS).get();
+
+        Tasks.whenAllComplete(tablesTask, invTask, resTask, ordersTask)
+                .addOnSuccessListener(tasks -> {
+                    try {
+                        List<TableData.CafeTable> tables = new ArrayList<>();
+                        if (tablesTask.isSuccessful() && tablesTask.getResult() != null) {
+                            for (DocumentSnapshot d : tablesTask.getResult().getDocuments()) {
+                                tables.add(tableFromDoc(d));
+                            }
+                        }
+                        if (tables.isEmpty()) {
+                            tables = seedDefaultTablesSync();
+                        }
+
+                        int totalTables = tables.size();
+                        int occupiedTables = 0;
+                        int availableTables = 0;
+                        int reservedTables = 0;
+                        for (TableData.CafeTable t : tables) {
+                            String st = t.status != null ? t.status.trim().toLowerCase(Locale.ROOT) : "";
+                            if ("occupied".equals(st)) occupiedTables++;
+                            else if ("reserved".equals(st)) reservedTables++;
+                            else availableTables++;
+                        }
+
+                        int lowStockCount = 0;
+                        int criticalStockCount = 0;
+                        if (invTask.isSuccessful() && invTask.getResult() != null) {
+                            for (DocumentSnapshot d : invTask.getResult().getDocuments()) {
+                                InventoryData.InventoryItem item = inventoryFromDoc(d);
+                                if (item.quantity <= item.minimumStock) {
+                                    lowStockCount++;
+                                    if (item.minimumStock > 0 && item.quantity <= item.minimumStock * 0.5) {
+                                        criticalStockCount++;
+                                    }
+                                }
+                            }
+                        }
+
+                        int activeReservations = 0;
+                        if (resTask.isSuccessful() && resTask.getResult() != null) {
+                            for (DocumentSnapshot d : resTask.getResult().getDocuments()) {
+                                TableData.Reservation r = reservationFromDoc(d);
+                                if (!"cancelled".equalsIgnoreCase(r.status)) {
+                                    activeReservations++;
+                                }
+                            }
+                        }
+
+                        List<OrderData.CafeOrder> allOrders = new ArrayList<>();
+                        if (ordersTask.isSuccessful() && ordersTask.getResult() != null) {
+                            for (DocumentSnapshot d : ordersTask.getResult().getDocuments()) {
+                                allOrders.add(orderFromDoc(d));
+                            }
+                        }
+                        Collections.sort(allOrders, (a, b) -> Long.compare(b.createdAt, a.createdAt));
+
+                        long todayStart = startOfDayMs(0);
+                        int todayOrders = 0;
+                        int pendingOrders = 0;
+                        int preparingOrders = 0;
+                        int readyOrders = 0;
+                        int completedOrders = 0;
+                        double todayRevenue = 0.0;
+                        JSONArray recentArr = new JSONArray();
+
+                        for (OrderData.CafeOrder order : allOrders) {
+                            String st = order.status != null ? order.status.trim().toLowerCase(Locale.ROOT) : "";
+                            if ("cancelled".equals(st)) continue;
+
+                            if (OrderData.PAID.equals(order.paymentStatus) && order.paidAt >= todayStart) {
+                                todayRevenue += order.total;
+                            }
+                            if (order.createdAt < todayStart) continue;
+
+                            todayOrders++;
+                            if ("pending".equals(st)) pendingOrders++;
+                            else if ("preparing".equals(st)) preparingOrders++;
+                            else if ("ready".equals(st)) readyOrders++;
+                            else if ("completed".equals(st)) completedOrders++;
+
+                            if (recentArr.length() < 5) {
+                                recentArr.put(orderToJson(order));
+                            }
+                        }
+
+                        JSONObject resp = new JSONObject();
+                        resp.put("todayOrders", todayOrders);
+                        resp.put("pendingOrders", pendingOrders);
+                        resp.put("preparingOrders", preparingOrders);
+                        resp.put("readyOrders", readyOrders);
+                        resp.put("completedOrders", completedOrders);
+                        resp.put("todayRevenue", Math.round(todayRevenue * 100.0) / 100.0);
+                        resp.put("occupiedTables", occupiedTables);
+                        resp.put("totalTables", totalTables);
+                        resp.put("availableTables", availableTables);
+                        resp.put("reservedTables", reservedTables);
+                        resp.put("lowStockCount", lowStockCount);
+                        resp.put("criticalStockCount", criticalStockCount);
+                        resp.put("activeReservations", activeReservations);
+                        resp.put("recentOrders", recentArr);
+                        postSuccess(callback, resp);
+                    } catch (Exception e) {
+                        postError(callback, errorMessage(e, "Failed to load dashboard."));
+                    }
+                })
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to load dashboard.")));
+    }
+
+    private static long startOfDayMs(int daysAgo) {
+        Calendar cal = Calendar.getInstance();
+        cal.add(Calendar.DAY_OF_YEAR, -daysAgo);
+        cal.set(Calendar.HOUR_OF_DAY, 0);
+        cal.set(Calendar.MINUTE, 0);
+        cal.set(Calendar.SECOND, 0);
+        cal.set(Calendar.MILLISECOND, 0);
+        return cal.getTimeInMillis();
+    }
+
+    private static long endOfDayMs(int daysAgo) {
+        Calendar cal = Calendar.getInstance();
+        cal.add(Calendar.DAY_OF_YEAR, -daysAgo);
+        cal.set(Calendar.HOUR_OF_DAY, 23);
+        cal.set(Calendar.MINUTE, 59);
+        cal.set(Calendar.SECOND, 59);
+        cal.set(Calendar.MILLISECOND, 999);
+        return cal.getTimeInMillis();
     }
 
     // -------------------------------------------------------------------------
@@ -412,30 +478,18 @@ public final class ApiClient {
     // -------------------------------------------------------------------------
 
     public static void syncAllOrders(Callback<List<OrderData.CafeOrder>> callback) {
-        String path = "/orders?scope=all&include_cancelled=true&tz_offset_minutes="
-                + getTzOffsetMinutes();
-        requestJson("GET", path, null, new Callback<JSONObject>() {
-            @Override
-            public void onSuccess(JSONObject result) {
-                JSONArray arr = result.optJSONArray("orders");
-                List<OrderData.CafeOrder> parsed = new ArrayList<>();
-                if (arr != null) {
-                    // API returns newest-first; store oldest-first to match OrderData.orders ordering
-                    for (int i = arr.length() - 1; i >= 0; i--) {
-                        JSONObject o = arr.optJSONObject(i);
-                        if (o != null) parsed.add(parseOrder(o));
+        db().collection(COL_ORDERS).get()
+                .addOnSuccessListener(snap -> {
+                    List<OrderData.CafeOrder> parsed = new ArrayList<>();
+                    for (DocumentSnapshot doc : snap.getDocuments()) {
+                        parsed.add(orderFromDoc(doc));
                     }
-                }
-                OrderData.orders.clear();
-                OrderData.orders.addAll(parsed);
-                if (callback != null) callback.onSuccess(parsed);
-            }
-
-            @Override
-            public void onError(String message) {
-                if (callback != null) callback.onError(message);
-            }
-        });
+                    Collections.sort(parsed, Comparator.comparingLong(o -> o.createdAt));
+                    OrderData.orders.clear();
+                    OrderData.orders.addAll(parsed);
+                    postSuccess(callback, parsed);
+                })
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to load orders.")));
     }
 
     public static void createOrder(
@@ -445,39 +499,70 @@ public final class ApiClient {
             double total,
             Callback<OrderData.CafeOrder> callback
     ) {
-        try {
-            JSONObject body = new JSONObject();
-            body.put("tableName", tableName);
-
-            JSONObject itemsObj = new JSONObject();
-            for (Map.Entry<String, Integer> entry : items.entrySet()) {
-                itemsObj.put(entry.getKey(), entry.getValue());
-            }
-            body.put("items", itemsObj);
-
-            JSONObject pricesObj = new JSONObject();
-            for (Map.Entry<String, Integer> entry : itemPrices.entrySet()) {
-                pricesObj.put(entry.getKey(), entry.getValue());
-            }
-            body.put("itemPrices", pricesObj);
-            body.put("total", total);
-
-            requestJson("POST", "/orders", body, new Callback<JSONObject>() {
-                @Override
-                public void onSuccess(JSONObject result) {
-                    OrderData.CafeOrder order = parseOrder(result);
-                    OrderData.orders.add(order);
-                    if (callback != null) callback.onSuccess(order);
-                }
-
-                @Override
-                public void onError(String message) {
-                    if (callback != null) callback.onError(message);
-                }
-            });
-        } catch (JSONException e) {
-            if (callback != null) callback.onError(e.getMessage());
+        String cleanedTable = tableName != null ? tableName.trim() : "";
+        if (cleanedTable.isEmpty() || "select a table".equalsIgnoreCase(cleanedTable)) {
+            postError(callback, "Please select a valid table.");
+            return;
         }
+        if (items == null || items.isEmpty()) {
+            postError(callback, "Order must contain at least one item.");
+            return;
+        }
+
+        DocumentReference counterRef = db().collection(COL_COUNTERS).document("orders");
+        db().runTransaction(transaction -> {
+            DocumentSnapshot counterSnap = transaction.get(counterRef);
+            int nextNum = 1001;
+            if (counterSnap.exists() && counterSnap.contains("lastNumber")) {
+                nextNum = toInt(counterSnap.get("lastNumber"), 1000) + 1;
+            }
+            Map<String, Object> counterUpdate = new HashMap<>();
+            counterUpdate.put("lastNumber", nextNum);
+            transaction.set(counterRef, counterUpdate);
+            return nextNum;
+        }).addOnSuccessListener(orderNumber -> {
+            long ts = System.currentTimeMillis();
+            FirebaseUser user = auth().getCurrentUser();
+            String staffUid = user != null ? user.getUid() : "";
+
+            Map<String, Object> pricesMap = new LinkedHashMap<>();
+            if (itemPrices != null) {
+                for (Map.Entry<String, Integer> e : itemPrices.entrySet()) {
+                    pricesMap.put(e.getKey(), e.getValue());
+                }
+            }
+
+            Map<String, Object> docData = new HashMap<>();
+            docData.put("orderNumber", orderNumber);
+            docData.put("tableName", cleanedTable);
+            docData.put("items", new LinkedHashMap<>(items));
+            docData.put("itemPrices", pricesMap);
+            docData.put("total", Math.round(total * 100.0) / 100.0);
+            docData.put("status", OrderData.PENDING);
+            docData.put("createdAt", ts);
+            docData.put("paymentStatus", OrderData.UNPAID);
+            docData.put("paymentMethod", "");
+            docData.put("paidAt", 0L);
+            docData.put("notes", "");
+            docData.put("staffUid", staffUid);
+
+            db().collection(COL_ORDERS).add(docData)
+                    .addOnSuccessListener(docRef -> {
+                        OrderData.CafeOrder order = new OrderData.CafeOrder(
+                                cleanedTable, items, total, itemPrices
+                        );
+                        order.id = docRef.getId();
+                        order.orderNumber = orderNumber;
+                        order.status = OrderData.PENDING;
+                        order.createdAt = ts;
+                        order.paymentStatus = OrderData.UNPAID;
+                        order.paymentMethod = "";
+                        order.paidAt = 0L;
+                        OrderData.orders.add(order);
+                        postSuccess(callback, order);
+                    })
+                    .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to save order.")));
+        }).addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to generate order number.")));
     }
 
     public static void updateOrderStatus(
@@ -486,16 +571,25 @@ public final class ApiClient {
             Callback<JSONObject> callback
     ) {
         if (orderId == null || orderId.isEmpty()) {
-            if (callback != null) callback.onError("Missing order id");
+            postError(callback, "Missing order id");
             return;
         }
-        try {
-            JSONObject body = new JSONObject();
-            body.put("status", newStatus);
-            requestJson("PATCH", "/orders/" + encode(orderId) + "/status", body, callback);
-        } catch (JSONException e) {
-            if (callback != null) callback.onError(e.getMessage());
-        }
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("status", newStatus);
+        updates.put("updatedAt", System.currentTimeMillis());
+
+        db().collection(COL_ORDERS).document(orderId).update(updates)
+                .addOnSuccessListener(unused -> {
+                    try {
+                        JSONObject res = new JSONObject();
+                        res.put("id", orderId);
+                        res.put("status", newStatus);
+                        postSuccess(callback, res);
+                    } catch (JSONException e) {
+                        postSuccess(callback, new JSONObject());
+                    }
+                })
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to update order status.")));
     }
 
     public static void recordOrderPayment(
@@ -504,16 +598,30 @@ public final class ApiClient {
             Callback<JSONObject> callback
     ) {
         if (orderId == null || orderId.isEmpty()) {
-            if (callback != null) callback.onError("Missing order id");
+            postError(callback, "Missing order id");
             return;
         }
-        try {
-            JSONObject body = new JSONObject();
-            body.put("paymentMethod", paymentMethod);
-            requestJson("POST", "/orders/" + encode(orderId) + "/payment", body, callback);
-        } catch (JSONException e) {
-            if (callback != null) callback.onError(e.getMessage());
-        }
+        long now = System.currentTimeMillis();
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("paymentStatus", OrderData.PAID);
+        updates.put("paymentMethod", paymentMethod);
+        updates.put("paidAt", now);
+        updates.put("updatedAt", now);
+
+        db().collection(COL_ORDERS).document(orderId).update(updates)
+                .addOnSuccessListener(unused -> {
+                    try {
+                        JSONObject res = new JSONObject();
+                        res.put("id", orderId);
+                        res.put("paymentStatus", OrderData.PAID);
+                        res.put("paymentMethod", paymentMethod);
+                        res.put("paidAt", now);
+                        postSuccess(callback, res);
+                    } catch (JSONException e) {
+                        postSuccess(callback, new JSONObject());
+                    }
+                })
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to record payment.")));
     }
 
     // -------------------------------------------------------------------------
@@ -521,33 +629,79 @@ public final class ApiClient {
     // -------------------------------------------------------------------------
 
     public static void fetchMenu(Callback<JSONArray> callback) {
-        requestJson("GET", "/menu", null, new Callback<JSONObject>() {
-            @Override
-            public void onSuccess(JSONObject result) {
-                JSONArray items = result.optJSONArray("items");
-                if (callback != null) callback.onSuccess(items != null ? items : new JSONArray());
-            }
-
-            @Override
-            public void onError(String message) {
-                if (callback != null) callback.onError(message);
-            }
-        });
+        db().collection(COL_MENU).get()
+                .addOnSuccessListener(snap -> {
+                    List<DocumentSnapshot> docs = new ArrayList<>(snap.getDocuments());
+                    if (docs.isEmpty()) {
+                        initializeMenu(callback);
+                        return;
+                    }
+                    Collections.sort(docs, Comparator.comparingLong(d -> toLong(d.get("createdAt"), 0)));
+                    JSONArray arr = new JSONArray();
+                    for (DocumentSnapshot d : docs) {
+                        arr.put(menuDocToJson(d.getId(), d.getData()));
+                    }
+                    postSuccess(callback, arr);
+                })
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to load menu.")));
     }
 
     public static void initializeMenu(Callback<JSONArray> callback) {
-        requestJson("POST", "/menu/initialize", new JSONObject(), new Callback<JSONObject>() {
-            @Override
-            public void onSuccess(JSONObject result) {
-                JSONArray items = result.optJSONArray("items");
-                if (callback != null) callback.onSuccess(items != null ? items : new JSONArray());
-            }
+        long ts = System.currentTimeMillis();
+        List<Map<String, Object>> defaults = new ArrayList<>();
+        defaults.add(buildMenuMap("menu-cappuccino", "Cappuccino",
+                "Rich espresso topped with steamed milk and creamy foam.",
+                450.0, "coffee", "drawable://item_cappuccino", ts));
+        defaults.add(buildMenuMap("menu-cold-coffee", "Cold Coffee",
+                "Chilled blended coffee with ice and silky milk froth.",
+                550.0, "coffee", "drawable://item_cold_coffee", ts + 1));
+        defaults.add(buildMenuMap("menu-club-sandwich", "Club Sandwich",
+                "Triple-decker toasted sandwich with grilled chicken and fresh veggies.",
+                650.0, "meals", "drawable://item_club_sandwich", ts + 2));
 
-            @Override
-            public void onError(String message) {
-                if (callback != null) callback.onError(message);
-            }
-        });
+        List<Task<Void>> writes = new ArrayList<>();
+        JSONArray arr = new JSONArray();
+        for (Map<String, Object> item : defaults) {
+            String docId = String.valueOf(item.remove("_id"));
+            writes.add(db().collection(COL_MENU).document(docId).set(item));
+            arr.put(menuDocToJson(docId, item));
+        }
+
+        Tasks.whenAllComplete(writes)
+                .addOnSuccessListener(t -> postSuccess(callback, arr))
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to initialize menu.")));
+    }
+
+    private static Map<String, Object> buildMenuMap(
+            String id, String name, String desc, double price, String category, String imageUrl, long ts
+    ) {
+        Map<String, Object> map = new HashMap<>();
+        map.put("_id", id);
+        map.put("name", name);
+        map.put("description", desc);
+        map.put("price", price);
+        map.put("category", category);
+        map.put("imageUrl", imageUrl);
+        map.put("available", true);
+        map.put("createdAt", ts);
+        map.put("updatedAt", ts);
+        return map;
+    }
+
+    private static JSONObject menuDocToJson(String id, Map<String, Object> data) {
+        JSONObject obj = new JSONObject();
+        if (data == null) data = Collections.emptyMap();
+        try {
+            obj.put("id", id);
+            obj.put("name", toStr(data.get("name"), ""));
+            obj.put("description", toStr(data.get("description"), ""));
+            obj.put("price", toDouble(data.get("price"), 0));
+            obj.put("category", toStr(data.get("category"), "coffee").toLowerCase(Locale.ROOT));
+            obj.put("imageUrl", toStr(data.get("imageUrl"), ""));
+            obj.put("available", toBool(data.get("available"), true));
+            obj.put("createdAt", toLong(data.get("createdAt"), 0));
+        } catch (JSONException ignored) {}
+        return obj;
     }
 
     public static void createMenuItem(
@@ -558,17 +712,20 @@ public final class ApiClient {
             String imageUrl,
             Callback<JSONObject> callback
     ) {
-        try {
-            JSONObject body = new JSONObject();
-            body.put("name", name);
-            body.put("description", description);
-            body.put("price", price);
-            body.put("category", category);
-            body.put("imageUrl", imageUrl == null ? "" : imageUrl);
-            requestJson("POST", "/menu", body, callback);
-        } catch (JSONException e) {
-            if (callback != null) callback.onError(e.getMessage());
-        }
+        long ts = System.currentTimeMillis();
+        Map<String, Object> data = new HashMap<>();
+        data.put("name", name != null ? name.trim() : "");
+        data.put("description", description != null ? description.trim() : "");
+        data.put("price", price);
+        data.put("category", category != null ? category.trim().toLowerCase(Locale.ROOT) : "coffee");
+        data.put("imageUrl", imageUrl != null ? imageUrl.trim() : "");
+        data.put("available", true);
+        data.put("createdAt", ts);
+        data.put("updatedAt", ts);
+
+        db().collection(COL_MENU).add(data)
+                .addOnSuccessListener(ref -> postSuccess(callback, menuDocToJson(ref.getId(), data)))
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to create menu item.")));
     }
 
     public static void updateMenuItem(
@@ -579,20 +736,31 @@ public final class ApiClient {
             Callback<JSONObject> callback
     ) {
         if (itemId == null || itemId.isEmpty()) return;
-        try {
-            JSONObject body = new JSONObject();
-            body.put("name", name);
-            body.put("description", description);
-            body.put("price", price);
-            requestJson("PUT", "/menu/" + encode(itemId), body, callback);
-        } catch (JSONException e) {
-            if (callback != null) callback.onError(e.getMessage());
-        }
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("name", name != null ? name.trim() : "");
+        updates.put("description", description != null ? description.trim() : "");
+        updates.put("price", price);
+        updates.put("updatedAt", System.currentTimeMillis());
+
+        db().collection(COL_MENU).document(itemId).update(updates)
+                .addOnSuccessListener(unused -> {
+                    JSONObject obj = new JSONObject();
+                    try {
+                        obj.put("id", itemId);
+                        obj.put("name", updates.get("name"));
+                        obj.put("description", updates.get("description"));
+                        obj.put("price", price);
+                    } catch (JSONException ignored) {}
+                    postSuccess(callback, obj);
+                })
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to update menu item.")));
     }
 
     public static void deleteMenuItem(String itemId, Callback<JSONObject> callback) {
         if (itemId == null || itemId.isEmpty()) return;
-        requestJson("DELETE", "/menu/" + encode(itemId), null, callback);
+        db().collection(COL_MENU).document(itemId).delete()
+                .addOnSuccessListener(unused -> postSuccess(callback, new JSONObject()))
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to delete menu item.")));
     }
 
     // -------------------------------------------------------------------------
@@ -600,27 +768,19 @@ public final class ApiClient {
     // -------------------------------------------------------------------------
 
     public static void syncInventory(Callback<List<InventoryData.InventoryItem>> callback) {
-        requestJson("GET", "/inventory", null, new Callback<JSONObject>() {
-            @Override
-            public void onSuccess(JSONObject result) {
-                JSONArray arr = result.optJSONArray("items");
-                List<InventoryData.InventoryItem> parsed = new ArrayList<>();
-                if (arr != null) {
-                    for (int i = 0; i < arr.length(); i++) {
-                        JSONObject o = arr.optJSONObject(i);
-                        if (o != null) parsed.add(parseInventoryItem(o));
+        db().collection(COL_INVENTORY).get()
+                .addOnSuccessListener(snap -> {
+                    List<DocumentSnapshot> docs = new ArrayList<>(snap.getDocuments());
+                    Collections.sort(docs, Comparator.comparingLong(d -> toLong(d.get("createdAt"), 0)));
+                    List<InventoryData.InventoryItem> parsed = new ArrayList<>();
+                    for (DocumentSnapshot doc : docs) {
+                        parsed.add(inventoryFromDoc(doc));
                     }
-                }
-                InventoryData.items.clear();
-                InventoryData.items.addAll(parsed);
-                if (callback != null) callback.onSuccess(parsed);
-            }
-
-            @Override
-            public void onError(String message) {
-                if (callback != null) callback.onError(message);
-            }
-        });
+                    InventoryData.items.clear();
+                    InventoryData.items.addAll(parsed);
+                    postSuccess(callback, parsed);
+                })
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to load inventory.")));
     }
 
     public static void createInventoryItem(
@@ -633,30 +793,34 @@ public final class ApiClient {
             String imageUrl,
             Callback<InventoryData.InventoryItem> callback
     ) {
-        try {
-            JSONObject body = new JSONObject();
-            body.put("name", name);
-            body.put("description", description == null ? "" : description);
-            body.put("quantity", quantity);
-            body.put("unit", unit);
-            body.put("price", price);
-            body.put("minimumStock", minimumStock);
-            body.put("imageUrl", imageUrl == null ? "" : imageUrl);
-            requestJson("POST", "/inventory", body, new Callback<JSONObject>() {
-                @Override
-                public void onSuccess(JSONObject result) {
-                    InventoryData.InventoryItem item = parseInventoryItem(result);
-                    if (callback != null) callback.onSuccess(item);
-                }
+        long ts = System.currentTimeMillis();
+        String cleanedUnit = unit != null ? unit.trim().toLowerCase(Locale.ROOT) : "pieces";
+        Map<String, Object> data = new HashMap<>();
+        data.put("name", name != null ? name.trim() : "");
+        data.put("description", description != null ? description.trim() : "");
+        data.put("quantity", quantity);
+        data.put("unit", cleanedUnit);
+        data.put("price", Math.round(price * 100.0) / 100.0);
+        data.put("minimumStock", minimumStock);
+        data.put("imageUrl", imageUrl != null ? imageUrl.trim() : "");
+        data.put("createdAt", ts);
+        data.put("updatedAt", ts);
 
-                @Override
-                public void onError(String message) {
-                    if (callback != null) callback.onError(message);
-                }
-            });
-        } catch (JSONException e) {
-            if (callback != null) callback.onError(e.getMessage());
-        }
+        db().collection(COL_INVENTORY).add(data)
+                .addOnSuccessListener(ref -> {
+                    InventoryData.InventoryItem item = new InventoryData.InventoryItem(
+                            toStr(data.get("name"), ""),
+                            quantity,
+                            cleanedUnit,
+                            price,
+                            minimumStock
+                    );
+                    item.id = ref.getId();
+                    item.description = toStr(data.get("description"), "");
+                    item.imageUrl = toStr(data.get("imageUrl"), "");
+                    postSuccess(callback, item);
+                })
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to add inventory item.")));
     }
 
     public static void updateInventoryItem(
@@ -664,74 +828,89 @@ public final class ApiClient {
             Callback<JSONObject> callback
     ) {
         if (item == null || item.id == null || item.id.isEmpty()) return;
-        try {
-            JSONObject body = new JSONObject();
-            body.put("name", item.name);
-            body.put("quantity", item.quantity);
-            body.put("unit", item.unit);
-            body.put("price", item.price);
-            body.put("minimumStock", item.minimumStock);
-            requestJson("PUT", "/inventory/" + encode(item.id), body, callback);
-        } catch (JSONException e) {
-            if (callback != null) callback.onError(e.getMessage());
-        }
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("name", item.name);
+        updates.put("quantity", item.quantity);
+        updates.put("unit", item.unit);
+        updates.put("price", item.price);
+        updates.put("minimumStock", item.minimumStock);
+        updates.put("updatedAt", System.currentTimeMillis());
+
+        db().collection(COL_INVENTORY).document(item.id).update(updates)
+                .addOnSuccessListener(unused -> postSuccess(callback, new JSONObject()))
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to update inventory item.")));
     }
 
     public static void deleteInventoryItem(String itemId, Callback<JSONObject> callback) {
         if (itemId == null || itemId.isEmpty()) return;
-        requestJson("DELETE", "/inventory/" + encode(itemId), null, callback);
+        db().collection(COL_INVENTORY).document(itemId).delete()
+                .addOnSuccessListener(unused -> postSuccess(callback, new JSONObject()))
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to delete inventory item.")));
     }
 
     // -------------------------------------------------------------------------
     // Tables & Reservations
     // -------------------------------------------------------------------------
 
-    public static void syncTables(Callback<List<TableData.CafeTable>> callback) {
-        requestJson("GET", "/tables", null, new Callback<JSONObject>() {
-            @Override
-            public void onSuccess(JSONObject result) {
-                JSONArray arr = result.optJSONArray("tables");
-                List<TableData.CafeTable> parsed = new ArrayList<>();
-                if (arr != null) {
-                    for (int i = 0; i < arr.length(); i++) {
-                        JSONObject o = arr.optJSONObject(i);
-                        if (o != null) parsed.add(parseTable(o));
-                    }
-                }
-                TableData.tables.clear();
-                TableData.tables.addAll(parsed);
-                if (callback != null) callback.onSuccess(parsed);
-            }
+    private static List<TableData.CafeTable> seedDefaultTablesSync() {
+        long ts = System.currentTimeMillis();
+        List<TableData.CafeTable> created = new ArrayList<>();
+        for (int i = 1; i <= 12; i++) {
+            String name = String.format(Locale.US, "Table %02d", i);
+            String status = (i <= 8) ? "Available" : "Occupied";
+            String docId = String.format(Locale.US, "table-%02d", i);
+            Map<String, Object> docData = new HashMap<>();
+            docData.put("name", name);
+            docData.put("seats", 4);
+            docData.put("status", status);
+            docData.put("location", "Indoor");
+            docData.put("createdAt", ts + i);
+            docData.put("updatedAt", ts + i);
+            db().collection(COL_TABLES).document(docId).set(docData);
 
-            @Override
-            public void onError(String message) {
-                if (callback != null) callback.onError(message);
-            }
-        });
+            TableData.CafeTable t = new TableData.CafeTable(name, 4, status, "Indoor");
+            t.id = docId;
+            created.add(t);
+        }
+        return created;
+    }
+
+    public static void syncTables(Callback<List<TableData.CafeTable>> callback) {
+        db().collection(COL_TABLES).get()
+                .addOnSuccessListener(snap -> {
+                    List<TableData.CafeTable> parsed = new ArrayList<>();
+                    for (DocumentSnapshot doc : snap.getDocuments()) {
+                        parsed.add(tableFromDoc(doc));
+                    }
+                    if (parsed.isEmpty()) {
+                        parsed = seedDefaultTablesSync();
+                    }
+                    Collections.sort(parsed, (a, b) -> {
+                        String n1 = a.name != null ? a.name.toLowerCase(Locale.ROOT) : "";
+                        String n2 = b.name != null ? b.name.toLowerCase(Locale.ROOT) : "";
+                        return n1.compareTo(n2);
+                    });
+                    TableData.tables.clear();
+                    TableData.tables.addAll(parsed);
+                    postSuccess(callback, parsed);
+                })
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to load tables.")));
     }
 
     public static void syncReservations(Callback<List<TableData.Reservation>> callback) {
-        requestJson("GET", "/reservations", null, new Callback<JSONObject>() {
-            @Override
-            public void onSuccess(JSONObject result) {
-                JSONArray arr = result.optJSONArray("reservations");
-                List<TableData.Reservation> parsed = new ArrayList<>();
-                if (arr != null) {
-                    for (int i = arr.length() - 1; i >= 0; i--) {
-                        JSONObject o = arr.optJSONObject(i);
-                        if (o != null) parsed.add(parseReservation(o));
+        db().collection(COL_RESERVATIONS).get()
+                .addOnSuccessListener(snap -> {
+                    List<DocumentSnapshot> docs = new ArrayList<>(snap.getDocuments());
+                    Collections.sort(docs, Comparator.comparingLong(d -> toLong(d.get("createdAt"), 0)));
+                    List<TableData.Reservation> parsed = new ArrayList<>();
+                    for (DocumentSnapshot doc : docs) {
+                        parsed.add(reservationFromDoc(doc));
                     }
-                }
-                TableData.reservations.clear();
-                TableData.reservations.addAll(parsed);
-                if (callback != null) callback.onSuccess(parsed);
-            }
-
-            @Override
-            public void onError(String message) {
-                if (callback != null) callback.onError(message);
-            }
-        });
+                    TableData.reservations.clear();
+                    TableData.reservations.addAll(parsed);
+                    postSuccess(callback, parsed);
+                })
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to load reservations.")));
     }
 
     public static void createTable(
@@ -741,104 +920,142 @@ public final class ApiClient {
             TableData.Reservation initialReservation,
             Callback<TableData.CafeTable> callback
     ) {
-        try {
-            JSONObject body = new JSONObject();
-            body.put("name", name);
-            body.put("seats", seats);
-            body.put("location", location);
-            if (initialReservation != null) {
-                JSONObject resObj = new JSONObject();
-                resObj.put("customerName", initialReservation.customerName);
-                resObj.put("guests", initialReservation.guests);
-                resObj.put("date", initialReservation.date);
-                resObj.put("startTime", initialReservation.startTime);
-                resObj.put("endTime", initialReservation.endTime);
-                body.put("initialReservation", resObj);
-            }
-            requestJson(
-                    "POST",
-                    "/tables?tz_offset_minutes=" + getTzOffsetMinutes(),
-                    body,
-                    new Callback<JSONObject>() {
-                        @Override
-                        public void onSuccess(JSONObject result) {
-                            if (callback != null) callback.onSuccess(parseTable(result));
-                        }
+        long ts = System.currentTimeMillis();
+        String initialStatus = initialReservation != null ? "Reserved" : "Available";
+        Map<String, Object> data = new HashMap<>();
+        data.put("name", name != null ? name.trim() : "");
+        data.put("seats", seats);
+        data.put("status", initialStatus);
+        data.put("location", location != null ? location.trim() : "Indoor");
+        data.put("createdAt", ts);
+        data.put("updatedAt", ts);
 
-                        @Override
-                        public void onError(String message) {
-                            if (callback != null) callback.onError(message);
-                        }
+        db().collection(COL_TABLES).add(data)
+                .addOnSuccessListener(ref -> {
+                    TableData.CafeTable table = new TableData.CafeTable(
+                            toStr(data.get("name"), ""),
+                            seats,
+                            initialStatus,
+                            toStr(data.get("location"), "Indoor")
+                    );
+                    table.id = ref.getId();
+
+                    if (initialReservation != null) {
+                        Map<String, Object> resData = new HashMap<>();
+                        resData.put("tableId", ref.getId());
+                        resData.put("tableName", table.name);
+                        resData.put("customerName", initialReservation.customerName);
+                        resData.put("guests", initialReservation.guests);
+                        resData.put("date", initialReservation.date);
+                        resData.put("startTime", initialReservation.startTime);
+                        resData.put("endTime", initialReservation.endTime);
+                        resData.put("status", "Reserved");
+                        resData.put("createdAt", ts);
+                        resData.put("updatedAt", ts);
+                        db().collection(COL_RESERVATIONS).add(resData);
                     }
-            );
-        } catch (JSONException e) {
-            if (callback != null) callback.onError(e.getMessage());
-        }
+                    postSuccess(callback, table);
+                })
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to create table.")));
     }
 
     public static void updateTable(TableData.CafeTable table, Callback<JSONObject> callback) {
         if (table == null || table.id == null || table.id.isEmpty()) return;
-        try {
-            JSONObject body = new JSONObject();
-            body.put("name", table.name);
-            body.put("seats", table.seats);
-            body.put("status", table.status);
-            body.put("location", table.location);
-            requestJson("PUT", "/tables/" + encode(table.id), body, callback);
-        } catch (JSONException e) {
-            if (callback != null) callback.onError(e.getMessage());
-        }
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("name", table.name);
+        updates.put("seats", table.seats);
+        updates.put("status", table.status);
+        updates.put("location", table.location);
+        updates.put("updatedAt", System.currentTimeMillis());
+
+        db().collection(COL_TABLES).document(table.id).update(updates)
+                .addOnSuccessListener(unused -> postSuccess(callback, new JSONObject()))
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to update table.")));
     }
 
     public static void updateTableStatus(
             String tableId, String newStatus, Callback<JSONObject> callback
     ) {
         if (tableId == null || tableId.isEmpty()) return;
-        try {
-            JSONObject body = new JSONObject();
-            body.put("status", newStatus);
-            requestJson("PATCH", "/tables/" + encode(tableId) + "/status", body, callback);
-        } catch (JSONException e) {
-            if (callback != null) callback.onError(e.getMessage());
-        }
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("status", newStatus);
+        updates.put("updatedAt", System.currentTimeMillis());
+
+        db().collection(COL_TABLES).document(tableId).update(updates)
+                .addOnSuccessListener(unused -> postSuccess(callback, new JSONObject()))
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to update table status.")));
     }
 
     public static void deleteTable(String tableId, Callback<JSONObject> callback) {
         if (tableId == null || tableId.isEmpty()) return;
-        requestJson("DELETE", "/tables/" + encode(tableId), null, callback);
+        db().collection(COL_TABLES).document(tableId).delete()
+                .addOnSuccessListener(unused -> postSuccess(callback, new JSONObject()))
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to delete table.")));
     }
 
     public static void createReservation(
             TableData.Reservation reservation,
             Callback<TableData.Reservation> callback
     ) {
-        try {
-            JSONObject body = new JSONObject();
-            body.put("tableName", reservation.tableName);
-            body.put("customerName", reservation.customerName);
-            body.put("guests", reservation.guests);
-            body.put("date", reservation.date);
-            body.put("startTime", reservation.startTime);
-            body.put("endTime", reservation.endTime);
-            requestJson(
-                    "POST",
-                    "/reservations?tz_offset_minutes=" + getTzOffsetMinutes(),
-                    body,
-                    new Callback<JSONObject>() {
-                        @Override
-                        public void onSuccess(JSONObject result) {
-                            if (callback != null) callback.onSuccess(parseReservation(result));
-                        }
+        if (reservation == null) {
+            postError(callback, "Invalid reservation.");
+            return;
+        }
+        String targetTable = reservation.tableName != null ? reservation.tableName.trim() : "";
 
-                        @Override
-                        public void onError(String message) {
-                            if (callback != null) callback.onError(message);
+        db().collection(COL_TABLES).get()
+                .addOnSuccessListener(tableSnap -> {
+                    String foundTableId = reservation.tableId != null ? reservation.tableId : "";
+                    String foundTableStatus = "Available";
+                    for (DocumentSnapshot d : tableSnap.getDocuments()) {
+                        String tName = toStr(d.get("name"), "");
+                        if (tName.equalsIgnoreCase(targetTable)) {
+                            foundTableId = d.getId();
+                            foundTableStatus = toStr(d.get("status"), "Available");
+                            break;
                         }
                     }
-            );
-        } catch (JSONException e) {
-            if (callback != null) callback.onError(e.getMessage());
-        }
+
+                    long ts = System.currentTimeMillis();
+                    Map<String, Object> resData = new HashMap<>();
+                    resData.put("tableId", foundTableId);
+                    resData.put("tableName", targetTable);
+                    resData.put("customerName", reservation.customerName);
+                    resData.put("guests", reservation.guests);
+                    resData.put("date", reservation.date);
+                    resData.put("startTime", reservation.startTime);
+                    resData.put("endTime", reservation.endTime);
+                    resData.put("status", "Reserved");
+                    resData.put("createdAt", ts);
+                    resData.put("updatedAt", ts);
+
+                    final String tableIdToUpdate = foundTableId;
+                    final String currentTableStatus = foundTableStatus;
+
+                    db().collection(COL_RESERVATIONS).add(resData)
+                            .addOnSuccessListener(ref -> {
+                                if (!tableIdToUpdate.isEmpty() && "Available".equalsIgnoreCase(currentTableStatus)) {
+                                    Map<String, Object> tUpd = new HashMap<>();
+                                    tUpd.put("status", "Reserved");
+                                    tUpd.put("updatedAt", ts);
+                                    db().collection(COL_TABLES).document(tableIdToUpdate).update(tUpd);
+                                }
+                                TableData.Reservation created = new TableData.Reservation(
+                                        targetTable,
+                                        reservation.customerName,
+                                        reservation.guests,
+                                        reservation.date,
+                                        reservation.startTime,
+                                        reservation.endTime
+                                );
+                                created.id = ref.getId();
+                                created.tableId = tableIdToUpdate;
+                                created.status = "Reserved";
+                                postSuccess(callback, created);
+                            })
+                            .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to create reservation.")));
+                })
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to verify table.")));
     }
 
     public static void updateReservation(
@@ -846,63 +1063,307 @@ public final class ApiClient {
             Callback<JSONObject> callback
     ) {
         if (reservation == null || reservation.id == null || reservation.id.isEmpty()) return;
-        try {
-            JSONObject body = new JSONObject();
-            body.put("customerName", reservation.customerName);
-            body.put("guests", reservation.guests);
-            body.put("date", reservation.date);
-            body.put("startTime", reservation.startTime);
-            body.put("endTime", reservation.endTime);
-            requestJson("PUT", "/reservations/" + encode(reservation.id), body, callback);
-        } catch (JSONException e) {
-            if (callback != null) callback.onError(e.getMessage());
-        }
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("customerName", reservation.customerName);
+        updates.put("guests", reservation.guests);
+        updates.put("date", reservation.date);
+        updates.put("startTime", reservation.startTime);
+        updates.put("endTime", reservation.endTime);
+        updates.put("updatedAt", System.currentTimeMillis());
+
+        db().collection(COL_RESERVATIONS).document(reservation.id).update(updates)
+                .addOnSuccessListener(unused -> postSuccess(callback, new JSONObject()))
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to update reservation.")));
     }
 
     public static void cancelReservation(String reservationId, Callback<JSONObject> callback) {
         if (reservationId == null || reservationId.isEmpty()) return;
-        requestJson("POST", "/reservations/" + encode(reservationId) + "/cancel",
-                new JSONObject(), callback);
+        long now = System.currentTimeMillis();
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("status", "Cancelled");
+        updates.put("updatedAt", now);
+
+        DocumentReference resRef = db().collection(COL_RESERVATIONS).document(reservationId);
+        resRef.get()
+                .addOnSuccessListener(resSnap -> {
+                    String tableId = resSnap.exists() ? toStr(resSnap.get("tableId"), "") : "";
+                    String tableName = resSnap.exists() ? toStr(resSnap.get("tableName"), "") : "";
+                    resRef.update(updates)
+                            .addOnSuccessListener(unused -> {
+                                releaseTableIfNoActiveReservations(tableId, tableName, now);
+                                postSuccess(callback, new JSONObject());
+                            })
+                            .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to cancel reservation.")));
+                })
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to cancel reservation.")));
+    }
+
+    private static void releaseTableIfNoActiveReservations(String tableId, String tableName, long now) {
+        if ((tableId == null || tableId.isEmpty()) && (tableName == null || tableName.isEmpty())) {
+            return;
+        }
+        db().collection(COL_RESERVATIONS).get().addOnSuccessListener(snap -> {
+            boolean hasActive = false;
+            for (DocumentSnapshot d : snap.getDocuments()) {
+                String st = toStr(d.get("status"), "");
+                if ("Cancelled".equalsIgnoreCase(st)) continue;
+                String dTableId = toStr(d.get("tableId"), "");
+                String dTableName = toStr(d.get("tableName"), "");
+                if ((!tableId.isEmpty() && tableId.equals(dTableId))
+                        || (!tableName.isEmpty() && tableName.equalsIgnoreCase(dTableName))) {
+                    hasActive = true;
+                    break;
+                }
+            }
+            if (hasActive) return;
+
+            if (!tableId.isEmpty()) {
+                db().collection(COL_TABLES).document(tableId).get().addOnSuccessListener(tDoc -> {
+                    if (tDoc.exists() && "Reserved".equalsIgnoreCase(toStr(tDoc.get("status"), ""))) {
+                        Map<String, Object> tUpd = new HashMap<>();
+                        tUpd.put("status", "Available");
+                        tUpd.put("updatedAt", now);
+                        db().collection(COL_TABLES).document(tableId).update(tUpd);
+                    }
+                });
+            }
+        });
     }
 
     // -------------------------------------------------------------------------
-    // Reports & AI Summary
+    // Reports & Local Performance Summary
     // -------------------------------------------------------------------------
-
-    public static void fetchReport(String period, Callback<JSONObject> callback) {
-        String path = "/reports?period=" + encode(period)
-                + "&tz_offset_minutes=" + getTzOffsetMinutes();
-        requestJson("GET", path, null, callback);
-    }
 
     public static void generateAiReportSummary(String period, Callback<JSONObject> callback) {
-        try {
-            JSONObject body = new JSONObject();
-            body.put("period", period);
-            body.put("tzOffsetMinutes", getTzOffsetMinutes());
-            requestJson("POST", "/reports/ai-summary", body, callback);
-        } catch (JSONException e) {
-            if (callback != null) callback.onError(e.getMessage());
-        }
+        Task<QuerySnapshot> ordersTask = db().collection(COL_ORDERS).get();
+        Task<QuerySnapshot> invTask = db().collection(COL_INVENTORY).get();
+
+        Tasks.whenAllComplete(ordersTask, invTask)
+                .addOnSuccessListener(tasks -> {
+                    try {
+                        long startMs;
+                        long endMs;
+                        String periodTitle;
+                        if ("yesterday".equalsIgnoreCase(period)) {
+                            startMs = startOfDayMs(1);
+                            endMs = endOfDayMs(1);
+                            periodTitle = "Yesterday";
+                        } else if ("last_7_days".equalsIgnoreCase(period)) {
+                            startMs = startOfDayMs(6);
+                            endMs = endOfDayMs(0);
+                            periodTitle = "Last 7 Days";
+                        } else {
+                            startMs = startOfDayMs(0);
+                            endMs = endOfDayMs(0);
+                            periodTitle = "Today";
+                        }
+
+                        int totalOrders = 0;
+                        int pendingCount = 0;
+                        int unpaidCount = 0;
+                        double totalRevenue = 0;
+                        Map<String, Integer> itemCounts = new HashMap<>();
+
+                        if (ordersTask.isSuccessful() && ordersTask.getResult() != null) {
+                            for (DocumentSnapshot d : ordersTask.getResult().getDocuments()) {
+                                OrderData.CafeOrder o = orderFromDoc(d);
+                                if ("Cancelled".equalsIgnoreCase(o.status)) continue;
+                                if (o.createdAt >= startMs && o.createdAt <= endMs) {
+                                    totalOrders++;
+                                    if (OrderData.PENDING.equalsIgnoreCase(o.status)) pendingCount++;
+                                    if (!OrderData.PAID.equalsIgnoreCase(o.paymentStatus)) unpaidCount++;
+                                    if (o.items != null) {
+                                        for (Map.Entry<String, Integer> entry : o.items.entrySet()) {
+                                            String name = entry.getKey();
+                                            int qty = entry.getValue() != null ? entry.getValue() : 0;
+                                            itemCounts.put(name, itemCounts.getOrDefault(name, 0) + qty);
+                                        }
+                                    }
+                                }
+                                if (OrderData.PAID.equalsIgnoreCase(o.paymentStatus)
+                                        && o.paidAt >= startMs && o.paidAt <= endMs) {
+                                    totalRevenue += o.total;
+                                }
+                            }
+                        }
+
+                        String topItem = null;
+                        int topQty = 0;
+                        for (Map.Entry<String, Integer> entry : itemCounts.entrySet()) {
+                            if (entry.getValue() > topQty) {
+                                topQty = entry.getValue();
+                                topItem = entry.getKey();
+                            }
+                        }
+
+                        int lowStock = 0;
+                        if (invTask.isSuccessful() && invTask.getResult() != null) {
+                            for (DocumentSnapshot d : invTask.getResult().getDocuments()) {
+                                InventoryData.InventoryItem item = inventoryFromDoc(d);
+                                if (item.quantity <= item.minimumStock) lowStock++;
+                            }
+                        }
+
+                        StringBuilder summary = new StringBuilder();
+                        summary.append(periodTitle).append(": ")
+                                .append(totalOrders).append(" order(s) placed with Rs. ")
+                                .append(String.format(Locale.US, "%.0f", totalRevenue))
+                                .append(" in collected revenue.");
+                        if (topItem != null) {
+                            summary.append(" Top seller: ").append(topItem)
+                                    .append(" (").append(topQty).append(" sold).");
+                        }
+
+                        JSONArray recs = new JSONArray();
+                        if (pendingCount > 0) {
+                            recs.put("Complete " + pendingCount + " pending order(s) to improve turnaround time.");
+                        }
+                        if (unpaidCount > 0) {
+                            recs.put("Follow up on " + unpaidCount + " unpaid order(s) to finalize daily revenue.");
+                        }
+                        if (lowStock > 0) {
+                            recs.put("Restock " + lowStock + " low-stock inventory item(s) before peak hours.");
+                        }
+                        if (recs.length() == 0) {
+                            recs.put("Operations are running smoothly—keep inventory and table statuses updated.");
+                        }
+
+                        JSONObject resp = new JSONObject();
+                        resp.put("summary", summary.toString());
+                        resp.put("recommendations", recs);
+                        postSuccess(callback, resp);
+                    } catch (Exception e) {
+                        postError(callback, errorMessage(e, "Failed to generate report summary."));
+                    }
+                })
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to generate report summary.")));
     }
 
     // -------------------------------------------------------------------------
-    // Authentication & JWT Sessions
+    // Firebase Authentication & Staff Profile
     // -------------------------------------------------------------------------
+
+    private static JSONObject buildAuthJson(
+            String uid, String name, String email, String role
+    ) throws JSONException {
+        JSONObject user = new JSONObject();
+        user.put("uid", uid != null ? uid : "");
+        user.put("name", name != null ? name : "");
+        user.put("email", email != null ? email : "");
+        user.put("role", role != null && !role.isEmpty() ? role : "Café Staff");
+
+        JSONObject root = new JSONObject();
+        root.put("accessToken", "firebase_session");
+        root.put("refreshToken", "");
+        root.put("expiresAt", 0L);
+        root.put("user", user);
+        return root;
+    }
 
     public static void login(
             String email,
             String password,
             Callback<JSONObject> callback
     ) {
-        try {
-            JSONObject body = new JSONObject();
-            body.put("email", email);
-            body.put("password", password);
-            requestJsonInternal("POST", "/auth/login", body, false, callback);
-        } catch (JSONException e) {
-            if (callback != null) callback.onError(e.getMessage());
-        }
+        String cleanedEmail = email != null ? email.trim().toLowerCase(Locale.ROOT) : "";
+        auth().signInWithEmailAndPassword(cleanedEmail, password)
+                .addOnSuccessListener(authResult -> {
+                    FirebaseUser user = authResult.getUser();
+                    if (user == null) {
+                        postError(callback, "Authentication succeeded but user is unavailable.");
+                        return;
+                    }
+                    String uid = user.getUid();
+                    db().collection(COL_STAFF).document(uid).get()
+                            .addOnSuccessListener(doc -> {
+                                try {
+                                    String fallbackName = user.getDisplayName() != null
+                                            && !user.getDisplayName().trim().isEmpty()
+                                            ? user.getDisplayName().trim()
+                                            : cleanedEmail.split("@")[0];
+                                    String name = doc.exists()
+                                            ? toStr(doc.get("name"), fallbackName)
+                                            : fallbackName;
+                                    String role = doc.exists()
+                                            ? toStr(doc.get("role"), "Café Staff")
+                                            : "Café Staff";
+                                    String resolvedEmail = doc.exists()
+                                            ? toStr(doc.get("email"), cleanedEmail)
+                                            : cleanedEmail;
+
+                                    if (doc.exists()) {
+                                        boolean active = toBool(doc.get("active"), true);
+                                        boolean approved = toBool(doc.get("approved"), true);
+                                        if (!active) {
+                                            auth().signOut();
+                                            postError(callback, "Your account has been deactivated by an Administrator.");
+                                            return;
+                                        }
+                                        if (!approved) {
+                                            auth().signOut();
+                                            postError(callback, "Your staff account is pending Administrator approval.");
+                                            return;
+                                        }
+                                    }
+
+                                    if (!doc.exists()) {
+                                        db().collection(COL_DELETED_STAFF).document(uid).get()
+                                                .addOnSuccessListener(delDoc -> {
+                                                    if (delDoc.exists()) {
+                                                        auth().signOut();
+                                                        postError(callback, "This account has been removed by an Administrator.");
+                                                        return;
+                                                    }
+                                                    long ts = System.currentTimeMillis();
+                                                    Map<String, Object> staffDoc = new HashMap<>();
+                                                    staffDoc.put("uid", uid);
+                                                    staffDoc.put("name", name);
+                                                    staffDoc.put("email", resolvedEmail);
+                                                    staffDoc.put("role", role);
+                                                    staffDoc.put("phone", "");
+                                                    staffDoc.put("shift", "Morning");
+                                                    staffDoc.put("active", true);
+                                                    staffDoc.put("approved", true);
+                                                    staffDoc.put("createdAt", ts);
+                                                    staffDoc.put("updatedAt", ts);
+                                                    db().collection(COL_STAFF).document(uid).set(staffDoc)
+                                                            .addOnSuccessListener(unused -> {
+                                                                try {
+                                                                    postSuccess(callback, buildAuthJson(uid, name, resolvedEmail, role));
+                                                                } catch (JSONException e) {
+                                                                    postError(callback, errorMessage(e, "Failed to load staff profile."));
+                                                                }
+                                                            })
+                                                            .addOnFailureListener(e -> postError(
+                                                                    callback,
+                                                                    "Signed in, but Firestore write failed: "
+                                                                            + errorMessage(e, "Permission denied.")
+                                                            ));
+                                                })
+                                                .addOnFailureListener(e -> postError(
+                                                        callback,
+                                                        errorMessage(e, "Failed to verify account status.")
+                                                ));
+                                        return;
+                                    }
+
+                                    postSuccess(callback, buildAuthJson(uid, name, resolvedEmail, role));
+                                } catch (Exception e) {
+                                    postError(callback, errorMessage(e, "Failed to load staff profile."));
+                                }
+                            })
+                            .addOnFailureListener(e -> {
+                                try {
+                                    String fallbackName = user.getDisplayName() != null
+                                            ? user.getDisplayName()
+                                            : cleanedEmail.split("@")[0];
+                                    postSuccess(callback, buildAuthJson(uid, fallbackName, cleanedEmail, "Café Staff"));
+                                } catch (Exception ex) {
+                                    postError(callback, errorMessage(e, "Failed to load staff profile."));
+                                }
+                            });
+                })
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Invalid email or password.")));
     }
 
     public static void register(
@@ -912,57 +1373,771 @@ public final class ApiClient {
             String role,
             Callback<JSONObject> callback
     ) {
-        try {
-            JSONObject body = new JSONObject();
-            body.put("name", name);
-            body.put("email", email);
-            body.put("password", password);
-            body.put("role", role);
-            requestJsonInternal("POST", "/auth/register", body, false, callback);
-        } catch (JSONException e) {
-            if (callback != null) callback.onError(e.getMessage());
-        }
+        String cleanedName = name != null ? name.trim() : "";
+        String cleanedEmail = email != null ? email.trim().toLowerCase(Locale.ROOT) : "";
+        String cleanedRole = (role != null && !role.trim().isEmpty()) ? role.trim() : "Café Staff";
+
+        auth().createUserWithEmailAndPassword(cleanedEmail, password)
+                .addOnSuccessListener(authResult -> {
+                    FirebaseUser user = authResult.getUser();
+                    if (user == null) {
+                        postError(callback, "Account created but user is unavailable.");
+                        return;
+                    }
+                    UserProfileChangeRequest profileUpdate = new UserProfileChangeRequest.Builder()
+                            .setDisplayName(cleanedName)
+                            .build();
+
+                    String uid = user.getUid();
+                    long ts = System.currentTimeMillis();
+                    Map<String, Object> staffDoc = new HashMap<>();
+                    staffDoc.put("uid", uid);
+                    staffDoc.put("name", cleanedName);
+                    staffDoc.put("email", cleanedEmail);
+                    staffDoc.put("role", cleanedRole);
+                    staffDoc.put("phone", "");
+                    staffDoc.put("shift", "Morning");
+                    staffDoc.put("active", true);
+                    staffDoc.put("approved", true);
+                    staffDoc.put("createdAt", ts);
+                    staffDoc.put("updatedAt", ts);
+
+                    user.updateProfile(profileUpdate)
+                            .addOnCompleteListener(profileTask ->
+                                    user.getIdToken(true).addOnCompleteListener(tokenTask ->
+                                            db().collection(COL_STAFF).document(uid).set(staffDoc)
+                                                    .addOnSuccessListener(unused -> {
+                                                        try {
+                                                            postSuccess(callback, buildAuthJson(uid, cleanedName, cleanedEmail, cleanedRole));
+                                                        } catch (JSONException e) {
+                                                            postError(callback, errorMessage(e, "Failed to create account."));
+                                                        }
+                                                    })
+                                                    .addOnFailureListener(e -> postError(
+                                                            callback,
+                                                            "Account created in Auth, but Firestore save failed: "
+                                                                    + errorMessage(e, "Permission denied.")
+                                                    ))
+                                    )
+                            );
+                })
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Could not create account.")));
     }
 
     public static void refreshSession(
             String refreshToken,
             Callback<JSONObject> callback
     ) {
-        try {
-            JSONObject body = new JSONObject();
-            body.put("refreshToken", refreshToken);
-            requestJsonInternal("POST", "/auth/refresh", body, false, callback);
-        } catch (JSONException e) {
-            if (callback != null) callback.onError(e.getMessage());
-        }
+        verifySession(callback);
     }
 
     public static void verifySession(Callback<JSONObject> callback) {
-        requestJson("GET", "/auth/me", null, callback);
+        FirebaseUser user = auth().getCurrentUser();
+        if (user == null) {
+            postError(callback, "No active Firebase session.");
+            return;
+        }
+        String uid = user.getUid();
+        String fallbackEmail = user.getEmail() != null ? user.getEmail() : "";
+        String fallbackName = user.getDisplayName() != null ? user.getDisplayName() : "";
+
+        db().collection(COL_STAFF).document(uid).get()
+                .addOnSuccessListener(doc -> {
+                    try {
+                        String name = doc.exists() ? toStr(doc.get("name"), fallbackName) : fallbackName;
+                        String email = doc.exists() ? toStr(doc.get("email"), fallbackEmail) : fallbackEmail;
+                        String role = doc.exists() ? toStr(doc.get("role"), "Café Staff") : "Café Staff";
+                        postSuccess(callback, buildAuthJson(uid, name, email, role));
+                    } catch (JSONException e) {
+                        postError(callback, errorMessage(e, "Failed to verify session."));
+                    }
+                })
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to verify session.")));
     }
 
-    // -------------------------------------------------------------------------
-    // Staff Profile & Auth
-    // -------------------------------------------------------------------------
-
     public static void fetchStaffProfile(Callback<JSONObject> callback) {
-        requestJson("GET", "/staff/profile", null, callback);
+        FirebaseUser user = auth().getCurrentUser();
+        if (user == null) {
+            postError(callback, "Not signed in.");
+            return;
+        }
+        String uid = user.getUid();
+        db().collection(COL_STAFF).document(uid).get()
+                .addOnSuccessListener(doc -> {
+                    try {
+                        JSONObject res = new JSONObject();
+                        res.put("uid", uid);
+                        res.put("name", doc.exists() ? toStr(doc.get("name"), user.getDisplayName()) : user.getDisplayName());
+                        res.put("email", doc.exists() ? toStr(doc.get("email"), user.getEmail()) : user.getEmail());
+                        res.put("role", doc.exists() ? toStr(doc.get("role"), "Café Staff") : "Café Staff");
+                        postSuccess(callback, res);
+                    } catch (JSONException e) {
+                        postError(callback, errorMessage(e, "Failed to load profile."));
+                    }
+                })
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to load profile.")));
     }
 
     public static void updateStaffProfile(
             String name, String role, Callback<JSONObject> callback
     ) {
-        try {
-            JSONObject body = new JSONObject();
-            body.put("name", name);
-            body.put("role", role);
-            requestJson("PUT", "/staff/profile", body, callback);
-        } catch (JSONException e) {
-            if (callback != null) callback.onError(e.getMessage());
+        FirebaseUser user = auth().getCurrentUser();
+        if (user == null) {
+            postError(callback, "Not signed in.");
+            return;
         }
+        String uid = user.getUid();
+        String cleanedName = name != null ? name.trim() : "";
+        String cleanedRole = role != null ? role.trim() : "Café Staff";
+
+        UserProfileChangeRequest profileUpdate = new UserProfileChangeRequest.Builder()
+                .setDisplayName(cleanedName)
+                .build();
+        user.updateProfile(profileUpdate);
+
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("uid", uid);
+        updates.put("name", cleanedName);
+        updates.put("email", user.getEmail() != null ? user.getEmail() : "");
+        updates.put("role", cleanedRole);
+        updates.put("updatedAt", System.currentTimeMillis());
+
+        db().collection(COL_STAFF).document(uid)
+                .set(updates, com.google.firebase.firestore.SetOptions.merge())
+                .addOnSuccessListener(unused -> {
+                    try {
+                        JSONObject res = new JSONObject();
+                        res.put("uid", uid);
+                        res.put("name", cleanedName);
+                        res.put("email", user.getEmail() != null ? user.getEmail() : "");
+                        res.put("role", cleanedRole);
+                        postSuccess(callback, res);
+                    } catch (JSONException e) {
+                        postError(callback, errorMessage(e, "Failed to update profile."));
+                    }
+                })
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to update profile.")));
     }
 
     public static void logoutStaff(Callback<JSONObject> callback) {
-        requestJson("POST", "/auth/logout", new JSONObject(), callback);
+        auth().signOut();
+        try {
+            JSONObject res = new JSONObject();
+            res.put("message", "Signed out successfully.");
+            postSuccess(callback, res);
+        } catch (JSONException e) {
+            postSuccess(callback, new JSONObject());
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Administrator Dashboard & Management APIs (Firestore + FirebaseAuth)
+    // -------------------------------------------------------------------------
+
+    public static void fetchAdminDashboard(String period, Callback<JSONObject> callback) {
+        Task<QuerySnapshot> ordersTask = db().collection(COL_ORDERS).get();
+        Task<QuerySnapshot> staffTask = db().collection(COL_STAFF).get();
+        Task<QuerySnapshot> resTask = db().collection(COL_RESERVATIONS).get();
+        Task<QuerySnapshot> invTask = db().collection(COL_INVENTORY).get();
+        Task<QuerySnapshot> tablesTask = db().collection(COL_TABLES).get();
+
+        Tasks.whenAllComplete(ordersTask, staffTask, resTask, invTask, tablesTask)
+                .addOnSuccessListener(tasks -> {
+                    try {
+                        long todayStart = startOfDayMs(0);
+                        String normPeriod = period != null ? period.trim().toLowerCase(Locale.ROOT) : "daily";
+
+                        List<OrderData.CafeOrder> allOrders = new ArrayList<>();
+                        if (ordersTask.isSuccessful() && ordersTask.getResult() != null) {
+                            for (DocumentSnapshot d : ordersTask.getResult().getDocuments()) {
+                                allOrders.add(orderFromDoc(d));
+                            }
+                        }
+                        Collections.sort(allOrders, (a, b) -> Long.compare(b.createdAt, a.createdAt));
+
+                        double totalRevenue = 0;
+                        double todayRevenue = 0;
+                        int totalOrders = 0;
+                        int pendingOrders = 0;
+                        int preparingOrders = 0;
+                        int readyOrders = 0;
+                        int completedOrders = 0;
+                        int cancelledOrders = 0;
+
+                        Map<String, Integer> itemQtyMap = new HashMap<>();
+                        Map<String, Double> itemRevMap = new HashMap<>();
+                        JSONArray recentOrdersArr = new JSONArray();
+
+                        // Revenue chart buckets
+                        String[] chartLabels;
+                        double[] chartValues;
+                        long chartStartMs;
+                        if ("weekly".equals(normPeriod)) {
+                            chartLabels = new String[7];
+                            chartValues = new double[7];
+                            Calendar c = Calendar.getInstance();
+                            c.add(Calendar.DAY_OF_YEAR, -6);
+                            c.set(Calendar.HOUR_OF_DAY, 0);
+                            c.set(Calendar.MINUTE, 0);
+                            c.set(Calendar.SECOND, 0);
+                            c.set(Calendar.MILLISECOND, 0);
+                            chartStartMs = c.getTimeInMillis();
+                            java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("EEE", Locale.US);
+                            for (int i = 0; i < 7; i++) {
+                                chartLabels[i] = sdf.format(c.getTime());
+                                c.add(Calendar.DAY_OF_YEAR, 1);
+                            }
+                        } else if ("monthly".equals(normPeriod)) {
+                            chartLabels = new String[]{"Wk 1", "Wk 2", "Wk 3", "Wk 4"};
+                            chartValues = new double[4];
+                            chartStartMs = startOfDayMs(27);
+                        } else {
+                            chartLabels = new String[]{"00h", "03h", "06h", "09h", "12h", "15h", "18h", "21h"};
+                            chartValues = new double[8];
+                            chartStartMs = todayStart;
+                        }
+
+                        for (OrderData.CafeOrder o : allOrders) {
+                            String st = o.status != null ? o.status.trim().toLowerCase(Locale.ROOT) : "";
+                            if ("cancelled".equals(st)) {
+                                cancelledOrders++;
+                                continue;
+                            }
+                            totalOrders++;
+                            if ("pending".equals(st)) pendingOrders++;
+                            else if ("preparing".equals(st)) preparingOrders++;
+                            else if ("ready".equals(st)) readyOrders++;
+                            else if ("completed".equals(st)) completedOrders++;
+
+                            if (OrderData.PAID.equalsIgnoreCase(o.paymentStatus)) {
+                                totalRevenue += o.total;
+                                if (o.paidAt >= todayStart) {
+                                    todayRevenue += o.total;
+                                }
+                                if (o.paidAt >= chartStartMs) {
+                                    if ("weekly".equals(normPeriod)) {
+                                        int dayIdx = (int) ((o.paidAt - chartStartMs) / 86_400_000L);
+                                        if (dayIdx >= 0 && dayIdx < 7) chartValues[dayIdx] += o.total;
+                                    } else if ("monthly".equals(normPeriod)) {
+                                        int wkIdx = (int) ((o.paidAt - chartStartMs) / (7L * 86_400_000L));
+                                        if (wkIdx >= 0 && wkIdx < 4) chartValues[wkIdx] += o.total;
+                                    } else {
+                                        Calendar cal = Calendar.getInstance();
+                                        cal.setTimeInMillis(o.paidAt);
+                                        int bucket = cal.get(Calendar.HOUR_OF_DAY) / 3;
+                                        if (bucket >= 0 && bucket < 8) chartValues[bucket] += o.total;
+                                    }
+                                }
+                            }
+
+                            if (o.items != null) {
+                                for (Map.Entry<String, Integer> entry : o.items.entrySet()) {
+                                    String name = entry.getKey();
+                                    int qty = entry.getValue() != null ? entry.getValue() : 0;
+                                    if (qty <= 0) continue;
+                                    int unitPrice = (o.itemPrices != null && o.itemPrices.containsKey(name))
+                                            ? o.itemPrices.get(name) : 0;
+                                    itemQtyMap.put(name, itemQtyMap.getOrDefault(name, 0) + qty);
+                                    itemRevMap.put(name, itemRevMap.getOrDefault(name, 0.0) + (unitPrice * qty));
+                                }
+                            }
+
+                            if (recentOrdersArr.length() < 5) {
+                                recentOrdersArr.put(orderToJson(o));
+                            }
+                        }
+
+                        // Best-selling items (top 5)
+                        List<Map.Entry<String, Integer>> sortedBest = new ArrayList<>(itemQtyMap.entrySet());
+                        Collections.sort(sortedBest, (a, b) -> Integer.compare(b.getValue(), a.getValue()));
+                        JSONArray bestArr = new JSONArray();
+                        for (int i = 0; i < Math.min(5, sortedBest.size()); i++) {
+                            String name = sortedBest.get(i).getKey();
+                            int qty = sortedBest.get(i).getValue();
+                            JSONObject bObj = new JSONObject();
+                            bObj.put("name", name);
+                            bObj.put("quantity", qty);
+                            bObj.put("revenue", Math.round(itemRevMap.getOrDefault(name, 0.0) * 100.0) / 100.0);
+                            bestArr.put(bObj);
+                        }
+
+                        // Staff counts
+                        int totalStaff = 0;
+                        int pendingApprovals = 0;
+                        if (staffTask.isSuccessful() && staffTask.getResult() != null) {
+                            for (DocumentSnapshot d : staffTask.getResult().getDocuments()) {
+                                totalStaff++;
+                                if (!toBool(d.get("approved"), true)) {
+                                    pendingApprovals++;
+                                }
+                            }
+                        }
+
+                        // Reservations
+                        List<TableData.Reservation> reservations = new ArrayList<>();
+                        int activeReservations = 0;
+                        if (resTask.isSuccessful() && resTask.getResult() != null) {
+                            for (DocumentSnapshot d : resTask.getResult().getDocuments()) {
+                                TableData.Reservation r = reservationFromDoc(d);
+                                reservations.add(r);
+                                if (!"cancelled".equalsIgnoreCase(r.status)) {
+                                    activeReservations++;
+                                }
+                            }
+                        }
+                        JSONArray recentResArr = new JSONArray();
+                        int resStart = Math.max(0, reservations.size() - 5);
+                        for (int i = reservations.size() - 1; i >= resStart; i--) {
+                            TableData.Reservation r = reservations.get(i);
+                            JSONObject rObj = new JSONObject();
+                            rObj.put("id", r.id != null ? r.id : "");
+                            rObj.put("tableName", r.tableName);
+                            rObj.put("customerName", r.customerName);
+                            rObj.put("guests", r.guests);
+                            rObj.put("date", r.date);
+                            rObj.put("startTime", r.startTime);
+                            rObj.put("status", r.status);
+                            recentResArr.put(rObj);
+                        }
+
+                        // Inventory alerts
+                        int lowStockCount = 0;
+                        JSONArray invAlertsArr = new JSONArray();
+                        if (invTask.isSuccessful() && invTask.getResult() != null) {
+                            for (DocumentSnapshot d : invTask.getResult().getDocuments()) {
+                                InventoryData.InventoryItem item = inventoryFromDoc(d);
+                                if (item.quantity <= item.minimumStock) {
+                                    lowStockCount++;
+                                    if (invAlertsArr.length() < 6) {
+                                        JSONObject aObj = new JSONObject();
+                                        aObj.put("name", item.name);
+                                        aObj.put("quantity", item.quantity);
+                                        aObj.put("unit", item.unit);
+                                        aObj.put("minimumStock", item.minimumStock);
+                                        invAlertsArr.put(aObj);
+                                    }
+                                }
+                            }
+                        }
+
+                        JSONArray labelsArr = new JSONArray();
+                        JSONArray valuesArr = new JSONArray();
+                        for (int i = 0; i < chartLabels.length; i++) {
+                            labelsArr.put(chartLabels[i]);
+                            valuesArr.put(Math.round(chartValues[i] * 100.0) / 100.0);
+                        }
+
+                        JSONObject resp = new JSONObject();
+                        resp.put("totalRevenue", Math.round(totalRevenue * 100.0) / 100.0);
+                        resp.put("todayRevenue", Math.round(todayRevenue * 100.0) / 100.0);
+                        resp.put("totalOrders", totalOrders);
+                        resp.put("pendingOrders", pendingOrders);
+                        resp.put("preparingOrders", preparingOrders);
+                        resp.put("readyOrders", readyOrders);
+                        resp.put("completedOrders", completedOrders);
+                        resp.put("cancelledOrders", cancelledOrders);
+                        resp.put("totalStaff", totalStaff);
+                        resp.put("pendingApprovals", pendingApprovals);
+                        resp.put("totalReservations", activeReservations);
+                        resp.put("lowStockCount", lowStockCount);
+                        resp.put("chartLabels", labelsArr);
+                        resp.put("chartValues", valuesArr);
+                        resp.put("bestSellingItems", bestArr);
+                        resp.put("recentOrders", recentOrdersArr);
+                        resp.put("recentReservations", recentResArr);
+                        resp.put("inventoryAlerts", invAlertsArr);
+                        postSuccess(callback, resp);
+                    } catch (Exception e) {
+                        postError(callback, errorMessage(e, "Failed to load admin dashboard."));
+                    }
+                })
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to load admin dashboard.")));
+    }
+
+    public static void fetchAllStaff(Callback<List<AdminModels.StaffMember>> callback) {
+        db().collection(COL_STAFF).get()
+                .addOnSuccessListener(snap -> {
+                    List<AdminModels.StaffMember> list = new ArrayList<>();
+                    for (DocumentSnapshot doc : snap.getDocuments()) {
+                        Map<String, Object> d = doc.getData();
+                        if (d == null) d = Collections.emptyMap();
+                        list.add(new AdminModels.StaffMember(
+                                doc.getId(),
+                                toStr(d.get("name"), ""),
+                                toStr(d.get("email"), ""),
+                                toStr(d.get("role"), "Café Staff"),
+                                toStr(d.get("phone"), ""),
+                                toStr(d.get("shift"), "Morning"),
+                                toBool(d.get("active"), true),
+                                toBool(d.get("approved"), true),
+                                toLong(d.get("createdAt"), 0)
+                        ));
+                    }
+                    Collections.sort(list, (a, b) -> a.name.compareToIgnoreCase(b.name));
+                    postSuccess(callback, list);
+                })
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to load staff list.")));
+    }
+
+    public static void createStaffMember(
+            Context context,
+            String name,
+            String email,
+            String password,
+            String role,
+            String phone,
+            String shift,
+            Callback<AdminModels.StaffMember> callback
+    ) {
+        String cleanedName = name != null ? name.trim() : "";
+        String cleanedEmail = email != null ? email.trim().toLowerCase(Locale.ROOT) : "";
+        String cleanedRole = (role != null && !role.trim().isEmpty()) ? role.trim() : "Café Staff";
+        String cleanedPhone = phone != null ? phone.trim() : "";
+        String cleanedShift = (shift != null && !shift.trim().isEmpty()) ? shift.trim() : "Morning";
+
+        // Use a secondary FirebaseApp so creating a staff Auth user does NOT sign out the Admin
+        FirebaseApp secondaryApp;
+        try {
+            secondaryApp = FirebaseApp.getInstance("AdminStaffCreator");
+        } catch (IllegalStateException ex) {
+            FirebaseApp defaultApp = FirebaseApp.getInstance();
+            secondaryApp = FirebaseApp.initializeApp(
+                    context.getApplicationContext(),
+                    defaultApp.getOptions(),
+                    "AdminStaffCreator"
+            );
+        }
+
+        FirebaseAuth secondaryAuth = FirebaseAuth.getInstance(secondaryApp);
+        secondaryAuth.createUserWithEmailAndPassword(cleanedEmail, password)
+                .addOnSuccessListener(authResult -> {
+                    FirebaseUser newUser = authResult.getUser();
+                    if (newUser == null) {
+                        secondaryAuth.signOut();
+                        postError(callback, "Failed to create staff user.");
+                        return;
+                    }
+                    String uid = newUser.getUid();
+                    secondaryAuth.signOut();
+
+                    long ts = System.currentTimeMillis();
+                    Map<String, Object> staffDoc = new HashMap<>();
+                    staffDoc.put("uid", uid);
+                    staffDoc.put("name", cleanedName);
+                    staffDoc.put("email", cleanedEmail);
+                    staffDoc.put("role", cleanedRole);
+                    staffDoc.put("phone", cleanedPhone);
+                    staffDoc.put("shift", cleanedShift);
+                    staffDoc.put("active", true);
+                    staffDoc.put("approved", true);
+                    staffDoc.put("createdAt", ts);
+                    staffDoc.put("updatedAt", ts);
+
+                    db().collection(COL_STAFF).document(uid).set(staffDoc)
+                            .addOnSuccessListener(unused -> postSuccess(
+                                    callback,
+                                    new AdminModels.StaffMember(
+                                            uid, cleanedName, cleanedEmail, cleanedRole,
+                                            cleanedPhone, cleanedShift, true, true, ts
+                                    )
+                            ))
+                            .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to save staff record.")));
+                })
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to create staff account.")));
+    }
+
+    public static void updateStaffMember(
+            String uid,
+            String name,
+            String role,
+            String phone,
+            String shift,
+            boolean active,
+            boolean approved,
+            Callback<JSONObject> callback
+    ) {
+        if (uid == null || uid.isEmpty()) {
+            postError(callback, "Missing staff ID.");
+            return;
+        }
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("name", name != null ? name.trim() : "");
+        updates.put("role", role != null ? role.trim() : "Café Staff");
+        updates.put("phone", phone != null ? phone.trim() : "");
+        updates.put("shift", shift != null ? shift.trim() : "Morning");
+        updates.put("active", active);
+        updates.put("approved", approved);
+        updates.put("updatedAt", System.currentTimeMillis());
+
+        db().collection(COL_STAFF).document(uid).update(updates)
+                .addOnSuccessListener(unused -> postSuccess(callback, new JSONObject()))
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to update staff member.")));
+    }
+
+    public static void deleteStaffMember(String uid, Callback<JSONObject> callback) {
+        if (uid == null || uid.isEmpty()) {
+            postError(callback, "Missing staff ID.");
+            return;
+        }
+        Map<String, Object> deletedMarker = new HashMap<>();
+        deletedMarker.put("deletedAt", System.currentTimeMillis());
+        db().collection(COL_DELETED_STAFF).document(uid).set(deletedMarker)
+                .addOnSuccessListener(u -> db().collection(COL_STAFF).document(uid).delete()
+                        .addOnSuccessListener(unused -> postSuccess(callback, new JSONObject()))
+                        .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to delete staff record."))))
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to delete staff record.")));
+    }
+
+    public static void sendStaffPasswordReset(String email, Callback<JSONObject> callback) {
+        if (email == null || email.trim().isEmpty()) {
+            postError(callback, "Staff email is required.");
+            return;
+        }
+        auth().sendPasswordResetEmail(email.trim().toLowerCase(Locale.ROOT))
+                .addOnSuccessListener(unused -> postSuccess(callback, new JSONObject()))
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to send reset email.")));
+    }
+
+    public static void toggleMenuItemAvailability(
+            String itemId, boolean available, Callback<JSONObject> callback
+    ) {
+        if (itemId == null || itemId.isEmpty()) {
+            postError(callback, "Missing menu item ID.");
+            return;
+        }
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("available", available);
+        updates.put("updatedAt", System.currentTimeMillis());
+
+        db().collection(COL_MENU).document(itemId).update(updates)
+                .addOnSuccessListener(unused -> postSuccess(callback, new JSONObject()))
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to update item availability.")));
+    }
+
+    public static void fetchShortageReports(Callback<List<AdminModels.ShortageReport>> callback) {
+        db().collection(COL_SHORTAGE_REPORTS).get()
+                .addOnSuccessListener(snap -> {
+                    List<AdminModels.ShortageReport> list = new ArrayList<>();
+                    for (DocumentSnapshot doc : snap.getDocuments()) {
+                        Map<String, Object> d = doc.getData();
+                        if (d == null) d = Collections.emptyMap();
+                        list.add(new AdminModels.ShortageReport(
+                                doc.getId(),
+                                toStr(d.get("itemName"), ""),
+                                toDouble(d.get("currentQuantity"), 0),
+                                toStr(d.get("unit"), "pieces"),
+                                toDouble(d.get("requestedQuantity"), 0),
+                                toStr(d.get("notes"), ""),
+                                toStr(d.get("status"), "Pending"),
+                                toStr(d.get("reportedBy"), "Staff"),
+                                toStr(d.get("resolutionNotes"), ""),
+                                toLong(d.get("createdAt"), 0),
+                                toLong(d.get("resolvedAt"), 0)
+                        ));
+                    }
+                    Collections.sort(list, (a, b) -> Long.compare(b.createdAt, a.createdAt));
+                    postSuccess(callback, list);
+                })
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to load shortage reports.")));
+    }
+
+    public static void createShortageReport(
+            String itemName,
+            double currentQty,
+            String unit,
+            double requestedQty,
+            String notes,
+            Callback<AdminModels.ShortageReport> callback
+    ) {
+        long ts = System.currentTimeMillis();
+        FirebaseUser user = auth().getCurrentUser();
+        String reporter = (user != null && user.getDisplayName() != null && !user.getDisplayName().isEmpty())
+                ? user.getDisplayName()
+                : (user != null && user.getEmail() != null ? user.getEmail() : "Administrator");
+
+        Map<String, Object> data = new HashMap<>();
+        data.put("itemName", itemName != null ? itemName.trim() : "");
+        data.put("currentQuantity", currentQty);
+        data.put("unit", unit != null ? unit.trim() : "pieces");
+        data.put("requestedQuantity", requestedQty);
+        data.put("notes", notes != null ? notes.trim() : "");
+        data.put("status", "Pending");
+        data.put("reportedBy", reporter);
+        data.put("resolutionNotes", "");
+        data.put("createdAt", ts);
+        data.put("resolvedAt", 0L);
+
+        db().collection(COL_SHORTAGE_REPORTS).add(data)
+                .addOnSuccessListener(ref -> postSuccess(
+                        callback,
+                        new AdminModels.ShortageReport(
+                                ref.getId(),
+                                toStr(data.get("itemName"), ""),
+                                currentQty,
+                                toStr(data.get("unit"), "pieces"),
+                                requestedQty,
+                                toStr(data.get("notes"), ""),
+                                "Pending",
+                                reporter,
+                                "",
+                                ts,
+                                0L
+                        )
+                ))
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to create shortage report.")));
+    }
+
+    public static void resolveShortageReport(
+            String reportId, String resolutionNotes, Callback<JSONObject> callback
+    ) {
+        if (reportId == null || reportId.isEmpty()) {
+            postError(callback, "Missing report ID.");
+            return;
+        }
+        long now = System.currentTimeMillis();
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("status", "Resolved");
+        updates.put("resolutionNotes", resolutionNotes != null ? resolutionNotes.trim() : "");
+        updates.put("resolvedAt", now);
+
+        db().collection(COL_SHORTAGE_REPORTS).document(reportId).update(updates)
+                .addOnSuccessListener(unused -> postSuccess(callback, new JSONObject()))
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to resolve shortage report.")));
+    }
+
+    public static void changeAdminPassword(
+            String currentPassword,
+            String newPassword,
+            Callback<JSONObject> callback
+    ) {
+        FirebaseUser user = auth().getCurrentUser();
+        if (user == null || user.getEmail() == null) {
+            postError(callback, "Not signed in.");
+            return;
+        }
+        AuthCredential credential = EmailAuthProvider.getCredential(user.getEmail(), currentPassword);
+        user.reauthenticate(credential)
+                .addOnSuccessListener(unused -> user.updatePassword(newPassword)
+                        .addOnSuccessListener(u -> postSuccess(callback, new JSONObject()))
+                        .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to update password."))))
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Current password is incorrect.")));
+    }
+
+    public static void answerAdminBusinessQuestion(
+            String question, Callback<String> callback
+    ) {
+        String q = question != null ? question.trim().toLowerCase(Locale.ROOT) : "";
+        Task<QuerySnapshot> ordersTask = db().collection(COL_ORDERS).get();
+        Task<QuerySnapshot> invTask = db().collection(COL_INVENTORY).get();
+        Task<QuerySnapshot> tablesTask = db().collection(COL_TABLES).get();
+        Task<QuerySnapshot> staffTask = db().collection(COL_STAFF).get();
+
+        Tasks.whenAllComplete(ordersTask, invTask, tablesTask, staffTask)
+                .addOnSuccessListener(tasks -> {
+                    long todayStart = startOfDayMs(0);
+                    long monthStart = startOfDayMs(29);
+
+                    int todayOrders = 0;
+                    int todayCompleted = 0;
+                    int todayPending = 0;
+                    double todayRevenue = 0;
+
+                    int monthOrders = 0;
+                    int monthCompleted = 0;
+                    double monthRevenue = 0;
+
+                    Map<String, Integer> itemQty = new HashMap<>();
+                    Map<String, Double> itemRev = new HashMap<>();
+
+                    if (ordersTask.isSuccessful() && ordersTask.getResult() != null) {
+                        for (DocumentSnapshot d : ordersTask.getResult().getDocuments()) {
+                            OrderData.CafeOrder o = orderFromDoc(d);
+                            if ("Cancelled".equalsIgnoreCase(o.status)) continue;
+
+                            if (o.createdAt >= todayStart) {
+                                todayOrders++;
+                                if (OrderData.COMPLETED.equalsIgnoreCase(o.status)) todayCompleted++;
+                                if (OrderData.PENDING.equalsIgnoreCase(o.status)) todayPending++;
+                            }
+                            if (o.createdAt >= monthStart) {
+                                monthOrders++;
+                                if (OrderData.COMPLETED.equalsIgnoreCase(o.status)) monthCompleted++;
+                            }
+                            if (OrderData.PAID.equalsIgnoreCase(o.paymentStatus)) {
+                                if (o.paidAt >= todayStart) todayRevenue += o.total;
+                                if (o.paidAt >= monthStart) monthRevenue += o.total;
+                            }
+                            if (o.items != null) {
+                                for (Map.Entry<String, Integer> e : o.items.entrySet()) {
+                                    String name = e.getKey();
+                                    int qty = e.getValue() != null ? e.getValue() : 0;
+                                    if (qty <= 0) continue;
+                                    int price = (o.itemPrices != null && o.itemPrices.containsKey(name))
+                                            ? o.itemPrices.get(name) : 0;
+                                    itemQty.put(name, itemQty.getOrDefault(name, 0) + qty);
+                                    itemRev.put(name, itemRev.getOrDefault(name, 0.0) + (price * qty));
+                                }
+                            }
+                        }
+                    }
+
+                    List<Map.Entry<String, Integer>> topItems = new ArrayList<>(itemQty.entrySet());
+                    Collections.sort(topItems, (a, b) -> Integer.compare(b.getValue(), a.getValue()));
+
+                    List<String> lowStockLines = new ArrayList<>();
+                    if (invTask.isSuccessful() && invTask.getResult() != null) {
+                        for (DocumentSnapshot d : invTask.getResult().getDocuments()) {
+                            InventoryData.InventoryItem item = inventoryFromDoc(d);
+                            if (item.quantity <= item.minimumStock) {
+                                lowStockLines.add(String.format(Locale.US, "• %s: %.1f %s left (min %.1f)",
+                                        item.name, item.quantity, item.unit, item.minimumStock));
+                            }
+                        }
+                    }
+
+                    int staffCount = (staffTask.isSuccessful() && staffTask.getResult() != null)
+                            ? staffTask.getResult().size() : 0;
+
+                    StringBuilder ans = new StringBuilder();
+                    if (q.contains("today") || q.contains("sale")) {
+                        ans.append(String.format(Locale.US,
+                                "Today's Sales Summary:\n• Collected Revenue: Rs. %.0f\n• Orders Placed: %d\n• Completed: %d | Pending: %d",
+                                todayRevenue, todayOrders, todayCompleted, todayPending));
+                    } else if (q.contains("sell") || q.contains("best") || q.contains("top") || q.contains("menu")) {
+                        if (topItems.isEmpty()) {
+                            ans.append("No menu item sales have been recorded in Firestore yet.");
+                        } else {
+                            ans.append("Top-Selling Menu Items:\n");
+                            for (int i = 0; i < Math.min(5, topItems.size()); i++) {
+                                String n = topItems.get(i).getKey();
+                                int qty = topItems.get(i).getValue();
+                                double rev = itemRev.getOrDefault(n, 0.0);
+                                ans.append(String.format(Locale.US, "%d. %s — %d sold (Rs. %.0f)\n",
+                                        i + 1, n, qty, rev));
+                            }
+                        }
+                    } else if (q.contains("stock") || q.contains("restock") || q.contains("inventory")) {
+                        if (lowStockLines.isEmpty()) {
+                            ans.append("All inventory items are currently above their minimum stock levels.");
+                        } else {
+                            ans.append("Items Needing Restock (").append(lowStockLines.size()).append("):\n");
+                            for (String line : lowStockLines) {
+                                ans.append(line).append("\n");
+                            }
+                        }
+                    } else if (q.contains("month") || q.contains("perform")) {
+                        int rate = monthOrders > 0 ? Math.round((monthCompleted * 100f) / monthOrders) : 0;
+                        ans.append(String.format(Locale.US,
+                                "Last 30 Days Performance:\n• Revenue: Rs. %.0f\n• Total Orders: %d (%d%% completed)\n• Active Staff Records: %d\n• Low-Stock Alerts: %d",
+                                monthRevenue, monthOrders, rate, staffCount, lowStockLines.size()));
+                    } else {
+                        String topName = topItems.isEmpty() ? "N/A" : topItems.get(0).getKey();
+                        ans.append(String.format(Locale.US,
+                                "Live Café Snapshot:\n• Today's Revenue: Rs. %.0f (%d orders)\n• 30-Day Revenue: Rs. %.0f\n• Top Seller: %s\n• Low-Stock Items: %d",
+                                todayRevenue, todayOrders, monthRevenue, topName, lowStockLines.size()));
+                    }
+                    postSuccess(callback, ans.toString().trim());
+                })
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to query Firestore.")));
     }
 }

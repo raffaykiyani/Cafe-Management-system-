@@ -185,7 +185,7 @@ public class StaffProfileActivity extends AppCompatActivity {
                             if (isFinishing() || isDestroyed()) return;
                             Toast.makeText(
                                     StaffProfileActivity.this,
-                                    "Updated locally (backend offline)",
+                                    "Updated locally (Firebase sync pending)",
                                     Toast.LENGTH_SHORT
                             ).show();
                         }
@@ -228,7 +228,7 @@ public class StaffProfileActivity extends AppCompatActivity {
     private void showLogoutConfirmation() {
         new AlertDialog.Builder(this)
                 .setTitle("Logout")
-                .setMessage("Are you sure you want to sign out and end your JWT session?")
+                .setMessage("Are you sure you want to sign out?")
                 .setNegativeButton("Cancel", (dialog, which) -> dialog.dismiss())
                 .setPositiveButton("Logout", (dialog, which) -> {
                     ApiClient.logoutStaff(new ApiClient.Callback<JSONObject>() {

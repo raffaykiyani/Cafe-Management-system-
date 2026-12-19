@@ -22,6 +22,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.cafemanagement.api.ApiClient;
 import com.example.cafemanagement.api.SessionManager;
+import com.google.firebase.auth.FirebaseAuth;
 
 import org.json.JSONObject;
 
@@ -60,7 +61,8 @@ public class LoginActivity extends AppCompatActivity {
             "Café Staff",
             "Barista",
             "Cashier",
-            "Shift Manager"
+            "Shift Manager",
+            "Administrator"
     };
 
     @Override
@@ -70,10 +72,13 @@ public class LoginActivity extends AppCompatActivity {
         ApiClient.init(this);
         sessionManager = SessionManager.getInstance(this);
 
-        // Fast-path: if an active unexpired JWT session exists, enter dashboard directly
+        // Fast-path: if an active Firebase session exists and was remembered, enter dashboard directly
         if (sessionManager.hasSession() && !sessionManager.isAccessTokenExpired()) {
             navigateToDashboard();
             return;
+        }
+        if (FirebaseAuth.getInstance().getCurrentUser() != null && !sessionManager.hasSession()) {
+            FirebaseAuth.getInstance().signOut();
         }
 
         setContentView(R.layout.activity_login);
@@ -153,7 +158,7 @@ public class LoginActivity extends AppCompatActivity {
 
             layoutRegisterFields.setVisibility(View.VISIBLE);
             txtAuthHeading.setText("Create Staff Account");
-            txtAuthSubheading.setText("Register your café staff profile with a secured JWT session.");
+            txtAuthSubheading.setText("Register your café staff profile with Firebase Authentication.");
             btnAuthSubmit.setText("Create Account");
         } else {
             tabSignIn.setBackgroundResource(R.drawable.bg_order_dark_button);
@@ -272,7 +277,7 @@ public class LoginActivity extends AppCompatActivity {
                 setLoading(false);
                 showError(message != null && !message.isEmpty()
                         ? message
-                        : "Authentication failed. Check your backend connection.");
+                        : "Authentication failed. Please check your credentials and internet connection.");
             }
         };
 
@@ -304,7 +309,10 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void navigateToDashboard() {
-        Intent intent = new Intent(LoginActivity.this, MainActivity.class);
+        Class<?> target = sessionManager.isAdmin()
+                ? com.example.cafemanagement.admin.AdminDashboardActivity.class
+                : MainActivity.class;
+        Intent intent = new Intent(LoginActivity.this, target);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);
         finish();

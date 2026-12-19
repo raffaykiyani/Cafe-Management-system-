@@ -45,6 +45,16 @@ public class MainActivity extends AppCompatActivity {
             finish();
             return;
         }
+        if (session.isAdmin()) {
+            Intent adminIntent = new Intent(
+                    MainActivity.this,
+                    com.example.cafemanagement.admin.AdminDashboardActivity.class
+            );
+            adminIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(adminIntent);
+            finish();
+            return;
+        }
 
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);

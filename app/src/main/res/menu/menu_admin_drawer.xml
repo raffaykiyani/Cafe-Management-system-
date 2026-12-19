@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <group android:checkableBehavior="single">
+        <item
+            android:id="@+id/nav_admin_dashboard"
+            android:icon="@drawable/ic_home"
+            android:title="Dashboard" />
+        <item
+            android:id="@+id/nav_admin_staff"
+            android:icon="@drawable/ic_profile"
+            android:title="Staff Management" />
+        <item
+            android:id="@+id/nav_admin_menu"
+            android:icon="@drawable/ic_coffee_cup"
+            android:title="Menu Management" />
+        <item
+            android:id="@+id/nav_admin_inventory"
+            android:icon="@drawable/ic_inventory"
+            android:title="Inventory Management" />
+        <item
+            android:id="@+id/nav_admin_shortages"
+            android:icon="@drawable/ic_bell_ring"
+            android:title="Shortage Reports" />
+        <item
+            android:id="@+id/nav_admin_orders"
+            android:icon="@drawable/ic_orders"
+            android:title="Order Management" />
+        <item
+            android:id="@+id/nav_admin_reservations"
+            android:icon="@drawable/ic_bookings"
+            android:title="Reservations" />
+        <item
+            android:id="@+id/nav_admin_tables"
+            android:icon="@drawable/ic_table"
+            android:title="Table Management" />
+        <item
+            android:id="@+id/nav_admin_reports"
+            android:icon="@drawable/ic_analytics_chart"
+            android:title="Reports &amp; Analytics" />
+        <item
+            android:id="@+id/nav_admin_ai"
+            android:icon="@drawable/ic_ai_sparkle"
+            android:title="AI Business Assistant" />
+        <item
+            android:id="@+id/nav_admin_profile"
+            android:icon="@drawable/ic_profile"
+            android:title="Profile &amp; Settings" />
+    </group>
+
+    <item android:title="Session">
+        <menu>
+            <item
+                android:id="@+id/nav_admin_logout"
+                android:icon="@drawable/ic_logout"
+                android:title="Logout" />
+        </menu>
+    </item>
+</menu>

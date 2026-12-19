@@ -4,6 +4,8 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.util.Base64;
 
+import com.google.firebase.auth.FirebaseAuth;
+
 import org.json.JSONObject;
 
 import java.nio.charset.StandardCharsets;
@@ -182,6 +184,10 @@ public final class SessionManager {
         return role == null ? "" : role;
     }
 
+    public boolean isAdmin() {
+        return "Administrator".equalsIgnoreCase(getRole().trim());
+    }
+
     public boolean isRememberMe() {
         return rememberMe;
     }
@@ -196,6 +202,9 @@ public final class SessionManager {
 
     public boolean isAccessTokenExpired() {
         if (!hasSession()) return true;
+        if ("firebase_session".equals(accessToken)) {
+            return FirebaseAuth.getInstance().getCurrentUser() == null;
+        }
         long exp = expiresAtMs > 0 ? expiresAtMs : decodeJwtExpiryMs(accessToken);
         if (exp <= 0L) return false;
         return System.currentTimeMillis() + EXPIRY_BUFFER_MS >= exp;
@@ -203,6 +212,9 @@ public final class SessionManager {
 
     public boolean hasValidOrRefreshableSession() {
         if (!hasSession()) return false;
+        if ("firebase_session".equals(accessToken)) {
+            return FirebaseAuth.getInstance().getCurrentUser() != null;
+        }
         return !isAccessTokenExpired() || hasRefreshToken();
     }
 
