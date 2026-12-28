@@ -83,13 +83,20 @@
                     android:background="@drawable/bg_profile_avatar_ring"
                     android:padding="3dp">
 
+                    <com.airbnb.lottie.LottieAnimationView
+                        android:id="@+id/lottieLoginEspresso"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:visibility="gone" />
+
                     <ImageView
+                        android:id="@+id/imgLoginEspressoFallback"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:background="@drawable/bg_profile_avatar_inner"
                         android:padding="12dp"
                         android:src="@drawable/ic_coffee_cup"
-                        app:tint="#F5D5B3"
+                        app:tint="#E8DFD5"
                         android:contentDescription="Cafe House Logo" />
 
                 </FrameLayout>
@@ -100,7 +107,7 @@
                     android:layout_marginTop="8dp"
                     android:fontFamily="cursive"
                     android:text="Cafe House"
-                    android:textColor="#F5D5B3"
+                    android:textColor="#E8DFD5"
                     android:textSize="32sp"
                     android:textStyle="bold" />
 
@@ -110,7 +117,7 @@
                     android:layout_marginTop="1dp"
                     android:letterSpacing="0.16"
                     android:text="STAFF PORTAL"
-                    android:textColor="#E8C9AA"
+                    android:textColor="#C88A4B"
                     android:textSize="10sp"
                     android:textStyle="bold" />
 
@@ -202,7 +209,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Welcome Back"
-                android:textColor="#35180D"
+                android:textColor="#E8DFD5"
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
@@ -212,7 +219,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="3dp"
                 android:text="Sign in to manage orders, tables, menu &amp; daily reports."
-                android:textColor="#806B5B"
+                android:textColor="#9E8E82"
                 android:textSize="12sp" />
 
             <!-- INLINE ERROR BANNER -->
@@ -231,7 +238,7 @@
                     android:layout_width="18dp"
                     android:layout_height="18dp"
                     android:src="@drawable/ic_warning_alert"
-                    app:tint="#B33A32"
+                    app:tint="#C94A4A"
                     android:contentDescription="Error" />
 
                 <TextView
@@ -241,7 +248,7 @@
                     android:layout_marginStart="9dp"
                     android:layout_weight="1"
                     android:text="Invalid credentials."
-                    android:textColor="#B33A32"
+                    android:textColor="#C94A4A"
                     android:textSize="12sp"
                     android:textStyle="bold" />
 
@@ -278,7 +285,7 @@
                     android:paddingStart="13dp"
                     android:paddingEnd="13dp"
                     android:singleLine="true"
-                    android:textColor="#35180D"
+                    android:textColor="#E8DFD5"
                     android:textColorHint="#987B65"
                     android:textSize="13sp" />
 
@@ -327,7 +334,7 @@
                 android:paddingStart="13dp"
                 android:paddingEnd="13dp"
                 android:singleLine="true"
-                android:textColor="#35180D"
+                android:textColor="#E8DFD5"
                 android:textColorHint="#987B65"
                 android:textSize="13sp" />
 
@@ -359,7 +366,7 @@
                     android:paddingStart="13dp"
                     android:paddingEnd="46dp"
                     android:singleLine="true"
-                    android:textColor="#35180D"
+                    android:textColor="#E8DFD5"
                     android:textColorHint="#987B65"
                     android:textSize="13sp" />
 
@@ -389,7 +396,7 @@
                     android:id="@+id/chkRememberMe"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:buttonTint="#35180D"
+                    android:buttonTint="#E8DFD5"
                     android:checked="true"
                     android:text="Keep me signed in"
                     android:textColor="#70412B"
@@ -405,7 +412,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="HS256 JWT"
-                    android:textColor="#A66B35"
+                    android:textColor="#C88A4B"
                     android:textSize="10sp"
                     android:textStyle="bold" />
 
@@ -475,7 +482,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Default Staff Account"
-                    android:textColor="#35180D"
+                    android:textColor="#E8DFD5"
                     android:textSize="12sp"
                     android:textStyle="bold" />
 
@@ -484,7 +491,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:text="staff@cafehouse.local  •  Cafe@1234"
-                    android:textColor="#806B5B"
+                    android:textColor="#9E8E82"
                     android:textSize="10sp" />
 
             </LinearLayout>
@@ -500,7 +507,7 @@
                 android:paddingStart="12dp"
                 android:paddingEnd="12dp"
                 android:text="Fill Demo"
-                android:textColor="#35180D"
+                android:textColor="#E8DFD5"
                 android:textSize="11sp"
                 android:textStyle="bold" />
 

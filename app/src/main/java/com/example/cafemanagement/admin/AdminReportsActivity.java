@@ -58,7 +58,7 @@ public class AdminReportsActivity extends AppCompatActivity {
         if (!AdminNavHelper.ensureAdminOrRedirect(this)) return;
 
         setContentView(R.layout.activity_admin_reports);
-        getWindow().setStatusBarColor(Color.parseColor("#35180D"));
+        getWindow().setStatusBarColor(Color.parseColor("#0D0A09"));
 
         drawerLayout = findViewById(R.id.adminDrawerLayout);
         progressBar = findViewById(R.id.progressAdminReports);
@@ -105,10 +105,10 @@ public class AdminReportsActivity extends AppCompatActivity {
     private void styleTab(TextView tab, boolean selected) {
         if (selected) {
             tab.setBackgroundResource(R.drawable.bg_order_dark_button);
-            tab.setTextColor(Color.parseColor("#FFF1DE"));
+            tab.setTextColor(Color.parseColor("#E8DFD5"));
         } else {
             tab.setBackgroundResource(R.drawable.bg_order_filter);
-            tab.setTextColor(Color.parseColor("#35180D"));
+            tab.setTextColor(Color.parseColor("#E8DFD5"));
         }
     }
 
@@ -274,12 +274,12 @@ public class AdminReportsActivity extends AppCompatActivity {
         TextView tvLeft = new TextView(this);
         tvLeft.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         tvLeft.setText(left);
-        tvLeft.setTextColor(Color.parseColor("#35180D"));
+        tvLeft.setTextColor(Color.parseColor("#E8DFD5"));
         tvLeft.setTextSize(13f);
 
         TextView tvRight = new TextView(this);
         tvRight.setText(right);
-        tvRight.setTextColor(Color.parseColor("#806B5B"));
+        tvRight.setTextColor(Color.parseColor("#9E8E82"));
         tvRight.setTextSize(12f);
 
         row.addView(tvLeft);

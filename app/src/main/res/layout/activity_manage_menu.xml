@@ -87,7 +87,7 @@
                         android:layout_height="wrap_content"
                         android:text="Cafe House"
                         android:fontFamily="cursive"
-                        android:textColor="#F5D5B3"
+                        android:textColor="#E8DFD5"
                         android:textSize="28sp"
                         android:textStyle="bold"/>
 
@@ -97,7 +97,7 @@
                         android:layout_marginTop="1dp"
                         android:text="MANAGE MENU"
                         android:letterSpacing="0.12"
-                        android:textColor="#E8C9AA"
+                        android:textColor="#C88A4B"
                         android:textSize="10sp"
                         android:textStyle="bold"/>
 
@@ -108,7 +108,7 @@
                     android:layout_height="38dp"
                     android:padding="6dp"
                     android:src="@drawable/ic_menu_book"
-                    app:tint="#F5D5B3"
+                    app:tint="#E8DFD5"
                     android:contentDescription="Menu"/>
 
             </LinearLayout>
@@ -136,7 +136,7 @@
                 android:paddingStart="14dp"
                 android:paddingEnd="14dp"
                 android:singleLine="true"
-                android:textColor="#35180D"
+                android:textColor="#E8DFD5"
                 android:textColorHint="#987B65"
                 android:textSize="13sp"/>
 
@@ -159,7 +159,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
                     android:text="Categories"
-                    android:textColor="#35180D"
+                    android:textColor="#E8DFD5"
                     android:textSize="17sp"
                     android:textStyle="bold"/>
 
@@ -181,7 +181,7 @@
                         android:id="@+id/btnCategoryAll"
                         android:layout_width="wrap_content"
                         android:layout_height="38dp"
-                        android:backgroundTint="#35180D"
+                        android:backgroundTint="#E8DFD5"
                         android:minWidth="0dp"
                         android:minHeight="0dp"
                         android:paddingStart="16dp"
@@ -275,7 +275,7 @@
                     android:layout_weight="1"
                     android:layout_marginStart="8dp"
                     android:text="Cafe Menu Collection"
-                    android:textColor="#35180D"
+                    android:textColor="#E8DFD5"
                     android:textSize="18sp"
                     android:textStyle="bold"/>
 
@@ -283,7 +283,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="LIVE MENU"
-                    android:textColor="#A66B35"
+                    android:textColor="#C88A4B"
                     android:textSize="10sp"
                     android:textStyle="bold"
                     android:letterSpacing="0.08"/>
@@ -323,7 +323,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Cappuccino"
-                        android:textColor="#35180D"
+                        android:textColor="#E8DFD5"
                         android:textSize="15sp"
                         android:textStyle="bold"/>
 
@@ -333,7 +333,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
                         android:text="Freshly brewed coffee"
-                        android:textColor="#806B5B"
+                        android:textColor="#9E8E82"
                         android:textSize="11sp"/>
 
                     <TextView
@@ -341,7 +341,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
                         android:text="● Available"
-                        android:textColor="#638B48"
+                        android:textColor="#4E8D6A"
                         android:textStyle="bold"
                         android:textSize="10sp"/>
 
@@ -351,7 +351,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:text="Rs. 450"
-                        android:textColor="#A66B35"
+                        android:textColor="#C88A4B"
                         android:textSize="15sp"
                         android:textStyle="bold"/>
 
@@ -365,7 +365,7 @@
                     android:padding="0dp"
                     android:backgroundTint="#F3E5D3"
                     android:text="Edit"
-                    android:textColor="#35180D"
+                    android:textColor="#E8DFD5"
                     android:textStyle="bold"
                     android:textSize="11sp"
                     android:singleLine="true"/>
@@ -405,7 +405,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Cold Coffee"
-                        android:textColor="#35180D"
+                        android:textColor="#E8DFD5"
                         android:textSize="15sp"
                         android:textStyle="bold"/>
 
@@ -415,7 +415,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
                         android:text="Chilled coffee delight"
-                        android:textColor="#806B5B"
+                        android:textColor="#9E8E82"
                         android:textSize="11sp"/>
 
                     <TextView
@@ -423,7 +423,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
                         android:text="● Available"
-                        android:textColor="#638B48"
+                        android:textColor="#4E8D6A"
                         android:textStyle="bold"
                         android:textSize="10sp"/>
 
@@ -433,7 +433,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:text="Rs. 550"
-                        android:textColor="#A66B35"
+                        android:textColor="#C88A4B"
                         android:textSize="15sp"
                         android:textStyle="bold"/>
 
@@ -447,7 +447,7 @@
                     android:padding="0dp"
                     android:backgroundTint="#F3E5D3"
                     android:text="Edit"
-                    android:textColor="#35180D"
+                    android:textColor="#E8DFD5"
                     android:textStyle="bold"
                     android:textSize="11sp"
                     android:singleLine="true"/>
@@ -487,7 +487,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Club Sandwich"
-                        android:textColor="#35180D"
+                        android:textColor="#E8DFD5"
                         android:textSize="15sp"
                         android:textStyle="bold"/>
 
@@ -497,7 +497,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
                         android:text="Fresh and delicious"
-                        android:textColor="#806B5B"
+                        android:textColor="#9E8E82"
                         android:textSize="11sp"/>
 
                     <TextView
@@ -505,7 +505,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
                         android:text="● Available"
-                        android:textColor="#638B48"
+                        android:textColor="#4E8D6A"
                         android:textStyle="bold"
                         android:textSize="10sp"/>
 
@@ -515,7 +515,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:text="Rs. 650"
-                        android:textColor="#A66B35"
+                        android:textColor="#C88A4B"
                         android:textSize="15sp"
                         android:textStyle="bold"/>
 
@@ -529,7 +529,7 @@
                     android:padding="0dp"
                     android:backgroundTint="#F3E5D3"
                     android:text="Edit"
-                    android:textColor="#35180D"
+                    android:textColor="#E8DFD5"
                     android:textStyle="bold"
                     android:textSize="11sp"
                     android:singleLine="true"/>

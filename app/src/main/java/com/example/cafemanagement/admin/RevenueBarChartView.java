@@ -47,20 +47,20 @@ public class RevenueBarChartView extends View {
     private void init(Context context) {
         float density = context.getResources().getDisplayMetrics().density;
 
-        barPaint.setColor(Color.parseColor("#A66B35"));
+        barPaint.setColor(Color.parseColor("#3A2B24"));
         barPaint.setStyle(Paint.Style.FILL);
 
-        barHighlightPaint.setColor(Color.parseColor("#35180D"));
+        barHighlightPaint.setColor(Color.parseColor("#C88A4B"));
         barHighlightPaint.setStyle(Paint.Style.FILL);
 
-        gridPaint.setColor(Color.parseColor("#E9CBAA"));
+        gridPaint.setColor(Color.parseColor("#3A2B24"));
         gridPaint.setStrokeWidth(1f * density);
 
-        labelPaint.setColor(Color.parseColor("#806B5B"));
+        labelPaint.setColor(Color.parseColor("#9E8E82"));
         labelPaint.setTextSize(10.5f * density);
         labelPaint.setTextAlign(Paint.Align.CENTER);
 
-        valuePaint.setColor(Color.parseColor("#35180D"));
+        valuePaint.setColor(Color.parseColor("#E8DFD5"));
         valuePaint.setTextSize(9.5f * density);
         valuePaint.setTextAlign(Paint.Align.CENTER);
     }

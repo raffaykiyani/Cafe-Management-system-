@@ -4,64 +4,89 @@
     android:id="@+id/adminDrawerLayout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/app_background">
+    android:background="@drawable/bg_coffee_beans_pattern">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <LinearLayout
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@color/primary"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="16dp">
-
-            <ImageButton
-                android:id="@+id/btnReportsMenu"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Menu"
-                android:src="@drawable/ic_menu_hamburger"
-                app:tint="@color/onPrimary" />
+            android:layout_height="84dp"
+            android:layout_marginStart="14dp"
+            android:layout_marginTop="12dp"
+            android:layout_marginEnd="14dp"
+            android:background="@drawable/bg_order_header"
+            android:elevation="3dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp">
 
             <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Reports &amp; Analytics"
-                    android:textColor="@color/onPrimary"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
+                <ImageButton
+                    android:id="@+id/btnReportsMenu"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Menu"
+                    android:src="@drawable/ic_menu_hamburger"
+                    app:tint="#E8DFD5" />
 
-                <TextView
-                    android:id="@+id/txtAdminReportRange"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:text="Today (Asia/Karachi)"
-                    android:textColor="@color/secondary"
-                    android:textSize="11sp" />
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="cursive"
+                        android:text="Cafe House"
+                        android:textColor="#E8DFD5"
+                        android:textSize="25sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/txtAdminReportRange"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:letterSpacing="0.08"
+                        android:maxLines="1"
+                        android:text="REPORTS · TODAY (ASIA/KARACHI)"
+                        android:textColor="#C88A4B"
+                        android:textSize="9.5sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnShareAdminReport"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minHeight="34dp"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:text="Export"
+                    android:textAllCaps="false"
+                    android:textColor="#F5EFE8"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="#241B17"
+                    app:cornerRadius="10dp"
+                    app:strokeColor="#C88A4B"
+                    app:strokeWidth="1dp" />
             </LinearLayout>
-
-            <Button
-                android:id="@+id/btnShareAdminReport"
-                android:layout_width="wrap_content"
-                android:layout_height="36dp"
-                android:backgroundTint="@color/accent"
-                android:text="Export"
-                android:textAllCaps="false"
-                android:textColor="@color/white"
-                android:textSize="12sp" />
-        </LinearLayout>
+        </FrameLayout>
 
         <ProgressBar
             android:id="@+id/progressAdminReports"
@@ -111,7 +136,7 @@
                     android:paddingEnd="14dp"
                     android:paddingBottom="7dp"
                     android:text="Weekly"
-                    android:textColor="@color/text_primary"
+                    android:textColor="#F5EFE8"
                     android:textSize="12sp" />
 
                 <TextView
@@ -125,7 +150,7 @@
                     android:paddingEnd="14dp"
                     android:paddingBottom="7dp"
                     android:text="Monthly"
-                    android:textColor="@color/text_primary"
+                    android:textColor="#F5EFE8"
                     android:textSize="12sp" />
 
                 <TextView
@@ -139,7 +164,7 @@
                     android:paddingEnd="14dp"
                     android:paddingBottom="7dp"
                     android:text="Custom Range"
-                    android:textColor="@color/text_primary"
+                    android:textColor="#F5EFE8"
                     android:textSize="12sp" />
             </LinearLayout>
         </HorizontalScrollView>
@@ -165,7 +190,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="6dp"
                         android:layout_weight="1"
-                        app:cardBackgroundColor="@color/white"
+                        app:cardBackgroundColor="#1B1411"
                         app:cardCornerRadius="14dp"
                         app:cardElevation="2dp">
 
@@ -179,7 +204,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Paid Revenue"
-                                android:textColor="@color/text_secondary"
+                                android:textColor="#C8B9AC"
                                 android:textSize="12sp" />
 
                             <TextView
@@ -199,7 +224,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
                         android:layout_weight="1"
-                        app:cardBackgroundColor="@color/white"
+                        app:cardBackgroundColor="#1B1411"
                         app:cardCornerRadius="14dp"
                         app:cardElevation="2dp">
 
@@ -213,7 +238,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Total Orders"
-                                android:textColor="@color/text_secondary"
+                                android:textColor="#C8B9AC"
                                 android:textSize="12sp" />
 
                             <TextView
@@ -240,7 +265,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="6dp"
                         android:layout_weight="1"
-                        app:cardBackgroundColor="@color/white"
+                        app:cardBackgroundColor="#1B1411"
                         app:cardCornerRadius="14dp"
                         app:cardElevation="2dp">
 
@@ -254,7 +279,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Completed Orders"
-                                android:textColor="@color/text_secondary"
+                                android:textColor="#C8B9AC"
                                 android:textSize="12sp" />
 
                             <TextView
@@ -274,7 +299,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
                         android:layout_weight="1"
-                        app:cardBackgroundColor="@color/white"
+                        app:cardBackgroundColor="#1B1411"
                         app:cardCornerRadius="14dp"
                         app:cardElevation="2dp">
 
@@ -288,7 +313,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Cancelled Orders"
-                                android:textColor="@color/text_secondary"
+                                android:textColor="#C8B9AC"
                                 android:textSize="12sp" />
 
                             <TextView
@@ -309,7 +334,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
-                    app:cardBackgroundColor="@color/white"
+                    app:cardBackgroundColor="#1B1411"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="2dp">
 
@@ -323,7 +348,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Paid Revenue Trend"
-                            android:textColor="@color/text_primary"
+                            android:textColor="#F5EFE8"
                             android:textSize="15sp"
                             android:textStyle="bold" />
 
@@ -340,7 +365,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
-                    app:cardBackgroundColor="@color/white"
+                    app:cardBackgroundColor="#1B1411"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="2dp">
 
@@ -354,7 +379,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Best-Selling Menu Items"
-                            android:textColor="@color/text_primary"
+                            android:textColor="#F5EFE8"
                             android:textSize="15sp"
                             android:textStyle="bold" />
 
@@ -372,7 +397,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
-                    app:cardBackgroundColor="@color/white"
+                    app:cardBackgroundColor="#1B1411"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="2dp">
 
@@ -386,7 +411,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Low-Performing Menu Items"
-                            android:textColor="@color/text_primary"
+                            android:textColor="#F5EFE8"
                             android:textSize="15sp"
                             android:textStyle="bold" />
 
@@ -404,7 +429,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
-                    app:cardBackgroundColor="@color/white"
+                    app:cardBackgroundColor="#1B1411"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="2dp">
 
@@ -418,7 +443,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Inventory &amp; Shortage Statistics"
-                            android:textColor="@color/text_primary"
+                            android:textColor="#F5EFE8"
                             android:textSize="15sp"
                             android:textStyle="bold" />
 
@@ -429,7 +454,7 @@
                             android:layout_marginTop="8dp"
                             android:lineSpacingExtra="4dp"
                             android:text="Loading..."
-                            android:textColor="@color/text_secondary"
+                            android:textColor="#C8B9AC"
                             android:textSize="13sp" />
                     </LinearLayout>
                 </androidx.cardview.widget.CardView>
@@ -440,7 +465,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
                     android:layout_marginBottom="20dp"
-                    app:cardBackgroundColor="@color/white"
+                    app:cardBackgroundColor="#1B1411"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="2dp">
 
@@ -454,7 +479,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Staff Performance (Recorded Orders)"
-                            android:textColor="@color/text_primary"
+                            android:textColor="#F5EFE8"
                             android:textSize="15sp"
                             android:textStyle="bold" />
 

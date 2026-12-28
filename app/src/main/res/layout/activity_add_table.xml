@@ -86,7 +86,7 @@
                         android:layout_height="wrap_content"
                         android:text="Cafe House"
                         android:fontFamily="cursive"
-                        android:textColor="#F5D5B3"
+                        android:textColor="#E8DFD5"
                         android:textSize="28sp"
                         android:textStyle="bold"/>
 
@@ -96,7 +96,7 @@
                         android:layout_marginTop="1dp"
                         android:text="ADD NEW TABLE"
                         android:letterSpacing="0.12"
-                        android:textColor="#E8C9AA"
+                        android:textColor="#C88A4B"
                         android:textSize="10sp"
                         android:textStyle="bold"/>
 
@@ -107,7 +107,7 @@
                     android:layout_height="38dp"
                     android:padding="6dp"
                     android:src="@drawable/ic_manage_tables"
-                    app:tint="#F5D5B3"
+                    app:tint="#E8DFD5"
                     android:contentDescription="Add table"/>
 
             </LinearLayout>
@@ -149,7 +149,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
                         android:text="Table Details"
-                        android:textColor="#35180D"
+                        android:textColor="#E8DFD5"
                         android:textSize="17sp"
                         android:textStyle="bold" />
 
@@ -159,7 +159,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Create a new seating arrangement for your café."
-                    android:textColor="#806B5B"
+                    android:textColor="#9E8E82"
                     android:textSize="11sp"
                     android:layout_marginTop="3dp"
                     android:layout_marginBottom="16dp" />
@@ -183,7 +183,7 @@
                     android:hint="e.g. Table 13"
                     android:inputType="textCapWords"
                     android:paddingHorizontal="14dp"
-                    android:textColor="#35180D"
+                    android:textColor="#E8DFD5"
                     android:textColorHint="#987B65"
                     android:textSize="13sp" />
 
@@ -206,7 +206,7 @@
                     android:hint="Number of seats"
                     android:inputType="number"
                     android:paddingHorizontal="14dp"
-                    android:textColor="#35180D"
+                    android:textColor="#E8DFD5"
                     android:textColorHint="#987B65"
                     android:textSize="13sp" />
 
@@ -262,7 +262,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="First Reservation"
-                            android:textColor="#35180D"
+                            android:textColor="#E8DFD5"
                             android:textSize="16sp"
                             android:textStyle="bold" />
 
@@ -270,7 +270,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Optional • You can add this later"
-                            android:textColor="#806B5B"
+                            android:textColor="#9E8E82"
                             android:textSize="11sp"
                             android:layout_marginTop="2dp" />
 
@@ -280,7 +280,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="OPTIONAL"
-                        android:textColor="#A66B35"
+                        android:textColor="#C88A4B"
                         android:textSize="9sp"
                         android:textStyle="bold"
                         android:background="@drawable/bg_icon_badge"
@@ -315,7 +315,7 @@
                     android:hint="Enter customer name"
                     android:inputType="textCapWords"
                     android:paddingHorizontal="14dp"
-                    android:textColor="#35180D"
+                    android:textColor="#E8DFD5"
                     android:textColorHint="#987B65"
                     android:textSize="13sp" />
 
@@ -338,7 +338,7 @@
                     android:hint="Enter guest count"
                     android:inputType="number"
                     android:paddingHorizontal="14dp"
-                    android:textColor="#35180D"
+                    android:textColor="#E8DFD5"
                     android:textColorHint="#987B65"
                     android:textSize="13sp" />
 
@@ -363,7 +363,7 @@
                     android:clickable="true"
                     android:drawableEnd="@drawable/ic_calendar"
                     android:paddingHorizontal="14dp"
-                    android:textColor="#35180D"
+                    android:textColor="#E8DFD5"
                     android:textColorHint="#987B65"
                     android:textSize="13sp" />
 
@@ -400,7 +400,7 @@
                             android:focusable="false"
                             android:clickable="true"
                             android:paddingHorizontal="12dp"
-                            android:textColor="#35180D"
+                            android:textColor="#E8DFD5"
                             android:textColorHint="#987B65"
                             android:textSize="13sp" />
 
@@ -433,7 +433,7 @@
                             android:focusable="false"
                             android:clickable="true"
                             android:paddingHorizontal="12dp"
-                            android:textColor="#35180D"
+                            android:textColor="#E8DFD5"
                             android:textColorHint="#987B65"
                             android:textSize="13sp" />
 
@@ -466,7 +466,7 @@
                 android:backgroundTint="@null"
                 android:text="Cancel"
                 android:textAllCaps="false"
-                android:textColor="#35180D"
+                android:textColor="#E8DFD5"
                 android:textSize="13sp"
                 android:textStyle="bold" />
 

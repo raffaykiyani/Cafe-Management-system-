@@ -188,6 +188,22 @@ public final class SessionManager {
         return "Administrator".equalsIgnoreCase(getRole().trim());
     }
 
+    public boolean canViewAllShiftLogs() {
+        return hasValidOrRefreshableSession() && isAdmin();
+    }
+
+    public boolean canManageAnyShift() {
+        return hasValidOrRefreshableSession() && isAdmin();
+    }
+
+    public boolean canManageLoyaltyCustomers() {
+        return hasValidOrRefreshableSession();
+    }
+
+    public boolean canDeleteLoyaltyCustomer() {
+        return hasValidOrRefreshableSession() && isAdmin();
+    }
+
     public boolean isRememberMe() {
         return rememberMe;
     }

@@ -86,7 +86,7 @@
                         android:layout_height="wrap_content"
                         android:text="Cafe House"
                         android:fontFamily="cursive"
-                        android:textColor="#F5D5B3"
+                        android:textColor="#E8DFD5"
                         android:textSize="28sp"
                         android:textStyle="bold"/>
 
@@ -96,7 +96,7 @@
                         android:layout_marginTop="1dp"
                         android:text="ADD MENU ITEM"
                         android:letterSpacing="0.12"
-                        android:textColor="#E8C9AA"
+                        android:textColor="#C88A4B"
                         android:textSize="10sp"
                         android:textStyle="bold"/>
 
@@ -107,7 +107,7 @@
                     android:layout_height="38dp"
                     android:padding="6dp"
                     android:src="@drawable/ic_coffee_cup"
-                    app:tint="#F5D5B3"
+                    app:tint="#E8DFD5"
                     android:contentDescription="Add Product"/>
 
             </LinearLayout>
@@ -149,7 +149,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
                         android:text="Product Information"
-                        android:textColor="#35180D"
+                        android:textColor="#E8DFD5"
                         android:textSize="17sp"
                         android:textStyle="bold"/>
 
@@ -160,7 +160,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
                     android:text="Enter the details of your new café menu item."
-                    android:textColor="#806B5B"
+                    android:textColor="#9E8E82"
                     android:textSize="11sp"/>
 
                 <!-- PRODUCT NAME -->
@@ -184,7 +184,7 @@
                     android:paddingStart="13dp"
                     android:paddingEnd="13dp"
                     android:singleLine="true"
-                    android:textColor="#35180D"
+                    android:textColor="#E8DFD5"
                     android:textColorHint="#987B65"
                     android:textSize="13sp"/>
 
@@ -224,7 +224,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:text="No product image selected"
-                        android:textColor="#806B5B"
+                        android:textColor="#9E8E82"
                         android:textSize="11sp"/>
 
                     <Button
@@ -236,7 +236,7 @@
                         android:backgroundTint="@null"
                         android:text="Choose Image from Gallery"
                         android:textAllCaps="false"
-                        android:textColor="#35180D"
+                        android:textColor="#E8DFD5"
                         android:textSize="12sp"
                         android:textStyle="bold"/>
 
@@ -262,7 +262,7 @@
                     android:gravity="top"
                     android:hint="Describe ingredients, taste and preparation..."
                     android:padding="13dp"
-                    android:textColor="#35180D"
+                    android:textColor="#E8DFD5"
                     android:textColorHint="#987B65"
                     android:textSize="13sp"/>
 
@@ -288,7 +288,7 @@
                     android:paddingStart="13dp"
                     android:paddingEnd="13dp"
                     android:singleLine="true"
-                    android:textColor="#35180D"
+                    android:textColor="#E8DFD5"
                     android:textColorHint="#987B65"
                     android:textSize="13sp"/>
 
@@ -339,7 +339,7 @@
                 android:backgroundTint="@null"
                 android:text="Cancel"
                 android:textAllCaps="false"
-                android:textColor="#35180D"
+                android:textColor="#E8DFD5"
                 android:textStyle="bold"
                 android:textSize="13sp"/>
 

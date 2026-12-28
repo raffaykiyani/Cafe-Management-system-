@@ -53,7 +53,7 @@ public class AdminShortageReportsActivity extends AppCompatActivity {
         if (!AdminNavHelper.ensureAdminOrRedirect(this)) return;
 
         setContentView(R.layout.activity_admin_shortage_reports);
-        getWindow().setStatusBarColor(Color.parseColor("#35180D"));
+        getWindow().setStatusBarColor(Color.parseColor("#0D0A09"));
 
         drawerLayout = findViewById(R.id.adminDrawerLayout);
         progressBar = findViewById(R.id.progressShortages);
@@ -92,10 +92,10 @@ public class AdminShortageReportsActivity extends AppCompatActivity {
     private void styleChip(TextView chip, boolean selected) {
         if (selected) {
             chip.setBackgroundResource(R.drawable.bg_order_dark_button);
-            chip.setTextColor(Color.parseColor("#FFF1DE"));
+            chip.setTextColor(Color.parseColor("#E8DFD5"));
         } else {
             chip.setBackgroundResource(R.drawable.bg_order_filter);
-            chip.setTextColor(Color.parseColor("#35180D"));
+            chip.setTextColor(Color.parseColor("#E8DFD5"));
         }
     }
 
@@ -252,7 +252,7 @@ public class AdminShortageReportsActivity extends AppCompatActivity {
             boolean resolved = "Resolved".equalsIgnoreCase(r.status);
             h.txtStatus.setText(resolved ? "Resolved" : "Pending");
             h.txtStatus.setBackgroundTintList(ColorStateList.valueOf(
-                    Color.parseColor(resolved ? "#638B48" : "#E58B32")));
+                    Color.parseColor(resolved ? "#4E8D6A" : "#D97724")));
             String note = "Reported by: " + r.reportedBy
                     + (r.notes.isEmpty() ? "" : "\n" + r.notes)
                     + (resolved && !r.resolutionNotes.isEmpty() ? "\nResolution: " + r.resolutionNotes : "");

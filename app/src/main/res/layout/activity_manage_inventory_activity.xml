@@ -88,7 +88,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="cursive"
                         android:text="Cafe House"
-                        android:textColor="#F5D5B3"
+                        android:textColor="#E8DFD5"
                         android:textSize="28sp"
                         android:textStyle="bold" />
 
@@ -98,7 +98,7 @@
                         android:layout_marginTop="1dp"
                         android:letterSpacing="0.12"
                         android:text="MANAGE INVENTORY"
-                        android:textColor="#E8C9AA"
+                        android:textColor="#C88A4B"
                         android:textSize="10sp"
                         android:textStyle="bold" />
 
@@ -109,7 +109,7 @@
                     android:layout_height="38dp"
                     android:padding="6dp"
                     android:src="@drawable/ic_inventory_box"
-                    app:tint="#F5D5B3"
+                    app:tint="#E8DFD5"
                     android:contentDescription="Inventory"/>
 
             </LinearLayout>
@@ -149,7 +149,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
                     android:text="0"
-                    android:textColor="#35180D"
+                    android:textColor="#E8DFD5"
                     android:textSize="20sp"
                     android:textStyle="bold" />
 
@@ -185,7 +185,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
                     android:text="0"
-                    android:textColor="#E58B32"
+                    android:textColor="#D97724"
                     android:textSize="20sp"
                     android:textStyle="bold" />
 
@@ -227,7 +227,7 @@
                     android:autoSizeStepGranularity="1sp"
                     android:singleLine="true"
                     android:text="Rs. 0"
-                    android:textColor="#638B48"
+                    android:textColor="#4E8D6A"
                     android:textSize="15sp"
                     android:textStyle="bold" />
 
@@ -264,7 +264,7 @@
                 android:paddingStart="14dp"
                 android:paddingEnd="14dp"
                 android:singleLine="true"
-                android:textColor="#35180D"
+                android:textColor="#E8DFD5"
                 android:textColorHint="#987B65"
                 android:textSize="13sp" />
 
@@ -288,7 +288,7 @@
                     android:layout_weight="1"
                     android:layout_marginStart="8dp"
                     android:text="Stock Supplies"
-                    android:textColor="#35180D"
+                    android:textColor="#E8DFD5"
                     android:textSize="18sp"
                     android:textStyle="bold" />
 
@@ -301,7 +301,7 @@
                     android:paddingEnd="10dp"
                     android:paddingBottom="5dp"
                     android:text="LIVE STOCK"
-                    android:textColor="#A66B35"
+                    android:textColor="#C88A4B"
                     android:textSize="9sp"
                     android:textStyle="bold" />
 

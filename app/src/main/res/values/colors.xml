@@ -1,32 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <!-- Primary Coffee Colors (Unified Manage Orders Palette) -->
-    <color name="primary">#35180D</color>
-    <color name="onPrimary">#FFF1DE</color>
+    <!-- Cafe House Spatial OS — Dark Roasted Espresso Palette -->
+    <color name="canvas_obsidian">#0D0A09</color>
+    <color name="glass_surface">#1B1411</color>
+    <color name="glass_surface_alpha">#E61B1411</color>
+    <color name="elevated_surface">#241B17</color>
+    <color name="glass_border">#3A2B24</color>
 
-    <!-- Secondary and Accent -->
-    <color name="secondary">#F5D5B3</color>
-    <color name="onSecondary">#35180D</color>
-    <color name="accent">#A66B35</color>
+    <!-- Brand & Semantic Accents -->
+    <color name="accent_crema">#C88A4B</color>
+    <color name="status_success">#4E8D6A</color>
+    <color name="status_warning">#D97724</color>
+    <color name="status_danger">#C94A4A</color>
 
-    <!-- Backgrounds -->
-    <color name="app_background">#F6EBDD</color>
-    <color name="card_background">#FFF2E0</color>
+    <!-- Typography -->
+    <color name="text_milk">#E8DFD5</color>
+    <color name="text_roast_muted">#9E8E82</color>
 
-    <!-- Text -->
-    <color name="text_primary">#35180D</color>
-    <color name="text_secondary">#806B5B</color>
+    <!-- Backward-Compatible Aliases Mapped to Dark Espresso Tokens -->
+    <color name="primary">#C88A4B</color>
+    <color name="onPrimary">#0D0A09</color>
+    <color name="secondary">#241B17</color>
+    <color name="onSecondary">#E8DFD5</color>
+    <color name="accent">#C88A4B</color>
 
-    <!-- Status Colors -->
-    <color name="success">#638B48</color>
-    <color name="warning">#E58B32</color>
-    <color name="danger">#B33A32</color>
+    <color name="app_background">#0D0A09</color>
+    <color name="card_background">#1B1411</color>
 
-    <!-- Borders -->
-    <color name="border">#E9CBAA</color>
+    <color name="text_primary">#E8DFD5</color>
+    <color name="text_secondary">#9E8E82</color>
 
-    <!-- Basic Colors -->
+    <color name="success">#4E8D6A</color>
+    <color name="warning">#D97724</color>
+    <color name="danger">#C94A4A</color>
+
+    <color name="border">#3A2B24</color>
+
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 

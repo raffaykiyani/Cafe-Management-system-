@@ -1,0 +1,12 @@
+.venv/
+venv/
+.env
+__pycache__/
+*.pyc
+*.pyo
+logs/
+snapshots/
+models/*.pt
+models/*.onnx
+serviceAccountKey*.json
+*firebase-adminsdk*.json

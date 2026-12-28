@@ -94,7 +94,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="cursive"
                             android:text="Cafe House"
-                            android:textColor="#F5D5B3"
+                            android:textColor="#E8DFD5"
                             android:textSize="28sp"
                             android:textStyle="bold" />
 
@@ -104,7 +104,7 @@
                             android:layout_marginTop="1dp"
                             android:letterSpacing="0.12"
                             android:text="MY PROFILE"
-                            android:textColor="#E8C9AA"
+                            android:textColor="#C88A4B"
                             android:textSize="10sp"
                             android:textStyle="bold" />
 
@@ -115,7 +115,7 @@
                         android:layout_height="38dp"
                         android:padding="6dp"
                         android:src="@drawable/ic_person_badge"
-                        app:tint="#F5D5B3"
+                        app:tint="#E8DFD5"
                         android:contentDescription="Profile" />
 
                 </LinearLayout>
@@ -148,7 +148,7 @@
                         android:background="@drawable/bg_profile_avatar_inner"
                         android:gravity="center"
                         android:text="S"
-                        android:textColor="#F5D5B3"
+                        android:textColor="#E8DFD5"
                         android:textSize="36sp"
                         android:textStyle="bold" />
                 </FrameLayout>
@@ -160,7 +160,7 @@
                     android:layout_marginTop="14dp"
                     android:gravity="center"
                     android:text="Staff Member"
-                    android:textColor="#35180D"
+                    android:textColor="#E8DFD5"
                     android:textSize="21sp"
                     android:textStyle="bold" />
 
@@ -170,7 +170,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="5dp"
                     android:text="Café Staff"
-                    android:textColor="#A66B35"
+                    android:textColor="#C88A4B"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -178,14 +178,14 @@
                     android:layout_width="48dp"
                     android:layout_height="3dp"
                     android:layout_marginTop="14dp"
-                    android:background="#A66B35" />
+                    android:background="#C88A4B" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
                     android:text="STAFF ACCOUNT"
-                    android:textColor="#806B5B"
+                    android:textColor="#9E8E82"
                     android:textSize="10sp"
                     android:textStyle="bold"
                     android:letterSpacing="0.12" />
@@ -199,7 +199,7 @@
                 android:layout_marginStart="19dp"
                 android:layout_marginTop="20dp"
                 android:text="PERSONAL INFORMATION"
-                android:textColor="#806B5B"
+                android:textColor="#9E8E82"
                 android:textSize="11sp"
                 android:textStyle="bold"
                 android:letterSpacing="0.10" />
@@ -242,7 +242,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Full Name"
-                            android:textColor="#806B5B"
+                            android:textColor="#9E8E82"
                             android:textSize="11sp" />
 
                         <TextView
@@ -251,7 +251,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="3dp"
                             android:text="Not available"
-                            android:textColor="#35180D"
+                            android:textColor="#E8DFD5"
                             android:textSize="14sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -290,7 +290,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Email Address"
-                            android:textColor="#806B5B"
+                            android:textColor="#9E8E82"
                             android:textSize="11sp" />
 
                         <TextView
@@ -299,7 +299,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="3dp"
                             android:text="Not available"
-                            android:textColor="#35180D"
+                            android:textColor="#E8DFD5"
                             android:textSize="14sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -338,7 +338,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Account Role"
-                            android:textColor="#806B5B"
+                            android:textColor="#9E8E82"
                             android:textSize="11sp" />
 
                         <TextView
@@ -347,7 +347,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="3dp"
                             android:text="Not available"
-                            android:textColor="#35180D"
+                            android:textColor="#E8DFD5"
                             android:textSize="14sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -362,7 +362,7 @@
                 android:layout_marginStart="19dp"
                 android:layout_marginTop="20dp"
                 android:text="ACCOUNT SETTINGS"
-                android:textColor="#806B5B"
+                android:textColor="#9E8E82"
                 android:textSize="11sp"
                 android:textStyle="bold"
                 android:letterSpacing="0.10" />
@@ -382,9 +382,31 @@
                 android:paddingEnd="20dp"
                 android:text="Edit Profile"
                 android:textAllCaps="false"
-                android:textColor="#35180D"
+                android:textColor="#E8DFD5"
                 android:textSize="14sp"
                 android:textStyle="bold" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnStaffAiAssistant"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="10dp"
+                android:layout_marginEnd="16dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:text="AI Shift Assistant"
+                android:textAllCaps="false"
+                android:textColor="#F5EFE8"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                app:backgroundTint="#1B1411"
+                app:cornerRadius="14dp"
+                app:strokeColor="#C88A4B"
+                app:strokeWidth="1dp" />
 
             <Button
                 android:id="@+id/btnLogout"

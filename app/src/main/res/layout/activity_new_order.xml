@@ -87,7 +87,7 @@
                         android:layout_height="wrap_content"
                         android:text="Cafe House"
                         android:fontFamily="cursive"
-                        android:textColor="#F5D5B3"
+                        android:textColor="#E8DFD5"
                         android:textSize="28sp"
                         android:textStyle="bold"/>
 
@@ -97,7 +97,7 @@
                         android:layout_marginTop="1dp"
                         android:text="NEW ORDER"
                         android:letterSpacing="0.12"
-                        android:textColor="#E8C9AA"
+                        android:textColor="#C88A4B"
                         android:textSize="10sp"
                         android:textStyle="bold"/>
 
@@ -108,7 +108,7 @@
                     android:layout_height="38dp"
                     android:padding="6dp"
                     android:src="@drawable/ic_cart_summary"
-                    app:tint="#F5D5B3"
+                    app:tint="#E8DFD5"
                     android:contentDescription="New Order"/>
 
             </LinearLayout>
@@ -152,7 +152,7 @@
                         android:text="Select Table"
                         android:textSize="15sp"
                         android:textStyle="bold"
-                        android:textColor="#35180D"/>
+                        android:textColor="#E8DFD5"/>
 
                 </LinearLayout>
 
@@ -188,7 +188,7 @@
                     android:text="Menu Categories"
                     android:textSize="17sp"
                     android:textStyle="bold"
-                    android:textColor="#35180D"/>
+                    android:textColor="#E8DFD5"/>
 
             </LinearLayout>
 
@@ -302,7 +302,7 @@
                     android:text="Available Items"
                     android:textSize="17sp"
                     android:textStyle="bold"
-                    android:textColor="#35180D"/>
+                    android:textColor="#E8DFD5"/>
 
             </LinearLayout>
 
@@ -323,7 +323,7 @@
                 android:gravity="center"
                 android:padding="18dp"
                 android:text="No items available in this category."
-                android:textColor="#806B5B"
+                android:textColor="#9E8E82"
                 android:textSize="13sp"
                 android:visibility="gone" />
 
@@ -357,7 +357,7 @@
                         android:text="Order Summary"
                         android:textSize="17sp"
                         android:textStyle="bold"
-                        android:textColor="#35180D"/>
+                        android:textColor="#E8DFD5"/>
 
                     <TextView
                         android:id="@+id/btnClearCart"
@@ -390,7 +390,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="No items added yet"
-                    android:textColor="#806B5B"
+                    android:textColor="#9E8E82"
                     android:textSize="13sp"
                     android:paddingBottom="10dp"/>
 
@@ -411,7 +411,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="Total Amount"
-                        android:textColor="#35180D"
+                        android:textColor="#E8DFD5"
                         android:textSize="15sp"
                         android:textStyle="bold"/>
 
@@ -420,7 +420,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Rs. 0"
-                        android:textColor="#A66B35"
+                        android:textColor="#C88A4B"
                         android:textSize="19sp"
                         android:textStyle="bold"/>
 

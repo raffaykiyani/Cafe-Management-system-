@@ -20,6 +20,17 @@ public class TableData {
         public String status;
         public String location;
 
+        // Computer Vision & Occupancy Telemetry (optional / backward-compatible)
+        public String occupancySource = "manual";
+        public int detectedPeopleCount = 0;
+        public long occupancyStartedAt = 0L;
+        public long lastOccupancyUpdate = 0L;
+        public String cameraStatus = "Offline";
+        public String cameraId = "";
+        public String zoneId = "";
+        public double detectionConfidence = 0.0;
+        public boolean manualOverride = false;
+
         public CafeTable(String name, int seats, String status, String location) {
             this.name = name;
             this.seats = seats;

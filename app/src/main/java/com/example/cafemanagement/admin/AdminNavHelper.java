@@ -96,8 +96,18 @@ public final class AdminNavHelper {
                 activity.startActivity(new Intent(activity, ManageReservationsActivity.class));
             } else if (id == R.id.nav_admin_tables) {
                 activity.startActivity(new Intent(activity, ManageTablesActivity.class));
+            } else if (id == R.id.nav_admin_smart_tables) {
+                activity.startActivity(new Intent(activity, com.example.cafemanagement.TableOccupancyDashboardActivity.class));
             } else if (id == R.id.nav_admin_reports) {
                 launchAdminScreen(activity, AdminReportsActivity.class);
+            } else if (id == R.id.nav_admin_forecast) {
+                activity.startActivity(new Intent(activity, com.example.cafemanagement.ForecastClosingActivity.class));
+            } else if (id == R.id.nav_admin_kds) {
+                activity.startActivity(new Intent(activity, com.example.cafemanagement.KitchenDisplayActivity.class));
+            } else if (id == R.id.nav_admin_loyalty) {
+                activity.startActivity(new Intent(activity, com.example.cafemanagement.CustomerLoyaltyActivity.class));
+            } else if (id == R.id.nav_admin_attendance) {
+                activity.startActivity(new Intent(activity, com.example.cafemanagement.StaffAttendanceActivity.class));
             } else if (id == R.id.nav_admin_ai) {
                 launchAdminScreen(activity, AdminAiAssistantActivity.class);
             } else if (id == R.id.nav_admin_profile) {

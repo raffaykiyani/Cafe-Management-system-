@@ -39,10 +39,10 @@ public class ManageReservationsActivity extends AppCompatActivity {
 
     private String currentFilter = "All";
 
-    private final int teal = Color.parseColor("#35180D");
-    private final int darkTeal = Color.parseColor("#638B48");
-    private final int darkText = Color.parseColor("#35180D");
-    private final int secondaryText = Color.parseColor("#806B5B");
+    private final int teal = Color.parseColor("#E8DFD5");
+    private final int darkTeal = Color.parseColor("#4E8D6A");
+    private final int darkText = Color.parseColor("#E8DFD5");
+    private final int secondaryText = Color.parseColor("#9E8E82");
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -259,7 +259,7 @@ public class ManageReservationsActivity extends AppCompatActivity {
 
         Button manageButton = new Button(this);
         manageButton.setText("Manage Reservation");
-        manageButton.setTextColor(Color.parseColor("#FFF1DE"));
+        manageButton.setTextColor(Color.parseColor("#E8DFD5"));
         manageButton.setTextSize(12);
         manageButton.setTypeface(null, Typeface.BOLD);
         manageButton.setAllCaps(false);

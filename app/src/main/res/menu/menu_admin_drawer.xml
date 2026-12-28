@@ -34,13 +34,33 @@
             android:icon="@drawable/ic_table"
             android:title="Table Management" />
         <item
+            android:id="@+id/nav_admin_smart_tables"
+            android:icon="@drawable/ic_table"
+            android:title="Smart Table Monitoring" />
+        <item
             android:id="@+id/nav_admin_reports"
             android:icon="@drawable/ic_analytics_chart"
             android:title="Reports &amp; Analytics" />
         <item
+            android:id="@+id/nav_admin_forecast"
+            android:icon="@drawable/ic_analytics_chart"
+            android:title="Forecast &amp; Closing Report" />
+        <item
+            android:id="@+id/nav_admin_kds"
+            android:icon="@drawable/ic_orders"
+            android:title="Kitchen Display (KDS)" />
+        <item
+            android:id="@+id/nav_admin_loyalty"
+            android:icon="@drawable/ic_profile"
+            android:title="Customer Loyalty" />
+        <item
+            android:id="@+id/nav_admin_attendance"
+            android:icon="@drawable/ic_clock"
+            android:title="Staff Attendance" />
+        <item
             android:id="@+id/nav_admin_ai"
             android:icon="@drawable/ic_ai_sparkle"
-            android:title="AI Business Assistant" />
+            android:title="AI Assist" />
         <item
             android:id="@+id/nav_admin_profile"
             android:icon="@drawable/ic_profile"

@@ -83,12 +83,18 @@ public final class AdminModels {
         public boolean isUser;
         public boolean isNotice;
         public long timestamp;
+        public String dataScope;
 
         public AiChatMessage(String text, boolean isUser, boolean isNotice, long timestamp) {
+            this(text, isUser, isNotice, timestamp, "");
+        }
+
+        public AiChatMessage(String text, boolean isUser, boolean isNotice, long timestamp, String dataScope) {
             this.text = text;
             this.isUser = isUser;
             this.isNotice = isNotice;
             this.timestamp = timestamp;
+            this.dataScope = dataScope != null ? dataScope : "";
         }
     }
 }

@@ -1,0 +1,23 @@
+{
+  "person_detection": {
+    "model_path": "models/yolov8n.pt",
+    "device": "cpu",
+    "imgsz": 480,
+    "confidence_threshold": 0.40,
+    "iou_threshold": 0.50,
+    "person_class_id": 0,
+    "half": false,
+    "max_det": 30,
+    "cpu_threads": 2
+  },
+  "tracker": {
+    "tracker_type": "bytetrack.yaml",
+    "persist": true,
+    "track_high_thresh": 0.45,
+    "track_low_thresh": 0.10,
+    "new_track_thresh": 0.50,
+    "track_buffer": 30,
+    "match_thresh": 0.80,
+    "fuse_score": true
+  }
+}

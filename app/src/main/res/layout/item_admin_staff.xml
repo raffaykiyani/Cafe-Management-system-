@@ -1,131 +1,299 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="10dp"
-    app:cardBackgroundColor="@color/white"
-    app:cardCornerRadius="14dp"
-    app:cardElevation="2dp">
+    app:cardBackgroundColor="#1B1411"
+    app:cardCornerRadius="20dp"
+    app:cardElevation="0dp"
+    app:strokeColor="#3A2B24"
+    app:strokeWidth="1dp">
 
-    <LinearLayout
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
         android:padding="14dp">
 
-        <LinearLayout
-            android:layout_width="match_parent"
+        <TextView
+            android:id="@+id/txtStaffName"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:layout_marginEnd="8dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="Staff Name"
+            android:textColor="#E8DFD5"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            app:layout_constraintEnd_toStartOf="@id/txtStaffStatusBadge"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
-            <LinearLayout
+        <TextView
+            android:id="@+id/txtStaffEmail"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:layout_marginEnd="8dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="staff@cafehouse.local"
+            android:textColor="#9E8E82"
+            android:textSize="12sp"
+            app:layout_constraintEnd_toStartOf="@id/txtStaffStatusBadge"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/txtStaffName" />
+
+        <TextView
+            android:id="@+id/txtStaffStatusBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_order_dark_button"
+            android:paddingStart="10dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="4dp"
+            android:text="Active"
+            android:textColor="#0D0A09"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/txtStaffMeta"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="Barista • Morning Shift"
+            android:textColor="#C88A4B"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/txtStaffEmail" />
+
+        <View
+            android:id="@+id/dividerStaffActions"
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_marginTop="10dp"
+            android:background="#3A2B24"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/txtStaffMeta" />
+
+        <!-- Front Face: Staff Details Summary -->
+        <LinearLayout
+            android:id="@+id/layoutStaffFront"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/dividerStaffActions">
+
+            <TextView
+                android:id="@+id/txtStaffPhoneSummary"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/txtStaffName"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Staff Name"
-                    android:textColor="@color/text_primary"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/txtStaffEmail"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="staff@cafehouse.local"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="12sp" />
-            </LinearLayout>
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="Phone: N/A"
+                android:textColor="#9E8E82"
+                android:textSize="12sp" />
 
             <TextView
-                android:id="@+id/txtStaffStatusBadge"
+                android:id="@+id/btnStaffFlipToActions"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_order_dark_button"
+                android:background="@drawable/bg_cafe_glass_pill"
                 android:paddingStart="10dp"
-                android:paddingTop="4dp"
+                android:paddingTop="5dp"
                 android:paddingEnd="10dp"
-                android:paddingBottom="4dp"
-                android:text="Active"
-                android:textColor="@color/white"
+                android:paddingBottom="5dp"
+                android:text="Actions ↻"
+                android:textColor="#C88A4B"
                 android:textSize="11sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/txtStaffMeta"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="Barista • Morning Shift"
-            android:textColor="@color/accent"
-            android:textSize="12sp"
-            android:textStyle="bold" />
-
+        <!-- Back Face: 2x2 Quick Actions -->
         <LinearLayout
-            android:layout_width="match_parent"
+            android:id="@+id/layoutStaffBack"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:orientation="horizontal">
+            android:orientation="vertical"
+            android:visibility="gone"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/dividerStaffActions">
 
-            <Button
-                android:id="@+id/btnStaffApproveToggle"
-                style="?android:attr/borderlessButtonStyle"
-                android:layout_width="0dp"
-                android:layout_height="36dp"
-                android:layout_marginEnd="4dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_order_filter"
-                android:text="Deactivate"
-                android:textAllCaps="false"
-                android:textColor="@color/text_primary"
-                android:textSize="11sp" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:layout_marginBottom="8dp">
 
-            <Button
+                <TextView
+                    android:id="@+id/btnStaffViewFullDetails"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="View Full Profile →"
+                    android:textColor="#C88A4B"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btnStaffFlipToDetails"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Details ↻"
+                    android:textColor="#9E8E82"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/rowStaffActions1"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnStaffEdit"
-                style="?android:attr/borderlessButtonStyle"
+                style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="0dp"
-                android:layout_height="36dp"
+                android:layout_height="40dp"
                 android:layout_marginEnd="4dp"
                 android:layout_weight="1"
-                android:background="@drawable/bg_order_filter"
+                android:ellipsize="end"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:maxLines="1"
+                android:minHeight="40dp"
+                android:paddingStart="6dp"
+                android:paddingEnd="6dp"
                 android:text="Edit"
                 android:textAllCaps="false"
-                android:textColor="@color/text_primary"
-                android:textSize="11sp" />
+                android:textColor="#E8DFD5"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                app:backgroundTint="#241B17"
+                app:cornerRadius="12dp"
+                app:icon="@android:drawable/ic_menu_edit"
+                app:iconGravity="textStart"
+                app:iconPadding="6dp"
+                app:iconSize="15dp"
+                app:iconTint="#E8DFD5"
+                app:strokeColor="#3A2B24"
+                app:strokeWidth="1dp" />
 
-            <Button
-                android:id="@+id/btnStaffResetPw"
-                style="?android:attr/borderlessButtonStyle"
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnStaffApproveToggle"
+                style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="0dp"
-                android:layout_height="36dp"
-                android:layout_marginEnd="4dp"
+                android:layout_height="40dp"
+                android:layout_marginStart="4dp"
                 android:layout_weight="1"
-                android:background="@drawable/bg_order_filter"
-                android:text="Reset PW"
+                android:ellipsize="end"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:maxLines="1"
+                android:minHeight="40dp"
+                android:paddingStart="6dp"
+                android:paddingEnd="6dp"
+                android:text="Deactivate"
                 android:textAllCaps="false"
-                android:textColor="@color/accent"
-                android:textSize="11sp" />
-
-            <Button
-                android:id="@+id/btnStaffDelete"
-                style="?android:attr/borderlessButtonStyle"
-                android:layout_width="0dp"
-                android:layout_height="36dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_order_filter"
-                android:text="Delete"
-                android:textAllCaps="false"
-                android:textColor="@color/danger"
-                android:textSize="11sp" />
+                android:textColor="#D97724"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                app:backgroundTint="#2B1C12"
+                app:cornerRadius="12dp"
+                app:icon="@android:drawable/ic_menu_manage"
+                app:iconGravity="textStart"
+                app:iconPadding="6dp"
+                app:iconSize="15dp"
+                app:iconTint="#D97724"
+                app:strokeColor="#5A3A22"
+                app:strokeWidth="1dp" />
         </LinearLayout>
 
-    </LinearLayout>
-</androidx.cardview.widget.CardView>
+        <LinearLayout
+            android:id="@+id/rowStaffActions2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnStaffResetPw"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:maxLines="1"
+                android:minHeight="40dp"
+                android:paddingStart="6dp"
+                android:paddingEnd="6dp"
+                android:text="Reset PW"
+                android:textAllCaps="false"
+                android:textColor="#E8DFD5"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                app:backgroundTint="#241B17"
+                app:cornerRadius="12dp"
+                app:icon="@android:drawable/ic_lock_idle_lock"
+                app:iconGravity="textStart"
+                app:iconPadding="6dp"
+                app:iconSize="15dp"
+                app:iconTint="#C88A4B"
+                app:strokeColor="#3A2B24"
+                app:strokeWidth="1dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnStaffDelete"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_marginStart="4dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:maxLines="1"
+                android:minHeight="40dp"
+                android:paddingStart="6dp"
+                android:paddingEnd="6dp"
+                android:text="Delete"
+                android:textAllCaps="false"
+                android:textColor="#C94A4A"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                app:backgroundTint="#2B1616"
+                app:cornerRadius="12dp"
+                app:icon="@android:drawable/ic_menu_delete"
+                app:iconGravity="textStart"
+                app:iconPadding="6dp"
+                app:iconSize="15dp"
+                app:iconTint="#C94A4A"
+                app:strokeColor="#5A2A2A"
+                app:strokeWidth="1dp" />
+        </LinearLayout>
+        </LinearLayout>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</com.google.android.material.card.MaterialCardView>

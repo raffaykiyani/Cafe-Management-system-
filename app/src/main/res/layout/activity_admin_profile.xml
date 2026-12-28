@@ -4,39 +4,70 @@
     android:id="@+id/adminDrawerLayout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/app_background">
+    android:background="@drawable/bg_coffee_beans_pattern">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <LinearLayout
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@color/primary"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="16dp">
+            android:layout_height="84dp"
+            android:layout_marginStart="14dp"
+            android:layout_marginTop="12dp"
+            android:layout_marginEnd="14dp"
+            android:background="@drawable/bg_order_header"
+            android:elevation="3dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp">
 
-            <ImageButton
-                android:id="@+id/btnProfileMenu"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Menu"
-                android:src="@drawable/ic_menu_hamburger"
-                app:tint="@color/onPrimary" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:text="Administrator Profile"
-                android:textColor="@color/onPrimary"
-                android:textSize="18sp"
-                android:textStyle="bold" />
-        </LinearLayout>
+                <ImageButton
+                    android:id="@+id/btnProfileMenu"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Menu"
+                    android:src="@drawable/ic_menu_hamburger"
+                    app:tint="#E8DFD5" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="cursive"
+                        android:text="Cafe House"
+                        android:textColor="#E8DFD5"
+                        android:textSize="26sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:letterSpacing="0.12"
+                        android:text="ADMIN PROFILE"
+                        android:textColor="#C88A4B"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="40dp"
+                    android:layout_height="40dp" />
+            </LinearLayout>
+        </FrameLayout>
 
         <ScrollView
             android:layout_width="match_parent"
@@ -48,12 +79,14 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
-                <androidx.cardview.widget.CardView
+                <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    app:cardBackgroundColor="@color/white"
+                    app:cardBackgroundColor="#1B1411"
                     app:cardCornerRadius="16dp"
-                    app:cardElevation="2dp">
+                    app:cardElevation="0dp"
+                    app:strokeColor="#3A2B24"
+                    app:strokeWidth="1dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -66,7 +99,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Administrator"
-                            android:textColor="@color/text_primary"
+                            android:textColor="#F5EFE8"
                             android:textSize="20sp"
                             android:textStyle="bold" />
 
@@ -76,74 +109,98 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
                             android:text="admin@cafehouse.local"
-                            android:textColor="@color/text_secondary"
+                            android:textColor="#C8B9AC"
                             android:textSize="13sp" />
 
                         <TextView
                             android:id="@+id/txtAdminProfileRole"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
+                            android:layout_marginTop="10dp"
                             android:background="@drawable/bg_order_dark_button"
                             android:paddingStart="12dp"
                             android:paddingTop="4dp"
                             android:paddingEnd="12dp"
                             android:paddingBottom="4dp"
                             android:text="Administrator"
-                            android:textColor="@color/onPrimary"
+                            android:textColor="#0D0A09"
                             android:textSize="12sp"
                             android:textStyle="bold" />
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginTop="14dp"
+                            android:layout_marginBottom="12dp"
+                            android:background="#3A2B24" />
 
                         <TextView
                             android:id="@+id/txtAdminAccountInfo"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
+                            android:lineSpacingExtra="4dp"
                             android:text="Account ID: -"
-                            android:textColor="@color/text_secondary"
+                            android:textColor="#C8B9AC"
                             android:textSize="12sp" />
                     </LinearLayout>
-                </androidx.cardview.widget.CardView>
+                </com.google.android.material.card.MaterialCardView>
 
-                <Button
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnAdminEditProfile"
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
                     android:layout_marginTop="16dp"
-                    android:backgroundTint="@color/primary"
                     android:text="Edit Profile"
                     android:textAllCaps="false"
-                    android:textColor="@color/onPrimary" />
+                    android:textColor="#0D0A09"
+                    android:textStyle="bold"
+                    app:backgroundTint="#C88A4B"
+                    app:cornerRadius="12dp" />
 
-                <Button
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnAdminChangePassword"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
                     android:layout_marginTop="10dp"
-                    android:backgroundTint="@color/accent"
                     android:text="Change Password"
                     android:textAllCaps="false"
-                    android:textColor="@color/white" />
+                    android:textColor="#F5EFE8"
+                    android:textStyle="bold"
+                    app:backgroundTint="#241B17"
+                    app:cornerRadius="12dp"
+                    app:strokeColor="#C88A4B"
+                    app:strokeWidth="1dp" />
 
-                <Button
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnAdminPreferences"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
                     android:layout_marginTop="10dp"
-                    android:backgroundTint="@color/secondary"
                     android:text="Dashboard Preferences"
                     android:textAllCaps="false"
-                    android:textColor="@color/onSecondary" />
+                    android:textColor="#F5EFE8"
+                    android:textStyle="bold"
+                    app:backgroundTint="#1B1411"
+                    app:cornerRadius="12dp"
+                    app:strokeColor="#3A2B24"
+                    app:strokeWidth="1dp" />
 
-                <Button
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnAdminLogout"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
-                    android:layout_marginTop="10dp"
-                    android:backgroundTint="@color/danger"
+                    android:layout_marginTop="14dp"
                     android:text="Logout"
                     android:textAllCaps="false"
-                    android:textColor="@color/white" />
+                    android:textColor="#FDECEC"
+                    android:textStyle="bold"
+                    app:backgroundTint="#A63A32"
+                    app:cornerRadius="12dp"
+                    app:strokeColor="#C94A4A"
+                    app:strokeWidth="1dp" />
             </LinearLayout>
         </ScrollView>
     </LinearLayout>

@@ -36,10 +36,10 @@ import java.util.Map;
 
 public class ManageOrdersActivity extends AppCompatActivity {
 
-    private static final String BROWN = "#35180D";
+    private static final String BROWN = "#E8DFD5";
     private static final String CREAM = "#FFF1DF";
     private static final String TEXT = "#382116";
-    private static final String SECONDARY = "#806B5B";
+    private static final String SECONDARY = "#9E8E82";
 
     private LinearLayout ordersContainer;
     private TextView emptyMessage;
@@ -248,7 +248,7 @@ public class ManageOrdersActivity extends AppCompatActivity {
                     selectedFilter, 14, BROWN, true);
 
             selectedValue.setPadding(dp(13), dp(12), dp(13), dp(12));
-            selectedValue.setBackground(rounded("#F3E5D3", 12));
+            selectedValue.setBackground(rounded("#241B17", 12));
             addTopMargin(main, selectedValue, 8);
 
             TextView optionsHeading = createText(
@@ -268,7 +268,7 @@ public class ManageOrdersActivity extends AppCompatActivity {
                 option.setGravity(Gravity.CENTER_VERTICAL);
                 option.setPadding(dp(14), dp(13), dp(14), dp(13));
                 option.setBackground(rounded(
-                        isSelected ? "#F3E5D3" : "#FFFCF7", 13));
+                        isSelected ? "#241B17" : "#FFFCF7", 13));
 
                 GradientDrawable optionBg = (GradientDrawable) option.getBackground();
                 optionBg.setStroke(dp(1), Color.parseColor(
@@ -281,7 +281,7 @@ public class ManageOrdersActivity extends AppCompatActivity {
                         new LinearLayout.LayoutParams(0, -2, 1));
 
                 if (isSelected) {
-                    option.addView(createText("✓", 18, "#638B48", true));
+                    option.addView(createText("✓", 18, "#4E8D6A", true));
                 }
 
                 LinearLayout.LayoutParams params =
@@ -575,7 +575,7 @@ public class ManageOrdersActivity extends AppCompatActivity {
 
         TextView paymentStatus = createText(
                 paid ? "PAID" : "UNPAID",
-                9, paid ? "#638B48" : "#B87925", true);
+                9, paid ? "#4E8D6A" : "#B87925", true);
 
         LinearLayout.LayoutParams paymentParams =
                 new LinearLayout.LayoutParams(-2, -2);
@@ -659,7 +659,7 @@ public class ManageOrdersActivity extends AppCompatActivity {
         if (status == null) return Color.GRAY;
 
         if (status.equalsIgnoreCase(OrderData.PENDING)) {
-            return Color.parseColor("#E58B32");
+            return Color.parseColor("#D97724");
         }
 
         if (status.equalsIgnoreCase(OrderData.PREPARING)) {
@@ -995,8 +995,8 @@ public class ManageOrdersActivity extends AppCompatActivity {
         boolean isFailed = order.paymentStatus != null &&
                 order.paymentStatus.equalsIgnoreCase("Failed");
 
-        String paymentColor = isPaid ? "#638B48"
-                : isFailed ? "#B33A32" : "#B87925";
+        String paymentColor = isPaid ? "#4E8D6A"
+                : isFailed ? "#C94A4A" : "#B87925";
 
         String paymentBackground = isPaid ? "#EAF2E4"
                 : isFailed ? "#FCEBE7" : "#FFF1DC";
@@ -1058,7 +1058,7 @@ public class ManageOrdersActivity extends AppCompatActivity {
         main.addView(actionRow, actionRowParams);
 
         TextView billButton = createActionButton(
-                "▤  GENERATE BILL", "#35180D", "#FFFFFF");
+                "▤  GENERATE BILL", "#E8DFD5", "#FFFFFF");
 
         actionRow.addView(billButton,
                 new LinearLayout.LayoutParams(0, dp(44), 1));
@@ -1070,7 +1070,7 @@ public class ManageOrdersActivity extends AppCompatActivity {
                 isPaid ? "✓  PAYMENT RECORDED"
                         : isCancelled ? "ORDER CANCELLED"
                           : "✓  RECORD PAYMENT",
-                isPaid || isCancelled ? "#A69B91" : "#F3E5D3",
+                isPaid || isCancelled ? "#A69B91" : "#241B17",
                 isPaid || isCancelled ? "#FFFFFF" : BROWN);
 
         GradientDrawable paymentButtonBackground =
@@ -1090,7 +1090,7 @@ public class ManageOrdersActivity extends AppCompatActivity {
         // Separate update-status dialog action
 
         TextView updateButton = createActionButton(
-                "UPDATE ORDER STATUS  ›", "#F3E5D3", BROWN);
+                "UPDATE ORDER STATUS  ›", "#241B17", BROWN);
 
         GradientDrawable updateBackground =
                 (GradientDrawable) updateButton.getBackground();
@@ -1300,7 +1300,7 @@ public class ManageOrdersActivity extends AppCompatActivity {
                         : "Payment: UNPAID",
                 12,
                 OrderData.PAID.equals(order.paymentStatus)
-                        ? "#638B48" : "#C17A27",
+                        ? "#4E8D6A" : "#C17A27",
                 true);
 
         paymentInfo.setGravity(Gravity.CENTER);
@@ -1415,7 +1415,7 @@ public class ManageOrdersActivity extends AppCompatActivity {
         summaryCard.setPadding(dp(14), dp(12), dp(14), dp(12));
 
         GradientDrawable summaryBackground = new GradientDrawable();
-        summaryBackground.setColor(Color.parseColor("#F3E5D3"));
+        summaryBackground.setColor(Color.parseColor("#241B17"));
         summaryBackground.setCornerRadius(dp(14));
         summaryCard.setBackground(summaryBackground);
 
@@ -1491,7 +1491,7 @@ public class ManageOrdersActivity extends AppCompatActivity {
 
             GradientDrawable optionBackground = new GradientDrawable();
             optionBackground.setColor(
-                    Color.parseColor(i == 0 ? "#F3E5D3" : "#FFFCF7")
+                    Color.parseColor(i == 0 ? "#241B17" : "#FFFCF7")
             );
             optionBackground.setCornerRadius(dp(13));
             optionBackground.setStroke(
@@ -1537,7 +1537,7 @@ public class ManageOrdersActivity extends AppCompatActivity {
             TextView check = createText(
                     "✓",
                     17,
-                    "#638B48",
+                    "#4E8D6A",
                     true
             );
 
@@ -1571,7 +1571,7 @@ public class ManageOrdersActivity extends AppCompatActivity {
 
                     newBackground.setColor(
                             Color.parseColor(
-                                    selected ? "#F3E5D3" : "#FFFCF7"
+                                    selected ? "#241B17" : "#FFFCF7"
                             )
                     );
 
@@ -1627,7 +1627,7 @@ public class ManageOrdersActivity extends AppCompatActivity {
         cancelButton.setGravity(Gravity.CENTER);
 
         GradientDrawable cancelBackground = new GradientDrawable();
-        cancelBackground.setColor(Color.parseColor("#F3E5D3"));
+        cancelBackground.setColor(Color.parseColor("#241B17"));
         cancelBackground.setCornerRadius(dp(12));
 
         cancelButton.setBackground(cancelBackground);
@@ -1757,7 +1757,7 @@ public class ManageOrdersActivity extends AppCompatActivity {
         LinearLayout currentCard = new LinearLayout(this);
         currentCard.setOrientation(LinearLayout.VERTICAL);
         currentCard.setPadding(dp(14), dp(12), dp(14), dp(12));
-        currentCard.setBackground(rounded("#F3E5D3", 14));
+        currentCard.setBackground(rounded("#241B17", 14));
         addTopMargin(main, currentCard, 18);
 
         currentCard.addView(createText(
@@ -1776,7 +1776,7 @@ public class ManageOrdersActivity extends AppCompatActivity {
 
         addStatusOption(main, OrderData.PENDING,
                 "New order received and waiting for preparation.",
-                "#E58B32", order, dialogHolder);
+                "#D97724", order, dialogHolder);
 
         addStatusOption(main, OrderData.PREPARING,
                 "Kitchen staff are preparing this order.",
@@ -1788,10 +1788,10 @@ public class ManageOrdersActivity extends AppCompatActivity {
 
         addStatusOption(main, OrderData.COMPLETED,
                 "Order has been delivered successfully.",
-                "#35180D", order, dialogHolder);
+                "#E8DFD5", order, dialogHolder);
 
         TextView cancelOption = createText(
-                "✕   Cancel This Order", 13, "#B33A32", true);
+                "✕   Cancel This Order", 13, "#C94A4A", true);
         cancelOption.setGravity(Gravity.CENTER_VERTICAL);
         cancelOption.setPadding(dp(14), dp(13), dp(14), dp(13));
         cancelOption.setBackground(roundedWithStroke(
@@ -1902,7 +1902,7 @@ public class ManageOrdersActivity extends AppCompatActivity {
         main.setPadding(dp(22), dp(22), dp(22), dp(20));
         main.setBackground(rounded("#FFF8EF", 22));
 
-        TextView warningIcon = createText("!", 25, "#B33A32", true);
+        TextView warningIcon = createText("!", 25, "#C94A4A", true);
         warningIcon.setGravity(Gravity.CENTER);
         warningIcon.setBackground(rounded("#FCEBE7", 40));
 
@@ -1926,7 +1926,7 @@ public class ManageOrdersActivity extends AppCompatActivity {
         LinearLayout infoCard = new LinearLayout(this);
         infoCard.setOrientation(LinearLayout.VERTICAL);
         infoCard.setPadding(dp(15), dp(13), dp(15), dp(13));
-        infoCard.setBackground(rounded("#F3E5D3", 14));
+        infoCard.setBackground(rounded("#241B17", 14));
         addTopMargin(main, infoCard, 20);
 
         infoCard.addView(createText(
@@ -1947,10 +1947,10 @@ public class ManageOrdersActivity extends AppCompatActivity {
         addTopMargin(main, buttons, 22);
 
         TextView keepButton = createActionButton(
-                "Keep Order", "#F3E5D3", BROWN);
+                "Keep Order", "#241B17", BROWN);
 
         TextView cancelButton = createActionButton(
-                "Cancel Order", "#B33A32", "#FFFFFF");
+                "Cancel Order", "#C94A4A", "#FFFFFF");
 
         buttons.addView(keepButton,
                 new LinearLayout.LayoutParams(0, dp(48), 1));

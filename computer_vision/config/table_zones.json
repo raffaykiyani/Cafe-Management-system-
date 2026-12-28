@@ -1,0 +1,34 @@
+{
+  "camera_id": "cam_overhead_seating",
+  "coordinate_system": "normalized",
+  "association": {
+    "method": "hybrid",
+    "min_confidence": 0.40,
+    "min_bbox_overlap": 0.15,
+    "foot_point_weight": 0.70
+  },
+  "engine": {
+    "occupancy_confirmation_sec": 4.0,
+    "departure_confirmation_sec": 6.0,
+    "min_consecutive_detections": 3,
+    "detection_loss_grace_sec": 2.5,
+    "detection_confidence_threshold": 0.45,
+    "unreliable_confidence_threshold": 0.30
+  },
+  "zones": [
+    {
+      "table_id": "table_1",
+      "table_name": "Table 1 (Placeholder)",
+      "enabled": false,
+      "polygon": [
+        [0.10, 0.20],
+        [0.30, 0.20],
+        [0.30, 0.45],
+        [0.10, 0.45]
+      ],
+      "occupancy_threshold": 0.15,
+      "min_confidence": 0.40,
+      "association_mode": "hybrid"
+    }
+  ]
+}

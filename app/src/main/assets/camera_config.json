@@ -1,0 +1,38 @@
+{
+  "camera_id": "cam_device_back",
+  "label": "On-Device Mobile Camera",
+  "model_file": "yolov8n.tflite",
+  "labels_file": "labels.txt",
+  "confidence_threshold": 0.40,
+  "iou_threshold": 0.45,
+  "target_inference_interval_ms": 150,
+  "firestore_sync_interval_ms": 5000,
+  "order_inventory_classes": [
+    "cup",
+    "bottle",
+    "wine glass",
+    "bowl",
+    "fork",
+    "knife",
+    "spoon",
+    "cake",
+    "donut",
+    "sandwich",
+    "pizza",
+    "banana",
+    "apple",
+    "dining table",
+    "chair"
+  ],
+  "zones": [
+    {
+      "table_id": "table_1",
+      "table_name": "Table 01",
+      "x1": 0.10,
+      "y1": 0.15,
+      "x2": 0.90,
+      "y2": 0.85,
+      "min_iou": 0.10
+    }
+  ]
+}

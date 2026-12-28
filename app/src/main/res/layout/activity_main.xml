@@ -77,7 +77,7 @@
                         android:layout_height="36dp"
                         android:padding="5dp"
                         android:src="@drawable/ic_coffee_cup"
-                        app:tint="#F5D5B3"
+                        app:tint="#E8DFD5"
                         android:contentDescription="Cafe House"/>
 
                     <LinearLayout
@@ -91,7 +91,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Cafe House"
-                            android:textColor="#F5D5B3"
+                            android:textColor="#E8DFD5"
                             android:textSize="28sp"
                             android:fontFamily="cursive"
                             android:textStyle="bold" />
@@ -101,7 +101,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="1dp"
                             android:text="STAFF DASHBOARD"
-                            android:textColor="#E8C9AA"
+                            android:textColor="#C88A4B"
                             android:textSize="10sp"
                             android:textStyle="bold"
                             android:letterSpacing="0.12" />
@@ -156,7 +156,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
                         android:text="0"
-                        android:textColor="#35180D"
+                        android:textColor="#E8DFD5"
                         android:textSize="19sp"
                         android:textStyle="bold" />
 
@@ -192,7 +192,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
                         android:text="0"
-                        android:textColor="#E58B32"
+                        android:textColor="#D97724"
                         android:textSize="19sp"
                         android:textStyle="bold" />
 
@@ -228,7 +228,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
                         android:text="0"
-                        android:textColor="#638B48"
+                        android:textColor="#4E8D6A"
                         android:textSize="19sp"
                         android:textStyle="bold" />
 
@@ -263,7 +263,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
                         android:text="0 / 0"
-                        android:textColor="#35180D"
+                        android:textColor="#E8DFD5"
                         android:textSize="16sp"
                         android:textStyle="bold" />
 
@@ -313,7 +313,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Low Stock Alerts"
-                        android:textColor="#35180D"
+                        android:textColor="#E8DFD5"
                         android:textSize="13sp"
                         android:textStyle="bold" />
 
@@ -322,7 +322,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:text="Tap to inspect café inventory supplies"
-                        android:textColor="#806B5B"
+                        android:textColor="#9E8E82"
                         android:textSize="10sp" />
 
                 </LinearLayout>
@@ -337,7 +337,7 @@
                     android:paddingTop="5dp"
                     android:paddingBottom="5dp"
                     android:text="0 items"
-                    android:textColor="#A66B35"
+                    android:textColor="#C88A4B"
                     android:textSize="11sp"
                     android:textStyle="bold" />
 
@@ -370,7 +370,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
                         android:text="Quick Actions"
-                        android:textColor="#35180D"
+                        android:textColor="#E8DFD5"
                         android:textSize="18sp"
                         android:textStyle="bold" />
 
@@ -408,7 +408,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
                             android:text="New Order"
-                            android:textColor="#35180D"
+                            android:textColor="#E8DFD5"
                             android:textSize="12sp"
                             android:textStyle="bold" />
 
@@ -440,7 +440,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
                             android:text="Manage Orders"
-                            android:textColor="#35180D"
+                            android:textColor="#E8DFD5"
                             android:textSize="12sp"
                             android:textStyle="bold" />
 
@@ -481,7 +481,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
                             android:text="Manage Tables"
-                            android:textColor="#35180D"
+                            android:textColor="#E8DFD5"
                             android:textSize="12sp"
                             android:textStyle="bold" />
 
@@ -513,7 +513,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
                             android:text="Bookings"
-                            android:textColor="#35180D"
+                            android:textColor="#E8DFD5"
                             android:textSize="12sp"
                             android:textStyle="bold" />
 
@@ -554,7 +554,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
                             android:text="Manage Menu"
-                            android:textColor="#35180D"
+                            android:textColor="#E8DFD5"
                             android:textSize="12sp"
                             android:textStyle="bold" />
 
@@ -586,7 +586,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
                             android:text="Inventory"
-                            android:textColor="#35180D"
+                            android:textColor="#E8DFD5"
                             android:textSize="12sp"
                             android:textStyle="bold" />
 
@@ -626,7 +626,7 @@
                         android:layout_weight="1"
                         android:layout_marginStart="8dp"
                         android:text="Recent Orders"
-                        android:textColor="#35180D"
+                        android:textColor="#E8DFD5"
                         android:textSize="17sp"
                         android:textStyle="bold" />
 
@@ -634,7 +634,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="TODAY"
-                        android:textColor="#A66B35"
+                        android:textColor="#C88A4B"
                         android:textSize="9sp"
                         android:textStyle="bold"
                         android:letterSpacing="0.12" />
@@ -661,7 +661,7 @@
                         android:gravity="center"
                         android:padding="20dp"
                         android:text="No orders placed today."
-                        android:textColor="#806B5B"
+                        android:textColor="#9E8E82"
                         android:textSize="12sp" />
 
                 </LinearLayout>

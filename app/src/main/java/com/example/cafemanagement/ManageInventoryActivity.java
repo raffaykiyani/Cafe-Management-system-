@@ -735,7 +735,7 @@ public class ManageInventoryActivity extends AppCompatActivity {
 
         boolean isAdmin = com.example.cafemanagement.api.SessionManager.getInstance(this).isAdmin();
         Button deleteButton =
-                createActionButton(isAdmin ? "Delete" : "Shortage", isAdmin ? RED : Color.parseColor("#E58B32"));
+                createActionButton(isAdmin ? "Delete" : "Shortage", isAdmin ? RED : Color.parseColor("#D97724"));
 
         LinearLayout.LayoutParams actionParams =
                 new LinearLayout.LayoutParams(100, 42);

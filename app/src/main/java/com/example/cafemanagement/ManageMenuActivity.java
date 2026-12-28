@@ -676,7 +676,7 @@ public class ManageMenuActivity extends AppCompatActivity {
         item.price.setPadding(0, dp(7), 0, 0);
 
         item.price.setTextColor(
-                Color.parseColor("#A66B35")
+                Color.parseColor("#C88A4B")
         );
 
         details.addView(item.name);
@@ -708,12 +708,12 @@ public class ManageMenuActivity extends AppCompatActivity {
         editButton.setTextSize(10);
 
         editButton.setTextColor(
-                Color.parseColor("#35180D")
+                Color.parseColor("#E8DFD5")
         );
 
         editButton.setBackgroundTintList(
                 ColorStateList.valueOf(
-                        Color.parseColor("#F3E5D3")
+                        Color.parseColor("#241B17")
                 )
         );
 
@@ -831,7 +831,7 @@ public class ManageMenuActivity extends AppCompatActivity {
         textView.setTextSize(size);
 
         textView.setTextColor(
-                Color.parseColor("#35180D")
+                Color.parseColor("#E8DFD5")
         );
 
         if (bold) {
@@ -1085,12 +1085,12 @@ public class ManageMenuActivity extends AppCompatActivity {
     private void updateCategoryStyles() {
 
         int selectedBackground =
-                Color.parseColor("#35180D");
+                Color.parseColor("#E8DFD5");
 
         int unselectedBackground =
-                Color.parseColor("#F3E5D3");
+                Color.parseColor("#241B17");
 
-        int selectedText = Color.parseColor("#FFF1DE");
+        int selectedText = Color.parseColor("#E8DFD5");
 
         int unselectedText =
                 Color.parseColor("#70412B");

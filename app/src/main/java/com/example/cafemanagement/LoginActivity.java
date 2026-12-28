@@ -79,10 +79,16 @@ public class LoginActivity extends AppCompatActivity {
 
         setContentView(R.layout.activity_login);
 
-        getWindow().setStatusBarColor(Color.parseColor("#35180D"));
+        getWindow().setStatusBarColor(Color.parseColor("#0D0A09"));
         getWindow().getDecorView().setSystemUiVisibility(0);
 
         initializeViews();
+        com.example.cafemanagement.motion.LottieHookHelper.bindOptionalAsset(
+                findViewById(R.id.lottieLoginEspresso),
+                findViewById(R.id.imgLoginEspressoFallback),
+                "login_espresso.json",
+                R.drawable.ic_coffee_cup
+        );
         setupRoleSpinner();
         setupListeners();
 
@@ -148,7 +154,7 @@ public class LoginActivity extends AppCompatActivity {
 
         if (isSignUpMode) {
             tabSignUp.setBackgroundResource(R.drawable.bg_order_dark_button);
-            tabSignUp.setTextColor(Color.parseColor("#FFF1DE"));
+            tabSignUp.setTextColor(Color.parseColor("#E8DFD5"));
             tabSignIn.setBackground(null);
             tabSignIn.setTextColor(Color.parseColor("#70412B"));
 
@@ -158,7 +164,7 @@ public class LoginActivity extends AppCompatActivity {
             btnAuthSubmit.setText("Create Account");
         } else {
             tabSignIn.setBackgroundResource(R.drawable.bg_order_dark_button);
-            tabSignIn.setTextColor(Color.parseColor("#FFF1DE"));
+            tabSignIn.setTextColor(Color.parseColor("#E8DFD5"));
             tabSignUp.setBackground(null);
             tabSignUp.setTextColor(Color.parseColor("#70412B"));
 

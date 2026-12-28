@@ -37,7 +37,7 @@ public class AdminProfileActivity extends AppCompatActivity {
         if (!AdminNavHelper.ensureAdminOrRedirect(this)) return;
 
         setContentView(R.layout.activity_admin_profile);
-        getWindow().setStatusBarColor(Color.parseColor("#35180D"));
+        getWindow().setStatusBarColor(Color.parseColor("#0D0A09"));
 
         drawerLayout = findViewById(R.id.adminDrawerLayout);
         txtName = findViewById(R.id.txtAdminProfileName);

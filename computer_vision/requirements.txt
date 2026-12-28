@@ -1,0 +1,16 @@
+# Cafe House Computer Vision Service - Windows 10 CPU Dependencies
+# Verified compatible with Python 3.14.7 (and Python 3.12.10)
+
+# Phase 2: Camera capture, configuration, logging, and testing
+opencv-python>=4.10.0,<5.2.0
+numpy>=2.0.0
+python-dotenv>=1.0.1
+pytest>=8.0.0
+
+# Phase 3: CPU-only YOLO person detection & ByteTrack tracking
+torch>=2.4.0
+ultralytics>=8.3.0
+lap>=0.5.12
+
+# Phase 5+ (Firebase Admin SDK - keep credentials outside Android/Git)
+firebase-admin>=6.5.0

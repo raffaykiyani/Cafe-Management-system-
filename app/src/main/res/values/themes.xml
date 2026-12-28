@@ -2,17 +2,23 @@
 <resources>
 
     <style name="Base.Theme.CafeManagement"
-        parent="Theme.Material3.Light.NoActionBar">
+        parent="Theme.Material3.Dark.NoActionBar">
 
-        <item name="colorPrimary">@color/primary</item>
-        <item name="colorOnPrimary">@color/onPrimary</item>
+        <item name="colorPrimary">@color/accent_crema</item>
+        <item name="colorOnPrimary">@color/canvas_obsidian</item>
 
-        <item name="colorSecondary">@color/secondary</item>
-        <item name="colorOnSecondary">@color/onSecondary</item>
+        <item name="colorSecondary">@color/elevated_surface</item>
+        <item name="colorOnSecondary">@color/text_milk</item>
 
-        <item name="android:windowBackground">@color/app_background</item>
-        <item name="android:statusBarColor">@color/primary</item>
-        <item name="android:navigationBarColor">@color/app_background</item>
+        <item name="colorSurface">@color/glass_surface</item>
+        <item name="colorOnSurface">@color/text_milk</item>
+        <item name="colorSurfaceVariant">@color/elevated_surface</item>
+        <item name="colorOnSurfaceVariant">@color/text_roast_muted</item>
+        <item name="colorOutline">@color/glass_border</item>
+
+        <item name="android:windowBackground">@color/canvas_obsidian</item>
+        <item name="android:statusBarColor">@color/canvas_obsidian</item>
+        <item name="android:navigationBarColor">@color/canvas_obsidian</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:forceDarkAllowed">false</item>
 

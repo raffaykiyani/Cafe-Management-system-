@@ -88,7 +88,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="cursive"
                         android:text="Cafe House"
-                        android:textColor="#F5D5B3"
+                        android:textColor="#E8DFD5"
                         android:textSize="28sp"
                         android:textStyle="bold" />
 
@@ -98,7 +98,7 @@
                         android:layout_marginTop="1dp"
                         android:letterSpacing="0.12"
                         android:text="ADD INVENTORY"
-                        android:textColor="#E8C9AA"
+                        android:textColor="#C88A4B"
                         android:textSize="10sp"
                         android:textStyle="bold" />
 
@@ -109,7 +109,7 @@
                     android:layout_height="38dp"
                     android:padding="6dp"
                     android:src="@drawable/ic_inventory_box"
-                    app:tint="#F5D5B3"
+                    app:tint="#E8DFD5"
                     android:contentDescription="Add Inventory"/>
 
             </LinearLayout>
@@ -145,7 +145,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
                     android:text="Item Details"
-                    android:textColor="#35180D"
+                    android:textColor="#E8DFD5"
                     android:textSize="17sp"
                     android:textStyle="bold" />
 
@@ -157,7 +157,7 @@
                 android:layout_marginTop="3dp"
                 android:layout_marginBottom="16dp"
                 android:text="Provide the information below to add a café supply."
-                android:textColor="#806B5B"
+                android:textColor="#9E8E82"
                 android:textSize="11sp" />
 
             <!-- ITEM NAME -->
@@ -181,7 +181,7 @@
                 android:paddingStart="13dp"
                 android:paddingEnd="13dp"
                 android:singleLine="true"
-                android:textColor="#35180D"
+                android:textColor="#E8DFD5"
                 android:textColorHint="#987B65"
                 android:textSize="13sp" />
 
@@ -227,7 +227,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="Upload Item Photo"
-                        android:textColor="#35180D"
+                        android:textColor="#E8DFD5"
                         android:textSize="13sp"
                         android:textStyle="bold" />
 
@@ -237,7 +237,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:text="No image selected"
-                        android:textColor="#806B5B"
+                        android:textColor="#9E8E82"
                         android:textSize="10sp" />
 
                     <Button
@@ -254,7 +254,7 @@
                         android:stateListAnimator="@null"
                         android:text="Choose Image"
                         android:textAllCaps="false"
-                        android:textColor="#35180D"
+                        android:textColor="#E8DFD5"
                         android:textSize="11sp"
                         android:textStyle="bold" />
 
@@ -283,7 +283,7 @@
                 android:hint="Enter a short item description"
                 android:inputType="textCapSentences|textMultiLine"
                 android:padding="12dp"
-                android:textColor="#35180D"
+                android:textColor="#E8DFD5"
                 android:textColorHint="#987B65"
                 android:textSize="13sp" />
 
@@ -309,7 +309,7 @@
                 android:paddingStart="13dp"
                 android:paddingEnd="13dp"
                 android:singleLine="true"
-                android:textColor="#35180D"
+                android:textColor="#E8DFD5"
                 android:textColorHint="#987B65"
                 android:textSize="13sp" />
 
@@ -356,7 +356,7 @@
                 android:paddingStart="13dp"
                 android:paddingEnd="13dp"
                 android:singleLine="true"
-                android:textColor="#35180D"
+                android:textColor="#E8DFD5"
                 android:textColorHint="#987B65"
                 android:textSize="13sp" />
 
@@ -382,7 +382,7 @@
                 android:paddingStart="13dp"
                 android:paddingEnd="13dp"
                 android:singleLine="true"
-                android:textColor="#35180D"
+                android:textColor="#E8DFD5"
                 android:textColorHint="#987B65"
                 android:textSize="13sp" />
 
@@ -414,7 +414,7 @@
                 android:stateListAnimator="@null"
                 android:text="Cancel"
                 android:textAllCaps="false"
-                android:textColor="#35180D"
+                android:textColor="#E8DFD5"
                 android:textSize="13sp"
                 android:textStyle="bold" />
 

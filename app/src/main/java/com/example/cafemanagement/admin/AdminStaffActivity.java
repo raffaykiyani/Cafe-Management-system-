@@ -61,7 +61,7 @@ public class AdminStaffActivity extends AppCompatActivity implements AdminStaffA
         if (!AdminNavHelper.ensureAdminOrRedirect(this)) return;
 
         setContentView(R.layout.activity_admin_staff);
-        getWindow().setStatusBarColor(Color.parseColor("#35180D"));
+        getWindow().setStatusBarColor(Color.parseColor("#0D0A09"));
 
         drawerLayout = findViewById(R.id.adminDrawerLayout);
         progressBar = findViewById(R.id.progressStaff);
@@ -117,10 +117,10 @@ public class AdminStaffActivity extends AppCompatActivity implements AdminStaffA
     private void styleChip(TextView chip, boolean selected) {
         if (selected) {
             chip.setBackgroundResource(R.drawable.bg_order_dark_button);
-            chip.setTextColor(Color.parseColor("#FFF1DE"));
+            chip.setTextColor(Color.parseColor("#E8DFD5"));
         } else {
             chip.setBackgroundResource(R.drawable.bg_order_filter);
-            chip.setTextColor(Color.parseColor("#35180D"));
+            chip.setTextColor(Color.parseColor("#E8DFD5"));
         }
     }
 

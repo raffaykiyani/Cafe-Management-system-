@@ -42,7 +42,7 @@ public class AddInventoryItemActivity extends AppCompatActivity {
         WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
 
         // Set bottom navigation bar background to dark chocolate
-        getWindow().setNavigationBarColor(Color.parseColor("#35180D"));
+        getWindow().setNavigationBarColor(Color.parseColor("#0D0A09"));
 
         // Force white navigation icons
         getWindow().getDecorView().setSystemUiVisibility(0);
@@ -61,7 +61,7 @@ public class AddInventoryItemActivity extends AppCompatActivity {
 // Choose Image
         btnChooseImage.setBackgroundTintList(null);
         btnChooseImage.setBackgroundResource(R.drawable.bg_inventory_secondary_button);
-        btnChooseImage.setTextColor(Color.parseColor("#35180D"));
+        btnChooseImage.setTextColor(Color.parseColor("#E8DFD5"));
 
 // Save
         btnSaveItem.setBackgroundTintList(null);
@@ -71,7 +71,7 @@ public class AddInventoryItemActivity extends AppCompatActivity {
 // Cancel
         btnCancel.setBackgroundTintList(null);
         btnCancel.setBackgroundResource(R.drawable.bg_inventory_secondary_button);
-        btnCancel.setTextColor(Color.parseColor("#35180D"));
+        btnCancel.setTextColor(Color.parseColor("#E8DFD5"));
 
         // Connect views
         edtInventoryItemName = findViewById(R.id.edtInventoryItemName);

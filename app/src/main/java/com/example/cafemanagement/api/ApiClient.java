@@ -4,6 +4,7 @@ import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
 
+import com.example.cafemanagement.FeatureModels;
 import com.example.cafemanagement.InventoryData;
 import com.example.cafemanagement.OrderData;
 import com.example.cafemanagement.TableData;
@@ -24,6 +25,7 @@ import com.google.firebase.auth.UserProfileChangeRequest;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.ListenerRegistration;
 import com.google.firebase.firestore.QuerySnapshot;
 
 import org.json.JSONArray;
@@ -57,6 +59,10 @@ public final class ApiClient {
     private static final String COL_RESERVATIONS = "reservations";
     private static final String COL_SHORTAGE_REPORTS = "shortage_reports";
     private static final String COL_DELETED_STAFF = "deleted_staff";
+    private static final String COL_CUSTOMERS = "customers";
+    private static final String COL_SHIFTS = "shift_logs";
+    private static final String COL_VISION_CAMERAS = "vision_camera_status";
+    private static final String COL_VISION_LOGS = "vision_detection_logs";
 
     private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
 
@@ -283,13 +289,31 @@ public final class ApiClient {
     private static TableData.CafeTable tableFromDoc(DocumentSnapshot doc) {
         Map<String, Object> data = doc.getData();
         if (data == null) data = Collections.emptyMap();
+        String rawName = toStr(data.get("name"), "");
+        if (rawName.isEmpty()) {
+            rawName = doc.getId();
+        }
         TableData.CafeTable table = new TableData.CafeTable(
-                toStr(data.get("name"), ""),
+                rawName,
                 toInt(data.get("seats"), 4),
                 toStr(data.get("status"), "Available"),
                 toStr(data.get("location"), "Indoor")
         );
         table.id = doc.getId();
+        table.occupancySource = toStr(data.get("detection_source"), "manual");
+        table.detectedPeopleCount = toInt(data.get("detected_people_count"), 0);
+        table.occupancyStartedAt = toLong(data.get("occupancy_started_at"), 0L);
+        Object lastOccObj = data.get("last_occupancy_update");
+        if (lastOccObj instanceof com.google.firebase.Timestamp) {
+            table.lastOccupancyUpdate = ((com.google.firebase.Timestamp) lastOccObj).toDate().getTime();
+        } else {
+            table.lastOccupancyUpdate = toLong(lastOccObj, toLong(data.get("updatedAt"), 0L));
+        }
+        table.cameraStatus = toStr(data.get("camera_status"), "Offline");
+        table.cameraId = toStr(data.get("camera_id"), "");
+        table.zoneId = toStr(data.get("zone_id"), "");
+        table.detectionConfidence = toDouble(data.get("detection_confidence"), 0.0);
+        table.manualOverride = toBool(data.get("manual_override"), false);
         return table;
     }
 
@@ -2602,5 +2626,564 @@ public final class ApiClient {
                     postSuccess(callback, ans.toString().trim());
                 })
                 .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to query Firestore.")));
+    }
+
+    // -------------------------------------------------------------------------
+    // Feature 1: Customer Loyalty & CRM (Firestore: customers)
+    // -------------------------------------------------------------------------
+
+    private static FeatureModels.Customer customerFromDoc(DocumentSnapshot doc) {
+        Map<String, Object> d = doc.getData();
+        if (d == null) d = Collections.emptyMap();
+        return new FeatureModels.Customer(
+                doc.getId(),
+                toStr(d.get("name"), ""),
+                toStr(d.get("phone"), ""),
+                toInt(d.get("points"), 0),
+                toDouble(d.get("totalSpent"), 0),
+                toInt(d.get("visits"), 0),
+                toLong(d.get("createdAt"), 0)
+        );
+    }
+
+    public static void fetchAllCustomers(Callback<List<FeatureModels.Customer>> callback) {
+        if (auth().getCurrentUser() == null) {
+            postError(callback, "Authentication required to view loyalty customers.");
+            return;
+        }
+        db().collection(COL_CUSTOMERS).get()
+                .addOnSuccessListener(snap -> {
+                    List<FeatureModels.Customer> list = new ArrayList<>();
+                    for (DocumentSnapshot d : snap.getDocuments()) {
+                        list.add(customerFromDoc(d));
+                    }
+                    Collections.sort(list, (a, b) -> Integer.compare(b.points, a.points));
+                    postSuccess(callback, list);
+                })
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to load customers.")));
+    }
+
+    public static void registerCustomer(
+            String name, String phone, Callback<FeatureModels.Customer> callback
+    ) {
+        if (auth().getCurrentUser() == null) {
+            postError(callback, "Authentication required to register customers.");
+            return;
+        }
+        String cleanedPhone = phone != null ? phone.trim() : "";
+        String cleanedName = name != null ? name.trim() : "";
+        if (cleanedName.length() < 2 || cleanedPhone.length() < 6) {
+            postError(callback, "Enter valid customer name and phone number.");
+            return;
+        }
+        db().collection(COL_CUSTOMERS).whereEqualTo("phone", cleanedPhone).get()
+                .addOnSuccessListener(snap -> {
+                    if (!snap.isEmpty()) {
+                        postError(callback, "A customer with this phone number already exists.");
+                        return;
+                    }
+                    long ts = System.currentTimeMillis();
+                    Map<String, Object> data = new HashMap<>();
+                    data.put("name", cleanedName);
+                    data.put("phone", cleanedPhone);
+                    data.put("points", 0);
+                    data.put("totalSpent", 0.0);
+                    data.put("visits", 0);
+                    data.put("createdAt", ts);
+                    db().collection(COL_CUSTOMERS).add(data)
+                            .addOnSuccessListener(ref -> postSuccess(callback,
+                                    new FeatureModels.Customer(ref.getId(), cleanedName, cleanedPhone, 0, 0.0, 0, ts)))
+                            .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to register customer.")));
+                })
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to check customer.")));
+    }
+
+    public static void awardLoyaltyPoints(
+            String customerId, double orderAmount, Callback<FeatureModels.Customer> callback
+    ) {
+        if (auth().getCurrentUser() == null) {
+            postError(callback, "Authentication required to award loyalty points.");
+            return;
+        }
+        if (customerId == null || customerId.isEmpty() || orderAmount <= 0) {
+            postError(callback, "Invalid customer or order amount.");
+            return;
+        }
+        int earned = Math.max(1, (int) (orderAmount / 100.0));
+        DocumentReference ref = db().collection(COL_CUSTOMERS).document(customerId);
+        db().runTransaction(tx -> {
+            DocumentSnapshot snap = tx.get(ref);
+            int curPts = toInt(snap.get("points"), 0) + earned;
+            double curSpent = toDouble(snap.get("totalSpent"), 0) + orderAmount;
+            int curVisits = toInt(snap.get("visits"), 0) + 1;
+            Map<String, Object> upd = new HashMap<>();
+            upd.put("points", curPts);
+            upd.put("totalSpent", Math.round(curSpent * 100.0) / 100.0);
+            upd.put("visits", curVisits);
+            tx.update(ref, upd);
+            return new FeatureModels.Customer(
+                    customerId,
+                    toStr(snap.get("name"), ""),
+                    toStr(snap.get("phone"), ""),
+                    curPts, curSpent, curVisits,
+                    toLong(snap.get("createdAt"), 0)
+            );
+        }).addOnSuccessListener(c -> postSuccess(callback, c))
+          .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to award points.")));
+    }
+
+    public static void redeemLoyaltyPoints(
+            String customerId, int pointsToRedeem, Callback<FeatureModels.Customer> callback
+    ) {
+        if (auth().getCurrentUser() == null) {
+            postError(callback, "Authentication required to redeem loyalty points.");
+            return;
+        }
+        if (customerId == null || customerId.isEmpty() || pointsToRedeem <= 0) {
+            postError(callback, "Enter valid points to redeem.");
+            return;
+        }
+        DocumentReference ref = db().collection(COL_CUSTOMERS).document(customerId);
+        db().runTransaction(tx -> {
+            DocumentSnapshot snap = tx.get(ref);
+            int curPts = toInt(snap.get("points"), 0);
+            if (curPts < pointsToRedeem) {
+                throw new IllegalStateException("Insufficient points balance (" + curPts + " pts).");
+            }
+            int nextPts = curPts - pointsToRedeem;
+            tx.update(ref, "points", nextPts);
+            return new FeatureModels.Customer(
+                    customerId,
+                    toStr(snap.get("name"), ""),
+                    toStr(snap.get("phone"), ""),
+                    nextPts,
+                    toDouble(snap.get("totalSpent"), 0),
+                    toInt(snap.get("visits"), 0),
+                    toLong(snap.get("createdAt"), 0)
+            );
+        }).addOnSuccessListener(c -> postSuccess(callback, c))
+          .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to redeem points.")));
+    }
+
+    public static void deleteCustomer(String customerId, Callback<JSONObject> callback) {
+        if (auth().getCurrentUser() == null) {
+            postError(callback, "Authentication required.");
+            return;
+        }
+        SessionManager session = SessionManager.getIfInitialized();
+        if (session == null || !session.isAdmin()) {
+            postError(callback, "Permission denied: only Administrators can delete loyalty customers.");
+            return;
+        }
+        if (customerId == null || customerId.isEmpty()) {
+            postError(callback, "Invalid customer ID.");
+            return;
+        }
+        db().collection(COL_CUSTOMERS).document(customerId).delete()
+                .addOnSuccessListener(unused -> postSuccess(callback, new JSONObject()))
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to delete customer.")));
+    }
+
+    // -------------------------------------------------------------------------
+    // Feature 2: Live Kitchen Display System (KDS) Listener
+    // -------------------------------------------------------------------------
+
+    public static ListenerRegistration listenActiveKitchenOrders(
+            Callback<List<OrderData.CafeOrder>> callback
+    ) {
+        return db().collection(COL_ORDERS).addSnapshotListener((snap, error) -> {
+            if (error != null) {
+                postError(callback, errorMessage(error, "Live kitchen sync failed."));
+                return;
+            }
+            if (snap == null) return;
+            List<OrderData.CafeOrder> active = new ArrayList<>();
+            for (DocumentSnapshot d : snap.getDocuments()) {
+                OrderData.CafeOrder o = orderFromDoc(d);
+                String st = o.status != null ? o.status.trim().toLowerCase(Locale.ROOT) : "";
+                if ("pending".equals(st) || "preparing".equals(st) || "ready".equals(st)) {
+                    active.add(o);
+                }
+            }
+            Collections.sort(active, Comparator.comparingLong(o -> o.createdAt));
+            postSuccess(callback, active);
+        });
+    }
+
+    // -------------------------------------------------------------------------
+    // Feature 4: Staff Scheduling, Clock-In / Clock-Out & Shift Logs
+    // -------------------------------------------------------------------------
+
+    private static FeatureModels.ShiftRecord shiftFromDoc(DocumentSnapshot doc) {
+        Map<String, Object> d = doc.getData();
+        if (d == null) d = Collections.emptyMap();
+        return new FeatureModels.ShiftRecord(
+                doc.getId(),
+                toStr(d.get("staffUid"), ""),
+                toStr(d.get("staffName"), ""),
+                toStr(d.get("staffRole"), ""),
+                toStr(d.get("shiftName"), "Morning"),
+                toLong(d.get("clockInAt"), 0),
+                toLong(d.get("clockOutAt"), 0),
+                toStr(d.get("status"), "Active")
+        );
+    }
+
+    public static void fetchShiftLogs(boolean allStaff, Callback<List<FeatureModels.ShiftRecord>> callback) {
+        FirebaseUser user = auth().getCurrentUser();
+        if (user == null) {
+            postError(callback, "Authentication required to view shift logs.");
+            return;
+        }
+        String uid = user.getUid();
+        SessionManager session = SessionManager.getIfInitialized();
+        boolean effectiveAll = allStaff && session != null && session.isAdmin();
+        Task<QuerySnapshot> task = effectiveAll
+                ? db().collection(COL_SHIFTS).get()
+                : db().collection(COL_SHIFTS).whereEqualTo("staffUid", uid).get();
+
+        task.addOnSuccessListener(snap -> {
+            List<FeatureModels.ShiftRecord> list = new ArrayList<>();
+            for (DocumentSnapshot d : snap.getDocuments()) {
+                list.add(shiftFromDoc(d));
+            }
+            Collections.sort(list, (a, b) -> Long.compare(b.clockInAt, a.clockInAt));
+            postSuccess(callback, list);
+        }).addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to load shift logs.")));
+    }
+
+    public static void clockInStaff(String shiftName, Callback<FeatureModels.ShiftRecord> callback) {
+        FirebaseUser user = auth().getCurrentUser();
+        if (user == null) {
+            postError(callback, "Not signed in.");
+            return;
+        }
+        String uid = user.getUid();
+        SessionManager session = SessionManager.getIfInitialized();
+        String name = (session != null && !session.getName().isEmpty())
+                ? session.getName()
+                : (user.getDisplayName() != null ? user.getDisplayName() : user.getEmail());
+        String role = (session != null && !session.getRole().isEmpty()) ? session.getRole() : "Café Staff";
+        String shift = (shiftName != null && !shiftName.trim().isEmpty()) ? shiftName.trim() : "Morning";
+
+        db().collection(COL_SHIFTS).whereEqualTo("staffUid", uid).get()
+                .addOnSuccessListener(snap -> {
+                    for (DocumentSnapshot d : snap.getDocuments()) {
+                        if ("Active".equalsIgnoreCase(toStr(d.get("status"), ""))) {
+                            postError(callback, "You already have an active shift. Please clock out first.");
+                            return;
+                        }
+                    }
+                    long now = System.currentTimeMillis();
+                    Map<String, Object> data = new HashMap<>();
+                    data.put("staffUid", uid);
+                    data.put("staffName", name);
+                    data.put("staffRole", role);
+                    data.put("shiftName", shift);
+                    data.put("clockInAt", now);
+                    data.put("clockOutAt", 0L);
+                    data.put("status", "Active");
+
+                    db().collection(COL_SHIFTS).add(data)
+                            .addOnSuccessListener(ref -> postSuccess(callback,
+                                    new FeatureModels.ShiftRecord(ref.getId(), uid, name, role, shift, now, 0L, "Active")))
+                            .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to clock in.")));
+                })
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to check shift status.")));
+    }
+
+    public static void clockOutStaff(String shiftId, Callback<JSONObject> callback) {
+        FirebaseUser user = auth().getCurrentUser();
+        if (user == null) {
+            postError(callback, "Not signed in.");
+            return;
+        }
+        if (shiftId == null || shiftId.isEmpty()) {
+            postError(callback, "Missing shift ID.");
+            return;
+        }
+        SessionManager session = SessionManager.getIfInitialized();
+        boolean isAdmin = session != null && session.isAdmin();
+        DocumentReference ref = db().collection(COL_SHIFTS).document(shiftId);
+        ref.get().addOnSuccessListener(snap -> {
+            if (!snap.exists()) {
+                postError(callback, "Shift record not found.");
+                return;
+            }
+            String ownerUid = toStr(snap.get("staffUid"), "");
+            if (!isAdmin && !user.getUid().equals(ownerUid)) {
+                postError(callback, "Permission denied: you can only clock out your own shift.");
+                return;
+            }
+            Map<String, Object> upd = new HashMap<>();
+            upd.put("clockOutAt", System.currentTimeMillis());
+            upd.put("status", "Completed");
+
+            ref.update(upd)
+                    .addOnSuccessListener(unused -> postSuccess(callback, new JSONObject()))
+                    .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to clock out.")));
+        }).addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to verify shift ownership.")));
+    }
+
+    // -------------------------------------------------------------------------
+    // Feature 6: Demand Forecasting & Automated Daily Closing (Z-Report)
+    // -------------------------------------------------------------------------
+
+    public static void fetchForecastAndClosingReport(Callback<JSONObject> callback) {
+        Task<QuerySnapshot> ordersTask = db().collection(COL_ORDERS).get();
+        Task<QuerySnapshot> invTask = db().collection(COL_INVENTORY).get();
+
+        Tasks.whenAllComplete(ordersTask, invTask)
+                .addOnSuccessListener(tasks -> {
+                    try {
+                        long todayStart = startOfDayMs(0);
+                        long todayEnd = endOfDayMs(0);
+                        long historyStart = startOfDayMs(29);
+
+                        int todayOrders = 0;
+                        int todayCompleted = 0;
+                        int todayCancelled = 0;
+                        double todayPaidRevenue = 0;
+                        double cashRevenue = 0;
+                        double cardRevenue = 0;
+                        double otherRevenue = 0;
+
+                        int[] hourBuckets = new int[8]; // 3-hour windows
+                        String[] weekdayNames = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
+                        int[] weekdayCounts = new int[7];
+                        int historyOrderCount = 0;
+                        Map<String, Integer> todayItems = new HashMap<>();
+
+                        if (ordersTask.isSuccessful() && ordersTask.getResult() != null) {
+                            for (DocumentSnapshot d : ordersTask.getResult().getDocuments()) {
+                                OrderData.CafeOrder o = orderFromDoc(d);
+                                String st = o.status != null ? o.status.trim().toLowerCase(Locale.ROOT) : "";
+
+                                if (o.createdAt >= todayStart && o.createdAt <= todayEnd) {
+                                    if ("cancelled".equals(st)) {
+                                        todayCancelled++;
+                                    } else {
+                                        todayOrders++;
+                                        if ("completed".equals(st)) todayCompleted++;
+                                        if (o.items != null) {
+                                            for (Map.Entry<String, Integer> e : o.items.entrySet()) {
+                                                int q = e.getValue() != null ? e.getValue() : 0;
+                                                if (q > 0) todayItems.put(e.getKey(), todayItems.getOrDefault(e.getKey(), 0) + q);
+                                            }
+                                        }
+                                    }
+                                }
+
+                                if (!"cancelled".equals(st) && OrderData.PAID.equalsIgnoreCase(o.paymentStatus)
+                                        && o.paidAt >= todayStart && o.paidAt <= todayEnd) {
+                                    todayPaidRevenue += o.total;
+                                    String pm = o.paymentMethod != null ? o.paymentMethod.trim().toLowerCase(Locale.ROOT) : "";
+                                    if (pm.contains("cash")) cashRevenue += o.total;
+                                    else if (pm.contains("card")) cardRevenue += o.total;
+                                    else otherRevenue += o.total;
+                                }
+
+                                if (!"cancelled".equals(st) && o.createdAt >= historyStart) {
+                                    historyOrderCount++;
+                                    Calendar cal = Calendar.getInstance(cafeTimeZone());
+                                    cal.setTimeInMillis(o.createdAt);
+                                    int b = cal.get(Calendar.HOUR_OF_DAY) / 3;
+                                    if (b >= 0 && b < 8) hourBuckets[b]++;
+                                    int dow = cal.get(Calendar.DAY_OF_WEEK) - 1;
+                                    if (dow >= 0 && dow < 7) weekdayCounts[dow]++;
+                                }
+                            }
+                        }
+
+                        int peakBucket = 0;
+                        for (int i = 1; i < 8; i++) {
+                            if (hourBuckets[i] > hourBuckets[peakBucket]) peakBucket = i;
+                        }
+                        String peakWindow = String.format(Locale.US, "%02d:00 - %02d:00",
+                                peakBucket * 3, (peakBucket + 1) * 3);
+
+                        int busiestDow = 0;
+                        for (int i = 1; i < 7; i++) {
+                            if (weekdayCounts[i] > weekdayCounts[busiestDow]) busiestDow = i;
+                        }
+
+                        int lowStock = 0;
+                        if (invTask.isSuccessful() && invTask.getResult() != null) {
+                            for (DocumentSnapshot d : invTask.getResult().getDocuments()) {
+                                InventoryData.InventoryItem item = inventoryFromDoc(d);
+                                if (item.quantity <= item.minimumStock) lowStock++;
+                            }
+                        }
+
+                        List<Map.Entry<String, Integer>> topList = new ArrayList<>(todayItems.entrySet());
+                        Collections.sort(topList, (a, b) -> Integer.compare(b.getValue(), a.getValue()));
+                        JSONArray topArr = new JSONArray();
+                        for (int i = 0; i < Math.min(5, topList.size()); i++) {
+                            JSONObject tObj = new JSONObject();
+                            tObj.put("name", topList.get(i).getKey());
+                            tObj.put("quantity", topList.get(i).getValue());
+                            topArr.put(tObj);
+                        }
+
+                        double avgDailyOrders = historyOrderCount / 30.0;
+                        int projectedTomorrow = Math.max(todayOrders, (int) Math.round(avgDailyOrders));
+
+                        JSONObject resp = new JSONObject();
+                        resp.put("todayOrders", todayOrders);
+                        resp.put("todayCompleted", todayCompleted);
+                        resp.put("todayCancelled", todayCancelled);
+                        resp.put("todayPaidRevenue", Math.round(todayPaidRevenue * 100.0) / 100.0);
+                        resp.put("cashRevenue", Math.round(cashRevenue * 100.0) / 100.0);
+                        resp.put("cardRevenue", Math.round(cardRevenue * 100.0) / 100.0);
+                        resp.put("otherRevenue", Math.round(otherRevenue * 100.0) / 100.0);
+                        resp.put("lowStockCount", lowStock);
+                        resp.put("topItems", topArr);
+                        resp.put("peakWindow", historyOrderCount > 0 ? peakWindow : "Insufficient data");
+                        resp.put("busiestDay", historyOrderCount > 0 ? weekdayNames[busiestDow] : "Insufficient data");
+                        resp.put("avgDailyOrders", Math.round(avgDailyOrders * 10.0) / 10.0);
+                        resp.put("projectedTomorrowOrders", projectedTomorrow);
+                        postSuccess(callback, resp);
+                    } catch (Exception e) {
+                        postError(callback, errorMessage(e, "Failed to compute closing report."));
+                    }
+                })
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to load closing report.")));
+    }
+
+    // -------------------------------------------------------------------------
+    // Smart Table Occupancy Monitoring (Vision + Firestore Real-Time)
+    // -------------------------------------------------------------------------
+
+    public static ListenerRegistration listenTables(Callback<List<TableData.CafeTable>> callback) {
+        return db().collection(COL_TABLES).addSnapshotListener((snap, error) -> {
+            if (error != null) {
+                postError(callback, errorMessage(error, "Table sync failed."));
+                return;
+            }
+            if (snap == null) return;
+            List<TableData.CafeTable> parsed = new ArrayList<>();
+            for (DocumentSnapshot doc : snap.getDocuments()) {
+                parsed.add(tableFromDoc(doc));
+            }
+            Collections.sort(parsed, (a, b) -> {
+                String n1 = a.name != null ? a.name.toLowerCase(Locale.ROOT) : "";
+                String n2 = b.name != null ? b.name.toLowerCase(Locale.ROOT) : "";
+                return n1.compareTo(n2);
+            });
+            TableData.tables.clear();
+            TableData.tables.addAll(parsed);
+            postSuccess(callback, parsed);
+        });
+    }
+
+    public static ListenerRegistration listenCameraStatus(Callback<List<com.example.cafemanagement.VisionModels.CameraStatusInfo>> callback) {
+        return db().collection(COL_VISION_CAMERAS).addSnapshotListener((snap, error) -> {
+            if (error != null) {
+                postError(callback, errorMessage(error, "Camera telemetry sync failed."));
+                return;
+            }
+            if (snap == null) return;
+            List<com.example.cafemanagement.VisionModels.CameraStatusInfo> list = new ArrayList<>();
+            for (DocumentSnapshot d : snap.getDocuments()) {
+                Map<String, Object> m = d.getData();
+                if (m == null) m = Collections.emptyMap();
+                list.add(new com.example.cafemanagement.VisionModels.CameraStatusInfo(
+                        toStr(m.get("camera_id"), d.getId()),
+                        toStr(m.get("label"), d.getId()),
+                        toStr(m.get("type"), "ip_camera"),
+                        toStr(m.get("status"), "OFFLINE"),
+                        toBool(m.get("online"), false),
+                        toInt(m.get("width"), 0),
+                        toInt(m.get("height"), 0),
+                        toDouble(m.get("inference_fps"), 0.0),
+                        toStr(m.get("model_status"), "UNKNOWN"),
+                        toLong(m.get("last_frame_at_ms"), 0L),
+                        toStr(m.get("last_error"), ""),
+                        toLong(m.get("updated_at_ms"), 0L)
+                ));
+            }
+            postSuccess(callback, list);
+        });
+    }
+
+    public static ListenerRegistration listenDetectionLogs(Callback<List<com.example.cafemanagement.VisionModels.DetectionLog>> callback) {
+        return db().collection(COL_VISION_LOGS).addSnapshotListener((snap, error) -> {
+            if (error != null) {
+                postError(callback, errorMessage(error, "Detection log sync failed."));
+                return;
+            }
+            if (snap == null) return;
+            List<com.example.cafemanagement.VisionModels.DetectionLog> logs = new ArrayList<>();
+            for (DocumentSnapshot d : snap.getDocuments()) {
+                Map<String, Object> m = d.getData();
+                if (m == null) m = Collections.emptyMap();
+                long ts = toLong(m.get("timestamp_ms"), 0L);
+                if (ts == 0L && m.get("timestamp") instanceof com.google.firebase.Timestamp) {
+                    ts = ((com.google.firebase.Timestamp) m.get("timestamp")).toDate().getTime();
+                }
+                logs.add(new com.example.cafemanagement.VisionModels.DetectionLog(
+                        d.getId(),
+                        toStr(m.get("table_id"), ""),
+                        toStr(m.get("table_name"), ""),
+                        toStr(m.get("previous_status"), ""),
+                        toStr(m.get("new_status"), ""),
+                        toInt(m.get("detected_people_count"), 0),
+                        toStr(m.get("detection_source"), "vision"),
+                        ts
+                ));
+            }
+            Collections.sort(logs, (a, b) -> Long.compare(b.timestampMs, a.timestampMs));
+            if (logs.size() > 50) {
+                logs = new ArrayList<>(logs.subList(0, 50));
+            }
+            postSuccess(callback, logs);
+        });
+    }
+
+    public static void setManualTableOverride(
+            String tableId,
+            String tableName,
+            String previousStatus,
+            String newStatus,
+            boolean isOverride,
+            Callback<JSONObject> callback
+    ) {
+        if (auth().getCurrentUser() == null) {
+            postError(callback, "Authentication required.");
+            return;
+        }
+        SessionManager session = SessionManager.getIfInitialized();
+        if (isOverride && (session == null || !session.isAdmin())) {
+            postError(callback, "Only Administrators can lock manual overrides.");
+            return;
+        }
+        if (tableId == null || tableId.isEmpty()) {
+            postError(callback, "Invalid table ID.");
+            return;
+        }
+        long now = System.currentTimeMillis();
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("status", newStatus);
+        updates.put("occupancy_status", newStatus);
+        updates.put("manual_override", isOverride);
+        updates.put("manual_override_at", isOverride ? now : 0L);
+        updates.put("detection_source", isOverride ? "manual_override" : "staff_correction");
+        updates.put("last_occupancy_update", now);
+        updates.put("updatedAt", now);
+
+        db().collection(COL_TABLES).document(tableId).update(updates)
+                .addOnSuccessListener(unused -> {
+                    Map<String, Object> logDoc = new HashMap<>();
+                    logDoc.put("table_id", tableId);
+                    logDoc.put("table_name", tableName != null ? tableName : tableId);
+                    logDoc.put("previous_status", previousStatus != null ? previousStatus : "Unknown");
+                    logDoc.put("new_status", newStatus);
+                    logDoc.put("detected_people_count", 0);
+                    logDoc.put("detection_source", isOverride ? "manual_override" : "staff_correction");
+                    logDoc.put("timestamp_ms", now);
+                    db().collection(COL_VISION_LOGS).add(logDoc);
+                    postSuccess(callback, new JSONObject());
+                })
+                .addOnFailureListener(e -> postError(callback, errorMessage(e, "Failed to update table status.")));
     }
 }

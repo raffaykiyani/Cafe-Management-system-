@@ -40,7 +40,7 @@ public class StaffProfileActivity extends AppCompatActivity {
         setContentView(R.layout.activity_staff_profile);
 
         getWindow().setStatusBarColor(
-                android.graphics.Color.parseColor("#35180D")
+                android.graphics.Color.parseColor("#E8DFD5")
         );
         getWindow().getDecorView().setSystemUiVisibility(0);
 
@@ -126,6 +126,8 @@ public class StaffProfileActivity extends AppCompatActivity {
             btnBack.setOnClickListener(v -> finish());
         }
         btnEditProfile.setOnClickListener(v -> showEditProfileDialog());
+        findViewById(R.id.btnStaffAiAssistant).setOnClickListener(v ->
+                startActivity(new Intent(this, com.example.cafemanagement.admin.AdminAiAssistantActivity.class)));
         btnLogout.setOnClickListener(v -> showLogoutConfirmation());
     }
 

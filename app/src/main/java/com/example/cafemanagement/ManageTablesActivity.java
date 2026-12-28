@@ -175,16 +175,16 @@ public class ManageTablesActivity extends AppCompatActivity {
 
             if (currentFilter.equals(names[i])) {
 
-                filters[i].setBackground(makeBackground("#35180D", 20));
-                filters[i].setTextColor(Color.parseColor("#FFF1DE"));
+                filters[i].setBackground(makeBackground("#C88A4B", 20));
+                filters[i].setTextColor(Color.parseColor("#0D0A09"));
                 filters[i].setTypeface(null, Typeface.BOLD);
 
             } else {
 
-                GradientDrawable bg = makeBackground("#FFF8EF", 20);
-                bg.setStroke(dp(1), Color.parseColor("#E8C9A8"));
+                GradientDrawable bg = makeBackground("#1B1411", 20);
+                bg.setStroke(dp(1), Color.parseColor("#3A2B24"));
                 filters[i].setBackground(bg);
-                filters[i].setTextColor(Color.parseColor("#70412B"));
+                filters[i].setTextColor(Color.parseColor("#F5EFE8"));
                 filters[i].setTypeface(null, Typeface.NORMAL);
             }
         }
@@ -251,7 +251,7 @@ public class ManageTablesActivity extends AppCompatActivity {
         icon.setImageResource(R.drawable.ic_manage_tables);
         icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
         icon.setPadding(dp(11), dp(11), dp(11), dp(11));
-        icon.setBackground(makeBackground("#F3E5D3", 13));
+        icon.setBackground(makeBackground("#241B17", 13));
 
         LinearLayout.LayoutParams iconParams =
                 new LinearLayout.LayoutParams(dp(48), dp(48));
@@ -275,7 +275,7 @@ public class ManageTablesActivity extends AppCompatActivity {
 
         name.setText(table.name);
         name.setTextSize(15);
-        name.setTextColor(Color.parseColor("#35180D"));
+        name.setTextColor(Color.parseColor("#1A120E"));
         name.setTypeface(null, Typeface.BOLD);
 
         details.addView(name);
@@ -284,7 +284,7 @@ public class ManageTablesActivity extends AppCompatActivity {
 
         seats.setText(table.seats + " Seats  •  " + table.location);
         seats.setTextSize(12);
-        seats.setTextColor(Color.parseColor("#806B5B"));
+        seats.setTextColor(Color.parseColor("#5C493E"));
 
         LinearLayout.LayoutParams seatsParams =
                 new LinearLayout.LayoutParams(
@@ -308,7 +308,7 @@ public class ManageTablesActivity extends AppCompatActivity {
 
         if (table.status.equals("Available")) {
 
-            statusColor = Color.parseColor("#638B48");
+            statusColor = Color.parseColor("#4E8D6A");
             statusBackground = Color.parseColor("#EAF2E4");
 
         } else if (table.status.equals("Occupied")) {
@@ -319,7 +319,7 @@ public class ManageTablesActivity extends AppCompatActivity {
         } else {
 
             statusColor = Color.parseColor("#70412B");
-            statusBackground = Color.parseColor("#F3E5D3");
+            statusBackground = Color.parseColor("#241B17");
         }
 
         status.setTextColor(statusColor);
@@ -880,7 +880,7 @@ public class ManageTablesActivity extends AppCompatActivity {
 
         TextView statusLabel = new TextView(this);
         statusLabel.setText("Table Status");
-        statusLabel.setTextColor(Color.parseColor("#35180D"));
+        statusLabel.setTextColor(Color.parseColor("#E8DFD5"));
         statusLabel.setPadding(0, dp(15), 0, dp(5));
         form.addView(statusLabel);
 

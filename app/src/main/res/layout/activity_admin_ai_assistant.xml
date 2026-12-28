@@ -11,126 +11,167 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <LinearLayout
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@color/primary"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="16dp">
-
-            <ImageButton
-                android:id="@+id/btnAiMenu"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Menu"
-                android:src="@drawable/ic_menu_hamburger"
-                app:tint="@color/onPrimary" />
+            android:layout_height="84dp"
+            android:layout_marginStart="14dp"
+            android:layout_marginTop="12dp"
+            android:layout_marginEnd="14dp"
+            android:background="@drawable/bg_order_header"
+            android:elevation="3dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp">
 
             <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="AI Business Assistant"
-                    android:textColor="@color/onPrimary"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
+                <ImageButton
+                    android:id="@+id/btnAiMenu"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Menu"
+                    android:src="@drawable/ic_menu_hamburger"
+                    app:tint="#E8DFD5" />
 
-                <TextView
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:text="Live Firestore Business Analytics"
-                    android:textColor="@color/secondary"
-                    android:textSize="11sp" />
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="cursive"
+                        android:text="Cafe House"
+                        android:textColor="#E8DFD5"
+                        android:textSize="26sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/txtAiSubtitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:letterSpacing="0.10"
+                        android:text="AI BUSINESS ASSISTANT"
+                        android:textColor="#C88A4B"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnClearAiChat"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minHeight="34dp"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:text="Clear"
+                    android:textAllCaps="false"
+                    android:textColor="#F5EFE8"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="#241B17"
+                    app:cornerRadius="10dp"
+                    app:strokeColor="#C88A4B"
+                    app:strokeWidth="1dp" />
             </LinearLayout>
-
-            <Button
-                android:id="@+id/btnClearAiChat"
-                android:layout_width="wrap_content"
-                android:layout_height="34dp"
-                android:backgroundTint="@color/accent"
-                android:text="Clear"
-                android:textAllCaps="false"
-                android:textColor="@color/white"
-                android:textSize="11sp" />
-        </LinearLayout>
+        </FrameLayout>
 
         <!-- Suggested questions -->
         <HorizontalScrollView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@color/card_background"
-            android:paddingTop="10dp"
-            android:paddingBottom="10dp"
+            android:layout_marginTop="8dp"
+            android:clipToPadding="false"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp"
             android:scrollbars="none">
 
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp">
+                android:orientation="horizontal">
 
                 <TextView
                     android:id="@+id/chipAskSales"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:minHeight="34dp"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:ellipsize="end"
                     android:background="@drawable/bg_order_filter"
-                    android:paddingStart="12dp"
-                    android:paddingTop="6dp"
-                    android:paddingEnd="12dp"
-                    android:paddingBottom="6dp"
+                    android:paddingStart="14dp"
+                    android:paddingTop="7dp"
+                    android:paddingEnd="14dp"
+                    android:paddingBottom="7dp"
                     android:text="What are today's sales?"
-                    android:textColor="@color/text_primary"
+                    android:textColor="#F5EFE8"
                     android:textSize="12sp" />
 
                 <TextView
                     android:id="@+id/chipAskBest"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:minHeight="34dp"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:ellipsize="end"
                     android:layout_marginStart="8dp"
                     android:background="@drawable/bg_order_filter"
-                    android:paddingStart="12dp"
-                    android:paddingTop="6dp"
-                    android:paddingEnd="12dp"
-                    android:paddingBottom="6dp"
+                    android:paddingStart="14dp"
+                    android:paddingTop="7dp"
+                    android:paddingEnd="14dp"
+                    android:paddingBottom="7dp"
                     android:text="Which menu item sells the most?"
-                    android:textColor="@color/text_primary"
+                    android:textColor="#F5EFE8"
                     android:textSize="12sp" />
 
                 <TextView
                     android:id="@+id/chipAskRestock"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:minHeight="34dp"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:ellipsize="end"
                     android:layout_marginStart="8dp"
                     android:background="@drawable/bg_order_filter"
-                    android:paddingStart="12dp"
-                    android:paddingTop="6dp"
-                    android:paddingEnd="12dp"
-                    android:paddingBottom="6dp"
+                    android:paddingStart="14dp"
+                    android:paddingTop="7dp"
+                    android:paddingEnd="14dp"
+                    android:paddingBottom="7dp"
                     android:text="Which inventory items need restocking?"
-                    android:textColor="@color/text_primary"
+                    android:textColor="#F5EFE8"
                     android:textSize="12sp" />
 
                 <TextView
                     android:id="@+id/chipAskMonth"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:minHeight="34dp"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:ellipsize="end"
                     android:layout_marginStart="8dp"
                     android:background="@drawable/bg_order_filter"
-                    android:paddingStart="12dp"
-                    android:paddingTop="6dp"
-                    android:paddingEnd="12dp"
-                    android:paddingBottom="6dp"
+                    android:paddingStart="14dp"
+                    android:paddingTop="7dp"
+                    android:paddingEnd="14dp"
+                    android:paddingBottom="7dp"
                     android:text="How is the café performing this month?"
-                    android:textColor="@color/text_primary"
+                    android:textColor="#F5EFE8"
                     android:textSize="12sp" />
             </LinearLayout>
         </HorizontalScrollView>
@@ -141,6 +182,18 @@
             android:layout_height="0dp"
             android:layout_weight="1"
             android:padding="16dp" />
+
+        <TextView
+            android:id="@+id/txtAiTypingIndicator"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginBottom="6dp"
+            android:text="Cafe House AI is reasoning over live Firestore..."
+            android:textColor="#C88A4B"
+            android:textSize="11.5sp"
+            android:textStyle="italic"
+            android:visibility="gone" />
 
         <ProgressBar
             android:id="@+id/progressAiChat"
@@ -154,7 +207,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@color/white"
+            android:background="#1B1411"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:padding="10dp">
@@ -164,12 +217,13 @@
                 android:layout_width="0dp"
                 android:layout_height="44dp"
                 android:layout_weight="1"
-                android:background="@drawable/bg_order_search"
-                android:hint="Ask a business question..."
+                android:background="@drawable/bg_cafe_input"
+                android:hint="Ask any question (orders, tables, math, drafts)..."
                 android:paddingStart="14dp"
                 android:paddingEnd="14dp"
                 android:singleLine="true"
-                android:textColor="@color/text_primary"
+                android:textColor="#F5EFE8"
+                android:textColorHint="#9E8E82"
                 android:textSize="14sp" />
 
             <Button
@@ -177,10 +231,11 @@
                 android:layout_width="wrap_content"
                 android:layout_height="44dp"
                 android:layout_marginStart="8dp"
-                android:backgroundTint="@color/primary"
+                android:backgroundTint="#C88A4B"
                 android:text="Send"
                 android:textAllCaps="false"
-                android:textColor="@color/onPrimary" />
+                android:textColor="#0D0A09"
+                android:textStyle="bold" />
         </LinearLayout>
 
     </LinearLayout>

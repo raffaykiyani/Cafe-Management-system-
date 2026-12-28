@@ -141,7 +141,7 @@ public class NewOrderActivity extends AppCompatActivity {
             pills[i].setBackgroundResource(
                     active ? R.drawable.bg_order_filter_selected : R.drawable.bg_order_filter
             );
-            pills[i].setTextColor(Color.parseColor(active ? "#FFF1DE" : "#70412B"));
+            pills[i].setTextColor(Color.parseColor(active ? "#E8DFD5" : "#70412B"));
             pills[i].setTypeface(null, active ? Typeface.BOLD : Typeface.NORMAL);
         }
     }
@@ -293,14 +293,14 @@ public class NewOrderActivity extends AppCompatActivity {
 
         TextView txtName = new TextView(this);
         txtName.setText(item.name);
-        txtName.setTextColor(Color.parseColor("#35180D"));
+        txtName.setTextColor(Color.parseColor("#E8DFD5"));
         txtName.setTextSize(15);
         txtName.setTypeface(null, Typeface.BOLD);
         info.addView(txtName);
 
         TextView txtPrice = new TextView(this);
         txtPrice.setText("Rs. " + item.price);
-        txtPrice.setTextColor(Color.parseColor("#A66B35"));
+        txtPrice.setTextColor(Color.parseColor("#C88A4B"));
         txtPrice.setTextSize(13);
         txtPrice.setTypeface(null, Typeface.BOLD);
         LinearLayout.LayoutParams priceParams = new LinearLayout.LayoutParams(
@@ -317,23 +317,23 @@ public class NewOrderActivity extends AppCompatActivity {
         controls.setGravity(Gravity.CENTER_VERTICAL);
 
         if (qtyInCart > 0) {
-            TextView btnMinus = createStepperButton("−", "#F3E5D3", "#35180D");
+            TextView btnMinus = createStepperButton("−", "#241B17", "#E8DFD5");
             btnMinus.setOnClickListener(v -> decrementItem(item.name));
             controls.addView(btnMinus, new LinearLayout.LayoutParams(dp(34), dp(34)));
 
             TextView txtQty = new TextView(this);
             txtQty.setText(String.valueOf(qtyInCart));
-            txtQty.setTextColor(Color.parseColor("#35180D"));
+            txtQty.setTextColor(Color.parseColor("#E8DFD5"));
             txtQty.setTextSize(14);
             txtQty.setTypeface(null, Typeface.BOLD);
             txtQty.setGravity(Gravity.CENTER);
             controls.addView(txtQty, new LinearLayout.LayoutParams(dp(28), dp(34)));
 
-            TextView btnPlus = createStepperButton("+", "#35180D", "#FFF1DE");
+            TextView btnPlus = createStepperButton("+", "#C88A4B", "#0D0A09");
             btnPlus.setOnClickListener(v -> addItem(item.name));
             controls.addView(btnPlus, new LinearLayout.LayoutParams(dp(34), dp(34)));
         } else {
-            TextView btnAdd = createStepperButton("+ Add", "#35180D", "#FFF1DE");
+            TextView btnAdd = createStepperButton("+ Add", "#C88A4B", "#0D0A09");
             btnAdd.setTextSize(12);
             btnAdd.setOnClickListener(v -> addItem(item.name));
             controls.addView(btnAdd, new LinearLayout.LayoutParams(dp(86), dp(38)));

@@ -59,7 +59,7 @@ public class MainActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
         // Match the phone status bar with the Manage Orders screen
-        getWindow().setStatusBarColor(Color.parseColor("#35180D"));
+        getWindow().setStatusBarColor(Color.parseColor("#0D0A09"));
 
 // Keep status bar icons white
         getWindow().getDecorView().setSystemUiVisibility(0);
@@ -511,7 +511,7 @@ public class MainActivity extends AppCompatActivity {
         TextView orderTitle = new TextView(this);
 
         orderTitle.setText("Order #" + orderNumber);
-        orderTitle.setTextColor(Color.parseColor("#35180D"));
+        orderTitle.setTextColor(Color.parseColor("#E8DFD5"));
         orderTitle.setTextSize(13);
         orderTitle.setTypeface(null, Typeface.BOLD);
 
@@ -533,7 +533,7 @@ public class MainActivity extends AppCompatActivity {
         );
 
         orderSubtitle.setTextColor(
-                Color.parseColor("#806B5B")
+                Color.parseColor("#9E8E82")
         );
 
         orderSubtitle.setTextSize(11);

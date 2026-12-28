@@ -1,0 +1,41 @@
+{
+  "runtime": {
+    "cpu_threads": 2,
+    "use_gpu": false,
+    "log_level": "INFO"
+  },
+  "cameras": {
+    "occupancy": {
+      "camera_id": "cam_overhead_seating",
+      "label": "Overhead / Elevated Seating Camera",
+      "type": "ip_camera",
+      "enabled": true,
+      "source": "YOUR_SMARTPHONE_STREAM_URL",
+      "backend": "ffmpeg",
+      "width": 640,
+      "height": 480,
+      "fps": 10,
+      "frame_skip": 2,
+      "reconnect_interval": 5.0,
+      "max_consecutive_failures": 5,
+      "open_timeout_ms": 5000,
+      "read_timeout_ms": 5000
+    },
+    "inventory": {
+      "camera_id": "cam_inventory_shelf",
+      "label": "Inventory Shelf Camera",
+      "type": "usb_camera",
+      "enabled": true,
+      "source": 1,
+      "backend": "dshow",
+      "width": 640,
+      "height": 480,
+      "fps": 5,
+      "capture_interval_sec": 60,
+      "reconnect_interval": 5.0,
+      "max_consecutive_failures": 5,
+      "open_timeout_ms": 5000,
+      "read_timeout_ms": 5000
+    }
+  }
+}
