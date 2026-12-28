@@ -3,8 +3,10 @@ package com.example.cafemanagement.vision;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.DashPathEffect;
 import android.graphics.Paint;
 import android.graphics.RectF;
+import android.os.SystemClock;
 import android.util.AttributeSet;
 import android.view.View;
 
@@ -16,15 +18,19 @@ import java.util.Locale;
 
 /**
  * Transparent overlay drawn on top of CameraX PreviewView to visualize:
- * 1. Normalized Table Zone ROIs (green = Available, red = Occupied)
- * 2. YOLOv8 detected bounding boxes (person + smart order/inventory items)
+ * 1. Normalized Table Zone ROIs (subtle dashed guide when Available, solid amber when Occupied)
+ * 2. YOLOv8 detected bounding boxes with short temporal grace hold to prevent flicker
  */
 public class VisionOverlayView extends View {
 
+    private static final long DETECTION_GRACE_HOLD_MS = 1800L;
+
     private final List<YoloTfliteAnalyzer.ZoneResult> zones = new ArrayList<>();
     private final List<YoloTfliteAnalyzer.Detection> detections = new ArrayList<>();
+    private long lastNonEmptyDetectionsMs = 0L;
 
     private final Paint zonePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint zoneIdlePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint zoneFillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint boxPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint textBgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -46,10 +52,15 @@ public class VisionOverlayView extends View {
         zonePaint.setStyle(Paint.Style.STROKE);
         zonePaint.setStrokeWidth(2f * d);
 
+        zoneIdlePaint.setStyle(Paint.Style.STROKE);
+        zoneIdlePaint.setStrokeWidth(1.3f * d);
+        zoneIdlePaint.setColor(Color.argb(120, 78, 141, 106));
+        zoneIdlePaint.setPathEffect(new DashPathEffect(new float[]{8f * d, 6f * d}, 0));
+
         zoneFillPaint.setStyle(Paint.Style.FILL);
 
         boxPaint.setStyle(Paint.Style.STROKE);
-        boxPaint.setStrokeWidth(2f * d);
+        boxPaint.setStrokeWidth(2.4f * d);
 
         textBgPaint.setStyle(Paint.Style.FILL);
         textBgPaint.setColor(Color.argb(220, 27, 20, 17));
@@ -61,10 +72,21 @@ public class VisionOverlayView extends View {
 
     public void updateResults(@Nullable YoloTfliteAnalyzer.FrameAnalysisResult result) {
         zones.clear();
-        detections.clear();
-        if (result != null) {
-            zones.addAll(result.zoneResults);
+        if (result == null) {
+            detections.clear();
+            lastNonEmptyDetectionsMs = 0L;
+            postInvalidate();
+            return;
+        }
+
+        zones.addAll(result.zoneResults);
+        long now = SystemClock.uptimeMillis();
+        if (result.detections != null && !result.detections.isEmpty()) {
+            detections.clear();
             detections.addAll(result.detections);
+            lastNonEmptyDetectionsMs = now;
+        } else if ((now - lastNonEmptyDetectionsMs) > DETECTION_GRACE_HOLD_MS) {
+            detections.clear();
         }
         postInvalidate();
     }
@@ -78,21 +100,25 @@ public class VisionOverlayView extends View {
 
         float d = getResources().getDisplayMetrics().density;
 
-        // 1. Draw Table ROI Zones
+        // 1. Draw Table ROI Zones (dashed subtle guide when idle, solid amber when occupied)
         for (YoloTfliteAnalyzer.ZoneResult z : zones) {
             boolean occupied = "Occupied".equalsIgnoreCase(z.computedStatus);
-            int color = occupied ? Color.parseColor("#D97724") : Color.parseColor("#4E8D6A");
-            zonePaint.setColor(color);
-            zoneFillPaint.setColor(Color.argb(38, Color.red(color), Color.green(color), Color.blue(color)));
-
             RectF r = new RectF(
                     z.normalizedZone.left * w,
                     z.normalizedZone.top * h,
                     z.normalizedZone.right * w,
                     z.normalizedZone.bottom * h
             );
-            canvas.drawRect(r, zoneFillPaint);
-            canvas.drawRect(r, zonePaint);
+
+            if (occupied) {
+                int color = Color.parseColor("#D97724");
+                zonePaint.setColor(color);
+                zoneFillPaint.setColor(Color.argb(38, Color.red(color), Color.green(color), Color.blue(color)));
+                canvas.drawRect(r, zoneFillPaint);
+                canvas.drawRect(r, zonePaint);
+            } else {
+                canvas.drawRect(r, zoneIdlePaint);
+            }
 
             String label = z.tableName + " (" + z.peopleCount + ")";
             float tw = textPaint.measureText(label);

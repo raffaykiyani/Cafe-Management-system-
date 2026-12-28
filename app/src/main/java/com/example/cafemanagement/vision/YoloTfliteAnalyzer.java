@@ -127,6 +127,8 @@ public class YoloTfliteAnalyzer {
     private boolean isInputNchw = false;
     private int[] outputShape = new int[]{1, 84, 8400};
     private ByteBuffer inputBuffer;
+    private int[] pixelBuffer;
+    private float[][][] reusableOutput;
     private String modelStatus = "INITIALIZING";
     private String lastError = "";
 
@@ -170,6 +172,7 @@ public class YoloTfliteAnalyzer {
             MappedByteBuffer modelBuffer = loadMappedFile(context, modelFile);
             Interpreter.Options options = new Interpreter.Options();
             options.setNumThreads(4);
+            options.setUseXNNPACK(true);
             interpreter = new Interpreter(modelBuffer, options);
 
             Tensor inputTensor = interpreter.getInputTensor(0);
@@ -187,9 +190,13 @@ public class YoloTfliteAnalyzer {
             }
             inputBuffer = ByteBuffer.allocateDirect(4 * inputWidth * inputHeight * 3);
             inputBuffer.order(ByteOrder.nativeOrder());
+            pixelBuffer = new int[inputWidth * inputHeight];
 
             Tensor outputTensor = interpreter.getOutputTensor(0);
             outputShape = outputTensor.shape();
+            if (outputShape.length == 3) {
+                reusableOutput = new float[1][outputShape[1]][outputShape[2]];
+            }
 
             modelStatus = "READY";
             lastError = "";
@@ -266,7 +273,10 @@ public class YoloTfliteAnalyzer {
     private void fillInputBuffer(Bitmap bitmap) {
         inputBuffer.rewind();
         int totalPixels = inputWidth * inputHeight;
-        int[] pixels = new int[totalPixels];
+        if (pixelBuffer == null || pixelBuffer.length != totalPixels) {
+            pixelBuffer = new int[totalPixels];
+        }
+        int[] pixels = pixelBuffer;
         bitmap.getPixels(pixels, 0, inputWidth, 0, 0, inputWidth, inputHeight);
         if (isInputNchw) {
             // Planar NCHW: all R, then all G, then all B
@@ -296,7 +306,10 @@ public class YoloTfliteAnalyzer {
         int dim1 = outputShape[1];
         int dim2 = outputShape[2];
 
-        float[][][] output = new float[1][dim1][dim2];
+        if (reusableOutput == null || reusableOutput[0].length != dim1 || reusableOutput[0][0].length != dim2) {
+            reusableOutput = new float[1][dim1][dim2];
+        }
+        float[][][] output = reusableOutput;
         interpreter.run(inputBuffer, output);
 
         // Ultralytics YOLOv8 TFLite typically exports [1, 4 + numClasses, numBoxes]
@@ -322,7 +335,8 @@ public class YoloTfliteAnalyzer {
                 }
             }
 
-            if (bestClass < 0 || bestScore < config.confidenceThreshold) {
+            float minConf = (bestClass == 0) ? Math.min(config.confidenceThreshold, 0.32f) : config.confidenceThreshold;
+            if (bestClass < 0 || bestScore < minConf) {
                 continue;
             }
 

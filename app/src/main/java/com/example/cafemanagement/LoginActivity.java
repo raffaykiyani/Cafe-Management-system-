@@ -69,10 +69,14 @@ public class LoginActivity extends AppCompatActivity {
         ApiClient.init(this);
         sessionManager = SessionManager.getInstance(this);
 
-        boolean shouldVerifyExisting = sessionManager.hasSession()
+        boolean fromSplashContinue = getIntent().getBooleanExtra(
+                SplashActivity.EXTRA_FROM_SPLASH_CONTINUE, false);
+
+        boolean shouldVerifyExisting = !fromSplashContinue
+                && sessionManager.hasSession()
                 && !sessionManager.isAccessTokenExpired();
 
-        if (!shouldVerifyExisting && FirebaseAuth.getInstance().getCurrentUser() != null) {
+        if (!shouldVerifyExisting && !fromSplashContinue && FirebaseAuth.getInstance().getCurrentUser() != null) {
             FirebaseAuth.getInstance().signOut();
             sessionManager.clearSession();
         }
@@ -144,7 +148,34 @@ public class LoginActivity extends AppCompatActivity {
             edtAuthPassword.setSelection(DEMO_PASSWORD.length());
         });
 
+        View btnForgot = findViewById(R.id.btnForgotPassword);
+        if (btnForgot != null) {
+            btnForgot.setOnClickListener(v -> sendPasswordReset());
+        }
+
         btnAuthSubmit.setOnClickListener(v -> submitAuth());
+    }
+
+    private void sendPasswordReset() {
+        hideError();
+        String email = edtAuthEmail.getText().toString().trim();
+        if (email.isEmpty() || !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            showError("Enter your account email above to receive a password reset link.");
+            edtAuthEmail.requestFocus();
+            return;
+        }
+        setLoading(true);
+        FirebaseAuth.getInstance().sendPasswordResetEmail(email)
+                .addOnSuccessListener(unused -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    setLoading(false);
+                    Toast.makeText(this, "Password reset email sent to " + email, Toast.LENGTH_LONG).show();
+                })
+                .addOnFailureListener(e -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    setLoading(false);
+                    showError(e.getMessage() != null ? e.getMessage() : "Unable to send password reset email.");
+                });
     }
 
     private void switchMode(boolean signUp) {
@@ -154,9 +185,9 @@ public class LoginActivity extends AppCompatActivity {
 
         if (isSignUpMode) {
             tabSignUp.setBackgroundResource(R.drawable.bg_order_dark_button);
-            tabSignUp.setTextColor(Color.parseColor("#E8DFD5"));
+            tabSignUp.setTextColor(Color.parseColor("#0D0A09"));
             tabSignIn.setBackground(null);
-            tabSignIn.setTextColor(Color.parseColor("#70412B"));
+            tabSignIn.setTextColor(Color.parseColor("#C8B9AC"));
 
             layoutRegisterFields.setVisibility(View.VISIBLE);
             txtAuthHeading.setText("Create Staff Account");
@@ -164,14 +195,14 @@ public class LoginActivity extends AppCompatActivity {
             btnAuthSubmit.setText("Create Account");
         } else {
             tabSignIn.setBackgroundResource(R.drawable.bg_order_dark_button);
-            tabSignIn.setTextColor(Color.parseColor("#E8DFD5"));
+            tabSignIn.setTextColor(Color.parseColor("#0D0A09"));
             tabSignUp.setBackground(null);
-            tabSignUp.setTextColor(Color.parseColor("#70412B"));
+            tabSignUp.setTextColor(Color.parseColor("#C8B9AC"));
 
             layoutRegisterFields.setVisibility(View.GONE);
             txtAuthHeading.setText("Welcome Back");
-            txtAuthSubheading.setText("Sign in to manage orders, tables, menu & daily reports.");
-            btnAuthSubmit.setText("Sign In to Dashboard");
+            txtAuthSubheading.setText("Sign in to manage orders, tables, menu & live AI vision.");
+            btnAuthSubmit.setText("Sign In");
         }
     }
 
@@ -298,7 +329,7 @@ public class LoginActivity extends AppCompatActivity {
         btnAuthSubmit.setEnabled(!loading);
         btnAuthSubmit.setText(loading
                 ? ""
-                : (isSignUpMode ? "Create Account" : "Sign In to Dashboard"));
+                : (isSignUpMode ? "Create Account" : "Sign In"));
         progressAuth.setVisibility(loading ? View.VISIBLE : View.GONE);
     }
 

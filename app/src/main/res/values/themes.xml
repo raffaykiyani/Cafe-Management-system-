@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
 
     <style name="Base.Theme.CafeManagement"
         parent="Theme.Material3.Dark.NoActionBar">
+
+        <item name="android:windowSplashScreenBackground" tools:targetApi="s">@color/canvas_obsidian</item>
+        <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="s">@drawable/ic_coffee_cup</item>
 
         <item name="colorPrimary">@color/accent_crema</item>
         <item name="colorOnPrimary">@color/canvas_obsidian</item>

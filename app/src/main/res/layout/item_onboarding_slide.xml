@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="210dp"
+        android:layout_height="210dp"
+        app:cardBackgroundColor="#1B1411"
+        app:cardCornerRadius="105dp"
+        app:cardElevation="6dp"
+        app:strokeColor="#C88A4B"
+        app:strokeWidth="2dp">
+
+        <ImageView
+            android:id="@+id/imgOnboardingSlide"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="Cafe House Feature"
+            android:padding="44dp"
+            android:src="@drawable/ic_coffee_cup"
+            app:tint="#F5EFE8" />
+    </com.google.android.material.card.MaterialCardView>
+
+    <TextView
+        android:id="@+id/txtOnboardingTag"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:ellipsize="end"
+        android:letterSpacing="0.14"
+        android:maxLines="1"
+        android:text="CAFE CORNER"
+        android:textColor="#C88A4B"
+        android:textSize="11sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/txtOnboardingTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:maxLines="1"
+        android:text="Smart Cafe Operations"
+        android:textColor="#F5EFE8"
+        android:textSize="24sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/txtOnboardingBody"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:lineSpacingExtra="4dp"
+        android:maxLines="2"
+        android:text="Manage live orders, barista queues, and table turns from one dark-roast console."
+        android:textColor="#C8B9AC"
+        android:textSize="14sp" />
+</LinearLayout>
